@@ -1,4 +1,13 @@
-# Appartman 2.0.0 — sürüm notları
+# APPartman 2.0.1 — sürüm notları
+
+## 2.0.1 test düzeltmeleri
+- İlk Android açılışında zorunlu dosya erişimi karşılama adımı eklendi.
+- Kullanıcıya dosya erişiminin gerekçeleri maddeler hâlinde açıklanır; `APPartman` klasör adı kopyalanabilir.
+- Android klasör seçicisi üzerinden izin verildiğinde APPartman klasörü seçilen konumda hazırlanır.
+- İzin tamamlandıktan sonra aynı tasarım ölçülerindeki başarı bilgilendirmesi ve mevcut yapı/yönetici karşılama ekranı gösterilir.
+- Yedekleme ekranından klasör seçme düğmesi ve ilk kullanım açıklaması kaldırıldı; klasör seçimi Testler alanında tutuldu.
+- Android versionName `2.0.1`, versionCode `20100` olarak güncellendi.
+
 ## 9 Aralık 2026 — kullanıcı testleri düzeltme paketi
 
 - Android geri tuşu için eksik sayfa geçmişi/geri işleyicisi eklendi; modal ve çekmece kapanışı, önceki menüye dönüş ve ana sayfada çift basışla çıkış akışı bağlandı.
@@ -38,7 +47,7 @@ Bu kaynak düzeltmeleri GitHub Actions çalışması 48310967324 ile test APK's�
 ## Yeni proje
 
 - TEST 16.2.6 HTML'sinden ayrı, Capacitor tabanlı Android/iOS proje kopyası.
-- Uygulama sürümü `2.0.0`, Android sürüm kodu `20000`.
+- Uygulama sürümü `2.0.1`, Android sürüm kodu `20100`.
 - Android yükleme paketi `APPartman.apk` adıyla üretilir; uygulama etiketi `APPartman`dır.
 - Popup raporu oluşturan HTML'deki kapanış etiketi düzeltildi; JavaScript kaynağının sayfa içeriği olarak görünmesi önlendi.
 - Android test ve üretim derlemeleri için ayrı `internal` ve `production` varyantları.
@@ -55,7 +64,7 @@ Bu kaynak düzeltmeleri GitHub Actions çalışması 48310967324 ile test APK's�
 
 ## Taşıma notu
 
-16.2.6'dan yeni uygulamaya veri aktarımı için eski sürümden JSON yedeği alın ve 2.0.0 içinden geri yükleyin. Örnek test yedeği mevcut kayıtların yerine geçer; denemeden önce kendi verilerinizi ayrıca yedekleyin. Bu teslimde eski uygulama kimliği ve imza sertifikası bilinmediğinden doğrudan uygulama güncellemesi garantisi verilmez.
+16.2.6'dan yeni uygulamaya veri aktarımı için eski sürümden JSON yedeği alın ve 2.0.1 içinden geri yükleyin. Örnek test yedeği mevcut kayıtların yerine geçer; denemeden önce kendi verilerinizi ayrıca yedekleyin. Bu teslimde eski uygulama kimliği ve imza sertifikası bilinmediğinden doğrudan uygulama güncellemesi garantisi verilmez.
 
 ## Doğrulama
 

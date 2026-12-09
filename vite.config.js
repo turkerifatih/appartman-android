@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => ({
     name: 'appartman-build-switch',
     transformIndexHtml(html) {
       const includeTests = mode === 'test';
-      const flag = `<script>window.APPartmanBuild={versionName:'2.0.0',versionCode:20000,includeTests:${includeTests}};</script>`;
+      const flag = `<script>window.APPartmanBuild={versionName:'2.0.1',versionCode:20100,includeTests:${includeTests}};</script>`;
       const hideTests = includeTests ? '' : '<style>.ap-test-entry{display:none!important}</style>';
       return html.replace('</head>', `${flag}${hideTests}</head>`);
     }

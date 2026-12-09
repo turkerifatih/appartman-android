@@ -1,6 +1,6 @@
-# APPartman 2.0.0 — kullanıcı testleri düzeltme analizi
+# APPartman 2.0.1 — kullanıcı testleri düzeltme analizi
 
-Bu paket, yüklenen `APPartman-2.0.0.zip`, `APPartman-2.0.0-test-APK (4).zip` ve `APPartman-2.0.0-ORNEK-TEST-YEDEGI.json` esas alınarak hazırlandı.
+Bu paket, yüklenen `APPartman-2.0.0.zip`, `APPartman-2.0.1-test-APK (4).zip` ve `APPartman-2.0.0-ORNEK-TEST-YEDEGI.json` esas alınarak hazırlandı.
 
 ## Uygulanan kaynak düzeltmeleri
 
@@ -59,7 +59,7 @@ Bu paket, yüklenen `APPartman-2.0.0.zip`, `APPartman-2.0.0-test-APK (4).zip` ve
 ## Korunan dosyalar
 - `source-original/APPartman_TEST_16_2_6.html` değiştirilmedi.
 - `ORNEK-TEST-YEDEGI.json` değiştirilmedi.
-- Uygulama sürüm adı `2.0.0`, Android `versionCode` `20000` olarak korundu.
+- Uygulama sürüm adı `2.0.1`, Android `versionCode` `20100` olarak korundu.
 
 ## Bu pakette yapılan otomatik kontroller
 - HTML inline JavaScript: `node --check` başarılı.
@@ -86,3 +86,21 @@ Kullanıcı testinde aşağıdaki sorunlar tekrarlandı: Android geri tuşu men�
 - Yedekleme/paylaşım: köprü importu düzeltildi; Android APK üzerinde gerçek cihaz doğrulaması zorunlu.
 
 Kararlı kaynak `source-original/APPartman_TEST_16_2_6.html` değiştirilmemiştir. Uygulama sürüm kimliği 2.0.0 / versionCode 20000 olarak korunmuştur.
+
+## İkinci APK saha testi sonrası ek bulgular
+- Android geri tuşu çoğu adımda çalıştı; ancak gezinme geçmişinin üçüncü geri basışta ileri yönde hareket etmesi gözlendi. Bu nedenle gezinme geçmişi henüz başarılı sayılmıyor; bir sonraki cihaz testinde sayfa dizisiyle yeniden doğrulanmalı.
+- Borç türü filtresi kullanıcı tarafından başarılı doğrulandı.
+- Paylaşım hatası açıkça `Couldn't find meta-data for provider with authority com.appartman.mobile.test.fileprovider` mesajını verdi. Android manifestinde FileProvider tanımı ve `@xml/file_paths` meta verisi yoktu. Manifest sağlayıcısı ve cache/files izin yolları eklendi; prepare-native.mjs bu XML'i Android projesine kopyalayacak şekilde güncellendi.
+- Yedekleme, kullanıcı klasör seçme iznini verip APPartman klasörünü oluşturduktan/seçtikten sonra çalıştı. Android'in Storage Access Framework güvenlik modeli nedeniyle uygulama, kullanıcı onayı olmadan ortak depolamaya kalıcı erişim alamaz. İlk kullanımda kullanıcı klasör seçimini onaylamalıdır. Uygulama, seçilen konum içinde APPartman alt klasörünü kendisi oluşturmayı hedefler; cihazın dosya seçicisi kök klasör seçimine izin vermiyorsa kullanıcı APPartman klasörünü seçicide oluşturup seçebilir.
+- QR payload çevrimiçi okuyucu tarafından çözüldü; bu, içeriğin kodlandığını gösterir. Google Lens'in okuyamaması, ekrandaki QR'ın küçük gösterimi/ölçeklenmesiyle ilişkili olabilir. QR henüz tüm cihazlarda doğrulanmış sayılmıyor.
+- Makbuz üretiminin yavaşlığı ve raporlar ekranı ayrıca açık hata olarak kaldı.
+
+
+## 2.0.1 — ilk açılış dosya erişimi
+- İlk açılışta Android için zorunlu dosya erişimi adımı eklendi.
+- Kullanıcıya dosya erişiminin makbuz, hesap ekstresi, rapor ve yedekler için neden gerekli olduğu açıklanır.
+- `APPartman` klasör adı kopyalama düğmesi ve Android klasör seçicisini açan İzin Ver düğmesi eklendi.
+- İzin alınmadan karşılama akışı ilerlemez; seçim iptal edilirse aynı ekranda tekrar deneme sunulur.
+- İzin tamamlanınca başarı bilgilendirmesi, ardından mevcut yapı/yönetici karşılama ekranı açılır.
+- Yedekleme sayfasındaki klasör seçme düğmesi ve ilk kullanım açıklaması kaldırıldı; aynı klasör seçme işlevi Testler ekranında korundu.
+- Android klasör seçicisi ve gerçek cihaz akışı bu kaynak paketinden sonra yeniden APK derlenerek doğrulanmalıdır.

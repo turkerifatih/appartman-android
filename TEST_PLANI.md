@@ -21,7 +21,7 @@ Henüz yapılmadı:
 Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyla derlendi. Telefon üzerinde işlev testi henüz yapılmadı.
 
 - Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48310967324).
-- Artefakt: `APPartman-2.0.0-test-APK` (içinde `APPartman.apk`, 4,4 MiB; 30 gün saklanır).
+- Artefakt: `APPartman-2.0.1-test-APK` (içinde `APPartman.apk`, 4,4 MiB; 30 gün saklanır).
 - CI derlemesi, cihaz kurulumu veya gerçek işlev testi anlamına gelmez.
 - [ ] Telefona kurulumda launcher simgesinin kullanıcı tarafından sağlanan bina simgesi olduğunu doğrula.
 - [ ] Hakkında ekranında “Fatih Türkeri tarafından” metninin bulunduğunu doğrula.
@@ -45,7 +45,7 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 
 ## Yerel dosyalar ve geçiş
 
-- [ ] Önceki 16.2.6'dan JSON yedeği al; daire, tahsilat, borç, plan, proje ve makbuzları 2.0.0'a geri yükle.
+- [ ] Önceki 16.2.6'dan JSON yedeği al; daire, tahsilat, borç, plan, proje ve makbuzları 2.0.1'e geri yükle.
 - [ ] `receiptImageData` bulunan eski kayıtları ilk açılışta Filesystem'e taşı; uygulamayı kapatıp açınca önizlemelerin kaldığını doğrula.
 - [ ] Filesystem yazma hatasını taklit et; eski localStorage içeriğinin korunduğunu ve uyarı çıktığını doğrula.
 - [ ] Kalıcı kayıtta makbuz görselinin Base64 içeriği yerine dosya adı/referans kaldığını doğrula.
@@ -85,3 +85,23 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 - [ ] QR farklı bir telefonun kamerasıyla okunmalı.
 - [ ] Raporlar sekmesi açılmalı; açılmazsa WebView hata kaydı alınmalı.
 - [ ] Makbuz ve hesap ekstresi oluşturma süreleri ayrı ayrı ölçülmeli.
+
+## İkinci APK saha testi ek sonuçları
+- Borç kalemi filtreleri: kullanıcı tarafından başarılı doğrulandı.
+- Android geri tuşu: kısmen başarılı; üçüncü geri basışta yanlış yönde gezinme bildirildi. Yeniden test gerekli.
+- Android paylaşım: başarısız; FileProvider authority metadata eksikliği saptandı. Üçüncü düzeltme paketinde eklendi.
+- Yedekleme: kullanıcı klasör izni verip APPartman klasörünü oluşturduktan/seçtikten sonra çalıştı. İlk kullanımda SAF klasör izni zorunludur.
+- QR: çevrimiçi okuyucu çözdü, Google Lens çözmedi; cihaz uyumluluğu ve fiziksel boyut testi açık.
+- Makbuz yavaşlığı ve Raporlar ekranı: açık.
+
+
+## 2.0.1 — yeni kurulum ve dosya erişimi testleri
+1. Uygulama verisi temizlenmiş test kurulumunda ilk açılışta dosya erişimi ekranı görünmeli.
+2. Ekranın logo, Hoş geldiniz başlığı, kart eni ve boyu mevcut karşılama penceresiyle aynı olmalı.
+3. Kopyala düğmesi panoya tam olarak `APPartman` yazmalı.
+4. İzin Ver Android klasör seçicisini açmalı; kullanıcı klasör erişimini onaylamadan devam edememeli.
+5. Seçim iptal edilirse zorunlu ekran kapanmamalı ve tekrar denenebilmeli.
+6. İzin sonrası başarı bilgilendirmesi gösterilmeli; Devam ile mevcut yapı/yönetici Hoş Geldiniz ekranı açılmalı.
+7. Yedekleme ekranında klasör seçme düğmesi ve ilk kullanım açıklaması bulunmamalı.
+8. Testler ekranında klasör izni/oluşturma test düğmesi bulunmalı ve aynı yerel seçiciyi açmalı.
+9. İlk izin sonrası makbuz, hesap ekstresi, rapor ve yedek dosyalarının APPartman klasörüne yazıldığı cihazda doğrulanmalı.

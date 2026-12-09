@@ -1,0 +1,14 @@
+APPartman Android 2.0.0 – Üçüncü test düzeltmesi
+
+Bu pakette:
+1) AndroidX FileProvider manifest sağlayıcısı eklendi.
+2) Share eklentisinin cache/files URI yolları için res/xml/file_paths.xml eklendi.
+3) scripts/prepare-native.mjs bu XML dosyasını üretilen Android projesine kopyalayacak şekilde güncellendi.
+
+Bu düzeltme, testte görülen şu hatayı hedefler:
+Couldn't find meta-data for provider with authority com.appartman.mobile.test.fileprovider
+
+Henüz cihazda derlenip test edilmedi. Android geri tuşu üçüncü adım yanlış gezinme, QR Google Lens uyumluluğu, raporlar ekranı ve belge oluşturma performansı açık test maddeleridir.
+
+Sürüm: 2.0.0 / versionCode 20000 (değişmedi).
+source-original/APPartman_TEST_16_2_6.html kararlı kopyası değiştirilmedi.

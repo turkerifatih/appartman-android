@@ -1,13 +1,13 @@
-# Appartman 2.0.0
+# Appartman 2.0.1
 
 Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `source-original/APPartman_TEST_16_2_6.html` altında aynen saklanır; uygulama kopyası `www/index.html` dosyasındadır.
 
 ## Sürüm
 
-- Uygulama sürümü: `2.0.0`
-- Android `versionCode`: `20000`
+- Uygulama sürümü: `2.0.1`
+- Android `versionCode`: `20100`
 - Android uygulama kimliği: `com.appartman.mobile`
-- Test APK kimliği: `com.appartman.mobile.test` (`2.0.0-test`)
+- Test APK kimliği: `com.appartman.mobile.test` (`2.0.1-test`)
 - Telefonda görünen uygulama adı: `APPartman`
 - APK dosya adı: `APPartman.apk`
 - Android simgesi `assets/appartman-icon.png` kaynağına doğrudan bağlı özel drawable'dır; siyah köşe alanları transparandır.
@@ -44,8 +44,8 @@ npm run prepare:ios
 
 - Makbuz görselleri Capacitor Filesystem'in uygulama veri alanına yazılır. Kalıcı uygulama kaydında görsel içeriği yerine göreli dosya adı/referansı tutulur.
 - İlk açılışta eski `receiptImageData` alanları dosyaya yazılır. Dosya yazımı başarılı olduktan sonra yalnızca referans yerel kayda bırakılır. Yazım başarısızsa eski içerik korunur ve uyarı gösterilir.
-- Önceki 16.2.6 uygulamasından taşımak için eski uygulamada **Yedekle / Yedekten Al → Şimdi Yedek Oluştur** ile JSON yedeği çıkarın; 2.0.0'da **Yedekten Geri Yükle** ile seçin. Bu, paket kimliği veya WebView depolama kökeni farklı olsa da kayıtları aktarır. Eski HTML'nin otomatik olarak başka uygulamanın özel alanını okuması mümkün değildir.
-- Android yedeklerin uygulama içi güvenlik kopyasını tutar ve kullanıcı seçtiğinde `Telefon/APPartman` klasörüne SAF üzerinden dışa aktarır. Geri yükleme listesi bu klasördeki yedekleri de gösterir; başka bir konumdaki JSON dosyası sistem dosya seçiciden alınabilir. Makbuz ve karar ekleri uygulama alanında saklanır; yedek klasörü seçilince taşınabilir kopyaları aynı hedefe aktarılır. Genel “Tüm dosyalara erişim” izni istenmez.
+- Önceki 16.2.6 uygulamasından taşımak için eski uygulamada **Yedekle / Yedekten Al → Şimdi Yedek Oluştur** ile JSON yedeği çıkarın; 2.0.1'de **Yedekten Geri Yükle** ile seçin. Bu, paket kimliği veya WebView depolama kökeni farklı olsa da kayıtları aktarır. Eski HTML'nin otomatik olarak başka uygulamanın özel alanını okuması mümkün değildir.
+- Android ilk açılışta kullanıcıdan SAF klasör erişimini ister. Kullanıcı Android dosya seçicisinde `APPartman` klasörünü oluşturup seçer; uygulama kalıcı klasör erişimini saklar. Makbuzlar, hesap ekstreleri ve yedekler bu klasöre yazılır. Genel “Tüm dosyalara erişim” izni istenmez. Yedekleme ekranında ayrıca klasör seçme düğmesi bulunmaz; yeniden seçme işlevi yalnızca Testler alanında tutulur.
 - iOS yedekleri Documents alanına yazılır ve sistem paylaşım ekranıyla Dosyalar'a kaydedilebilir/paylaşılabilir.
 
 ## Derleme seçenekleri
@@ -65,4 +65,4 @@ npm run prepare:ios
 - [Kullanıcı testleri düzeltme analizi](DUZELTME_ANALIZI.md)
 - [GitHub Actions iş akışları](.github/workflows)
 
-Android test APK'sı CI üzerinde başarıyla oluşturuldu; bu, gerçek cihaz testi yapıldığı anlamına gelmez. iOS derlemesi ve imzalı üretim APK'sı henüz yapılmadı.
+Bu 2.0.1 kaynak teslimi için yeni APK henüz oluşturulmadı. GitHub Actions ile test APK'sı derlenmeli ve zorunlu ilk açılış dosya erişimi gerçek Android cihazında doğrulanmalıdır. iOS derlemesi ve imzalı üretim APK'sı ayrıca yapılmalıdır.

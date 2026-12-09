@@ -1,9 +1,11 @@
 {
   "name": "appartman-mobile",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
-  "engines": { "node": ">=22.12.0" },
-  "description": "Appartman 2.0.0 Android ve iOS istemcisi",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "description": "Appartman 2.0.1 Android ve iOS istemcisi",
   "scripts": {
     "build:test": "vite build --mode test",
     "build:production": "vite build --mode production",
