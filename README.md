@@ -17,10 +17,10 @@ Node.js 22, Android Studio/SDK 36 ve JDK 21 gerekir. Bağımlılıkları kurup A
 npm install
 npm run cap:sync:test
 cd android
-./gradlew :app:assembleTestDebug
+./gradlew :app:assembleInternalDebug
 ```
 
-Windows PowerShell'de son komut `.\gradlew.bat :app:assembleTestDebug` olur.
+Windows PowerShell'de son komut `.\gradlew.bat :app:assembleInternalDebug` olur.
 
 Üretim web paketini hazırlamak için `npm run build:production`, test menüsünü içeren paket için `npm run build:test` kullanılır. iOS platformu macOS ve Xcode gerektirir:
 
@@ -43,7 +43,7 @@ npm run prepare:ios
 
 | Amaç | Web paketi | Android görev adı |
 |---|---|---|
-| Test APK | `npm run build:test` | `:app:assembleTestDebug` |
+| Test APK | `npm run build:test` | `:app:assembleInternalDebug` |
 | Üretim APK | `npm run build:production` | `:app:assembleProductionRelease` |
 
 Üretim APK'sı için aşağıdaki imzalama sırları gerekir. Test APK'sı debug anahtarıyla imzalanır. Release APK'sı yerel olarak test edilmeden dağıtım için hazır kabul edilmemelidir.

@@ -101,7 +101,7 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
       - name: Build test APK
         if: env.BUILD_VARIANT == 'test'
-        run: gradle --no-daemon :app:assembleTestDebug
+        run: gradle --no-daemon :app:assembleInternalDebug
         working-directory: android
       - name: Build signed production APK
         if: env.BUILD_VARIANT == 'production'

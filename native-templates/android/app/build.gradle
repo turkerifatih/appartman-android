@@ -18,7 +18,7 @@ android {
 
     flavorDimensions += 'edition'
     productFlavors {
-        test {
+        internal {
             dimension 'edition'
             applicationIdSuffix '.test'
             versionNameSuffix '-test'
