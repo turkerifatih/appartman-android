@@ -75,3 +75,13 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 - [ ] Android imzalı release APK'nın sertifika SHA-256 parmak izi kaydedilsin.
 - [ ] Eski uygulamanın paket kimliği ve imzasıyla güncelleme uyumu kontrol edilsin.
 - [ ] iOS imzalama, arşiv ve gerçek cihaz kurulumu yapılmadan iOS dağıtıma hazır işaretlenmesin.
+
+## İkinci cihaz turu – 2026-12-09
+- [ ] Android geri tuşu: Borç Düzenle → Borçlandırma → Borçlandır → Ana sayfa → çift basışla çıkış.
+- [ ] Ek Ödeme / Demirbaş filtresi: isimlendirilmiş kalem varsa ana kategori görünmemeli; her isim bir kez görünmeli.
+- [ ] Süresiz planlar: kullanıcı yedeği alınarak otomatik tahakkuk; her plan ve daire için oluşan kart/atlanan nedenleri kontrol edilmeli.
+- [ ] Makbuz paylaşımı Android paylaşım sayfasını açmalı.
+- [ ] Telefon/APPartman klasörü ilk kullanımda seçilmeli/oluşturulmalı; JSON yedek dosyası dosya yöneticisinden görülmeli ve geri yüklenmeli.
+- [ ] QR farklı bir telefonun kamerasıyla okunmalı.
+- [ ] Raporlar sekmesi açılmalı; açılmazsa WebView hata kaydı alınmalı.
+- [ ] Makbuz ve hesap ekstresi oluşturma süreleri ayrı ayrı ölçülmeli.

@@ -1,0 +1,18 @@
+APPartman Android 2.0.0 – ikinci cihaz test düzeltme paketi
+
+Bu paket 2.0.0 test sürümüdür; kararlı sürüm ilanı değildir.
+Kararlı kaynak: source-original/APPartman_TEST_16_2_6.html (değiştirilmedi)
+
+Düzeltmeler:
+1. native-bridge.js artık Vite girişinden yükleniyor. Yerel paylaşım ve SAF yedekleme köprüsü etkinleşmelidir.
+2. Geri tuşu için TEST 16.2.6 mevcut ekran geçmişi korundu; sonradan eklenen çakışan ikinci handler kaldırıldı.
+3. Borç türü filtresinde isimlendirilmiş Ek Ödeme/Demirbaş alt kalemleri varsa gereksiz ana kategori kaldırıldı. Adsız kayıt varsa ana kategori görünür.
+
+Cihazda yeniden test gerektirenler:
+- Sekiz süresiz planın otomatik borç üretimi
+- Raporlar ekranı
+- QR tarama ve belge üretim süresi
+- Paylaşım ve Telefon/APPartman yedek dosyasının fiziksel doğrulaması
+
+Sürüm adı: 2.0.0
+Android versionCode: 20000
