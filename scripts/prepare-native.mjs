@@ -52,6 +52,10 @@ if (platform === 'android') {
   fs.mkdirSync(launcherIcons, { recursive: true });
   fs.copyFileSync(path.join(root, 'assets/appartman-icon.png'), path.join(launcherIcons, 'appartman_launcher.png'));
   for (const file of ['build.gradle', 'variables.gradle', 'gradle.properties']) fs.copyFileSync(path.join(templateRoot, file), path.join(platformRoot, file));
+  // Capacitor/Gradle variants may resolve variables.gradle relative to the
+  // app module (android/app), not only the Android project root. Keep both
+  // locations populated so a clean GitHub Actions build is deterministic.
+  fs.copyFileSync(path.join(templateRoot, 'variables.gradle'), path.join(appRoot, 'variables.gradle'));
   const wrapperProps = path.join(platformRoot, 'gradle/wrapper/gradle-wrapper.properties');
   fs.mkdirSync(path.dirname(wrapperProps), { recursive: true });
   fs.copyFileSync(path.join(templateRoot, 'gradle/wrapper/gradle-wrapper.properties'), wrapperProps);
@@ -75,6 +79,11 @@ if (platform === 'android') {
 execFileSync(npx, ['cap', 'sync', platform], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 if (platform === 'android') {
   const appRoot = path.join(root, 'android', 'app');
+  // Reassert the module-level Gradle variables after Capacitor sync as well.
+  const moduleVariables = path.join(appRoot, 'variables.gradle');
+  if (!fs.existsSync(moduleVariables)) {
+    fs.copyFileSync(path.join(templateRoot, 'variables.gradle'), moduleVariables);
+  }
   const pathsFile = path.join(appRoot, 'src/main/res/xml/file_paths.xml');
   const manifestFile = path.join(appRoot, 'src/main/AndroidManifest.xml');
   if (!fs.existsSync(pathsFile)) throw new Error('Android paylaşım ayarı eksik: res/xml/file_paths.xml oluşturulamadı.');
