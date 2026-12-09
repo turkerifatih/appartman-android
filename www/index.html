@@ -4972,10 +4972,17 @@ function debtTypeFilterOptions(records){
    if(!subtypes.has(key))subtypes.set(key,{acc,name});
   }
  });
- // Ana borç türü her zaman yalnızca bir kez gösterilir.
- [...new Set([...ACC.map(cleanAcc),...categories.keys()])].filter(Boolean).forEach(acc=>{
+ // İsimlendirilmiş alt kalem varsa ana kategori ayrıca gösterilmez.
+ // Ana kategori yalnızca adsız kayıt/plan gerçekten mevcutsa listelenir.
+ const unnamed=new Set();
+ (records||[]).forEach(x=>{
+  const acc=cleanAcc(x.acc||x.p?.acc||'');
+  const name=cleanName(x.name||x.p?.name||'');
+  if(acc&&!name)unnamed.add(acc);
+ });
+ [...categories.keys()].filter(Boolean).forEach(acc=>{
   const label=acc==='Genel Gider'?'Aidat':acc;
-  options.push([acc+'|',label]);
+  if(unnamed.has(acc))options.push([acc+'|',label]);
   [...subtypes.values()].filter(x=>x.acc===acc)
    .sort((a,b)=>a.name.localeCompare(b.name,'tr'))
    .forEach(x=>options.push([acc+'|'+x.name,label+' - '+x.name]));
@@ -6838,64 +6845,7 @@ function finishAutoRunCard(ov,stt){
 }
 runAutomaticDuesAtBoundary();window.addEventListener('focus',runAutomaticDuesAtBoundary);document.addEventListener('visibilitychange',()=>{if(!document.hidden)runAutomaticDuesAtBoundary()});
 
-/* Android geri tuşu: sayfa geçmişi, modal/drawer ve ana sayfada çift basışla çıkış. */
-(function installAndroidBackNavigation(){
- let pageStack=[];
- let suppressStack=false;
- let exitTapTimer=null;
- let exitTapPending=false;
- const originalRender=R;
- R=function(){
-  if(!suppressStack && typeof lastRenderedTab!=='undefined' && tab!==lastRenderedTab){
-   if(pageStack[pageStack.length-1]!==lastRenderedTab)pageStack.push(lastRenderedTab);
-   if(pageStack.length>40)pageStack=pageStack.slice(-40);
-  }
-  return originalRender();
- };
- const closeReceiptOverlay=()=>{
-  const overlay=document.getElementById('receiptPreviewOverlay');
-  if(overlay){overlay.querySelector('#receiptPreviewClose')?.click();return true;}
-  const report=document.getElementById('unitReportPreviewOverlay');
-  if(report){report.querySelector('#unitReportClose')?.click();return true;}
-  return false;
- };
- window.__APPartmanHandleBack=function(){
-  if(closeReceiptOverlay())return true;
-  const alerts=document.getElementById('alertHost');
-  if(alerts&&alerts.firstElementChild){alerts.innerHTML='';return true;}
-  const drawer=document.getElementById('appDrawer');
-  if(drawer&&drawer.classList.contains('open')){closeDrawer();return true;}
-  const sheet=document.getElementById('sh');
-  if(sheet&&sheet.firstElementChild){cl();return true;}
-  if(tab==='tahsilat'&&typeof payScreen!=='undefined'&&payScreen!=='home'){
-   payScreen='home';payDebtId='';R();return true;
-  }
-  while(pageStack.length){
-   const previous=pageStack.pop();
-   if(previous===tab)continue;
-   suppressStack=true;
-   tab=previous;
-   try{R();}finally{suppressStack=false;}
-   return true;
-  }
-  if(tab!=='ozet'){
-   suppressStack=true;tab='ozet';
-   try{R();}finally{suppressStack=false;}
-   return true;
-  }
-  const now=Date.now();
-  if(exitTapPending && exitTapTimer && now-exitTapPending<2000){
-   exitTapPending=false;clearTimeout(exitTapTimer);exitTapTimer=null;
-   if(window.AppartmanNative?.exitApp){window.AppartmanNative.exitApp();return true;}
-   return false;
-  }
-  exitTapPending=now;
-  if(exitTapTimer)clearTimeout(exitTapTimer);
-  exitTapTimer=setTimeout(()=>{exitTapPending=false;exitTapTimer=null;},2000);
-  if(typeof appToast==='function')appToast('Çıkmak için geri tuşuna tekrar basın.');
-  return true;
- };
-})(); 
+; 
 </script>
 
 <!-- APPARTMAN TEST 11.2: first-run welcome and branded confirmation dialogs; Android bridge deferred -->
@@ -6910,6 +6860,7 @@ runAutomaticDuesAtBoundary();window.addEventListener('focus',runAutomaticDuesAtB
 
 
 
+<script type="module" src="./native-bridge.js"></script>
 </body>
 </html>
 
