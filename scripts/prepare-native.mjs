@@ -25,6 +25,9 @@ if (platform === 'android') {
   fs.mkdirSync(path.join(appRoot, 'src/main/res/values'), { recursive: true });
   fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/styles.xml'), path.join(appRoot, 'src/main/res/values/styles.xml'));
   fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/strings.xml'), path.join(appRoot, 'src/main/res/values/strings.xml'));
+  // Capacitor Share uses AndroidX FileProvider; copy its allowlisted cache/files paths.
+  fs.mkdirSync(path.join(appRoot, 'src/main/res/xml'), { recursive: true });
+  fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/xml/file_paths.xml'), path.join(appRoot, 'src/main/res/xml/file_paths.xml'));
   // Use a project-specific drawable name so Capacitor's generated launcher
   // mipmaps/adaptive icon cannot override the supplied APPartman artwork.
   const launcherIcons = path.join(appRoot, 'src/main/res/drawable-nodpi');
@@ -46,7 +49,7 @@ if (platform === 'android') {
   const projectFile = path.join(platformRoot, 'App', 'App.xcodeproj', 'project.pbxproj');
   if (fs.existsSync(projectFile)) {
     let text = fs.readFileSync(projectFile, 'utf8').replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = com.appartman.mobile;');
-    text = text.replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.0.0;').replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, 'CURRENT_PROJECT_VERSION = 20000;');
+    text = text.replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.0.1;').replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, 'CURRENT_PROJECT_VERSION = 20100;');
     fs.writeFileSync(projectFile, text);
   }
 }
