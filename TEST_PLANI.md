@@ -105,3 +105,12 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 7. Yedekleme ekranında klasör seçme düğmesi ve ilk kullanım açıklaması bulunmamalı.
 8. Testler ekranında klasör izni/oluşturma test düğmesi bulunmalı ve aynı yerel seçiciyi açmalı.
 9. İlk izin sonrası makbuz, hesap ekstresi, rapor ve yedek dosyalarının APPartman klasörüne yazıldığı cihazda doğrulanmalı.
+
+
+## 2.0.1 – Dördüncü düzeltme paketi
+
+- Android proje hazırlama betiği, `file_paths.xml` şablonu tek tek dosya yüklemesinde eksik kalsa bile güvenli varsayılan XML kaynağını otomatik üretir.
+- Capacitor Share için Android `FileProvider` bildirimi ve `@xml/file_paths` meta-data tanımı hazırlama aşamasında güvenceye alınır; `cap sync` sonrasında eksikse derleme öncesi açık hata verilir.
+- Makbuz/görsel paylaşımı Android cache alanından yapılmaya devam eder; FileProvider yapılandırması artık proje hazırlama adımında doğrulanır.
+- İlk açılış ekranındaki `APPartman` kopyalama düğmesi Android yerel pano API'sini kullanır; web panosu ve seçerek kopyalama geri dönüşleri korunur.
+- Android sürüm adı 2.0.1, versionCode 20100 olarak korunmuştur. Bu paket test amaçlıdır; gerçek cihaz doğrulaması gerektirir.

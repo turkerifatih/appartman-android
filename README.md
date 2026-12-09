@@ -66,3 +66,12 @@ npm run prepare:ios
 - [GitHub Actions iş akışları](.github/workflows)
 
 Bu 2.0.1 kaynak teslimi için yeni APK henüz oluşturulmadı. GitHub Actions ile test APK'sı derlenmeli ve zorunlu ilk açılış dosya erişimi gerçek Android cihazında doğrulanmalıdır. iOS derlemesi ve imzalı üretim APK'sı ayrıca yapılmalıdır.
+
+
+## 2.0.1 – Dördüncü düzeltme paketi
+
+- Android proje hazırlama betiği, `file_paths.xml` şablonu tek tek dosya yüklemesinde eksik kalsa bile güvenli varsayılan XML kaynağını otomatik üretir.
+- Capacitor Share için Android `FileProvider` bildirimi ve `@xml/file_paths` meta-data tanımı hazırlama aşamasında güvenceye alınır; `cap sync` sonrasında eksikse derleme öncesi açık hata verilir.
+- Makbuz/görsel paylaşımı Android cache alanından yapılmaya devam eder; FileProvider yapılandırması artık proje hazırlama adımında doğrulanır.
+- İlk açılış ekranındaki `APPartman` kopyalama düğmesi Android yerel pano API'sini kullanır; web panosu ve seçerek kopyalama geri dönüşleri korunur.
+- Android sürüm adı 2.0.1, versionCode 20100 olarak korunmuştur. Bu paket test amaçlıdır; gerçek cihaz doğrulaması gerektirir.
