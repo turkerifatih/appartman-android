@@ -2,12 +2,13 @@
 
 ## Yeni düzeltme sonrası CI
 
-- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48276687925).
+- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48287811816).
 - Artefakt: `APPartman-2.0.0-test-APK` (içinde `APPartman.apk`, 4,4 MiB; 30 gün saklanır).
 - CI derlemesi, cihaz kurulumu veya gerçek işlev testi anlamına gelmez.
 - [ ] Telefona kurulumda launcher simgesinin kullanıcı tarafından sağlanan bina simgesi olduğunu doğrula.
 - [ ] Hakkında ekranında “Fatih Türkeri tarafından” metninin bulunduğunu doğrula.
 - [ ] Örnek test yedeğini içe aktar; 8 daire, tahsilatlar, gelir/giderler, projeler ve otomatik plan kayıtlarını kontrol et.
+- [ ] Önceki hatalı örnek yedek verisi uygulamada duruyorsa yeni sürüm açılışında ana sayfanın içerikle görüntülendiğini doğrula.
 - [ ] Uygulama tarihine göre Aralık 2026 otomatik borç kartlarının oluştuğunu ve tekrar açılışta yinelenmediğini doğrula.
 - [ ] İlk yedeklemede SAF hedef seçicinin açıldığını, Telefon kökünde APPartman klasörü oluşturduğunu ve JSON dosyasının Dosyalar uygulamasında göründüğünü doğrula.
 - [ ] SAF klasörü seçildiğinde oluşturulan otomatik yedeklerin ve makbuz/karar belgelerinin ortak klasöre kopyalandığını doğrula.

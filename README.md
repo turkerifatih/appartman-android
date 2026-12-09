@@ -29,7 +29,7 @@ cd android
 ./gradlew :app:assembleInternalDebug
 ```
 
-Windows PowerShell'de son komut ` .\gradlew.bat :app:assembleInternalDebug` olur.
+Windows PowerShell'de son komut `.\gradlew.bat :app:assembleInternalDebug` olur.
 
 Üretim web paketini hazırlamak için `npm run build:production`, test menüsünü içeren paket için `npm run build:test` kullanılır. iOS platformu macOS ve Xcode gerektirir:
 

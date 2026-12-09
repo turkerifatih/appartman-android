@@ -33,4 +33,4 @@
 
 ## Doğrulama
 
-Yeni simge/Hakkında düzeltmeleri için Android CI derlemesi başlatıldı. Cihaz testi, iOS derlemesi ve imzalı dağıtım APK'sı yapılmış sayılmaz; son CI sonucu ve test durumu [test planında](TEST_PLANI.md) tutulur.
+Android test APK'sı son yedekleme ve örnek veri düzeltmeleriyle CI üzerinde başarıyla derlendi. Cihaz testi, iOS derlemesi ve imzalı dağıtım APK'sı yapılmış sayılmaz; ayrıntılar [test planında](TEST_PLANI.md) tutulur.
