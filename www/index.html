@@ -345,7 +345,7 @@ body{height:100dvh;min-height:0;display:flex;flex-direction:column;padding:0;bac
 #sh .debt-delete-sheet .row .b{flex:1;min-height:42px}
 
 /* TEST 7.3.2 – compact Borç Düzenle layout and high-contrast actions */
-.page-view .edit-debt-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.page-view .edit-debt-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
 .page-view .edit-debt-filters .borc-filter{height:48px}
 .page-view .edit-debt-actions{
  bottom:calc(76px + max(8px,env(safe-area-inset-bottom)) + 12px);
@@ -4326,7 +4326,7 @@ async function showUnitReportImage(svg,fileName,title){
   document.body.appendChild(overlay);
   const close=()=>{overlay.remove();URL.revokeObjectURL(previewUrl)};
   overlay.querySelector('#unitReportClose').onclick=close;
-  overlay.querySelector('#unitReportShare').onclick=async()=>{try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title,text:fileName});else {appAlert('Bu cihazda paylaşım desteklenmiyor. Belge Telefon / Appartman klasörüne kaydedildi.');}}catch(e){if(!e||e.name!=='AbortError')appAlert('Paylaşım başlatılamadı. Lütfen tekrar deneyin.')}};
+  overlay.querySelector('#unitReportShare').onclick=async()=>{try{if(window.AppartmanBackup?.shareDataUrl)await window.AppartmanBackup.shareDataUrl(dataUrl,fileName,title);else if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title,text:fileName});else appAlert('Bu cihazda paylaşım desteklenmiyor.');}catch(e){if(!e||e.name!=='AbortError')appAlert('Paylaşım başlatılamadı. Lütfen tekrar deneyin.')}};
   // Dosya yolu bildirimi belge önizlemesinin üzerinde, uygulamanın ortak onay/bilgilendirme tasarımında açılır.
   if(savedPathMessage)appToast(savedPathMessage);
  }catch(e){appAlert(e.message||'Belge hazırlanamadı.');}
@@ -4499,7 +4499,7 @@ function vGG(){
    <label class="gg-filter"><span>Yıl</span><select aria-label="Yıl seç" onchange="ggSet('year',this.value)">${years.map(y=>`<option value="${y}" ${y===ggYear?'selected':''}>${y}</option>`).join('')}</select></label>
    <label class="gg-filter"><span>Ay</span><select aria-label="Ay seç" onchange="ggSet('month',this.value)">${months.map(([v,l])=>`<option value="${v}" ${v===ggMonth?'selected':''}>${l}</option>`).join('')}</select></label>
    <label class="gg-filter"><span>Tür</span><select aria-label="Gelir gider türü" onchange="ggSet('type',this.value)"><option value="all" ${ggType==='all'?'selected':''}>Tümü</option><option value="gelir" ${ggType==='gelir'?'selected':''}>Gelir</option><option value="gider" ${ggType==='gider'?'selected':''}>Gider</option><option value="opening" ${ggType==='opening'?'selected':''}>Açılış Bakiyesi</option></select></label>
-   <button class="gg-pdf" onclick="printGG()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M9 14h8M9 17h6"/></svg><span>PDF Dökümü</span></button>
+   <button class="gg-pdf" onclick="printGG()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M9 14h8M9 17h6"/></svg><span>Döküm al</span></button>
   </div>
   <div class="gg-list">${rows.map(x=>`<article class="gg-row" onclick="${x.openingBalance?`openingBalanceDetail()`:(x.auto?`paymentDetail('${x.id}')`:`txEdit(S.tx.find(y=>y.id==='${x.id}'))`)}">
    ${ggIcon(x.cat,x.type,!!x.auto,!!x.openingBalance)}<div class="gg-info"><div class="gg-name">${esc(x.openingBalance?'Açılış Bakiyesi':(x.cat||'Diğer'))}</div><div class="gg-person">${ggSub(x)||'—'}</div><div class="gg-date">${ggDate(x.d)}</div></div>
@@ -4507,172 +4507,14 @@ function vGG(){
  </div>`;
 }
 function printGG(){
- const {rows}=ggFiltered();const title=`Hesap Hareketleri · ${ggYear}${ggMonth==='all'?'':` · ${MN[+ggMonth-1]}`}`;
- const body=rows.map(x=>`<tr><td>${ggDate(x.d)}</td><td>${esc(x.cat||'Diğer')}</td><td>${esc(x.auto?(x.desc||''):[x.who,x.desc].filter(Boolean).join(' / '))}</td><td class="${x.type==='gider'?'pout':'pin'}">${ggAmount(x)}</td></tr>`).join('');
- const w=window.open('','_blank');if(!w){appAlert('PDF oluşturulamadı. Lütfen tekrar deneyin.');return}
- w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${title}</title><style>body{font:14px Arial,sans-serif;color:#172033;padding:24px}h1{font-size:22px}p{color:#526078}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:10px 8px;border-bottom:1px solid #d7dde6;text-align:left}th{background:#eef2f7}.pin{color:#168a48;font-weight:bold}.pout{color:#c6283d;font-weight:bold}td:last-child{text-align:right}@media print{body{padding:0}}
-/* TEST 4.2 – compact debt-status schedule */
-.cz-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
-.cz-head h1{font-size:clamp(19px,5vw,25px);margin:0;line-height:1.15;letter-spacing:-.35px}
-.cz-year{display:flex;align-items:center;gap:8px;flex:none}
-.cz-year b{font-size:clamp(15px,4vw,19px);font-variant-numeric:tabular-nums;min-width:42px;text-align:center}
-.cz-year .b{width:34px;height:36px;min-height:36px;padding:0;border-radius:11px;font-size:21px;line-height:1}
-.cz-select{width:100%;height:42px;margin:0 0 9px;padding:0 12px;border:1px solid #40516a;border-radius:12px;background:#17243a;color:#f5f7fb;font:600 14px Inter,Roboto,"Segoe UI",Arial,sans-serif;outline:none}
-.cz-select option{background:#1e2b40;color:#f5f7fb}
-.cz-legend{display:flex;align-items:center;gap:13px;margin:0 2px 8px;color:#aeb9ca;font-size:10px;font-weight:600}.cz-legend span{display:flex;align-items:center;gap:5px}.cz-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;background:#303d51}.cz-legend i.paid{background:#16864b}.cz-legend i.due{background:#a92d43}.cz-legend i.partial{background:#b87917}.cz-list{display:flex;flex-direction:column;gap:6px}
-.cz-unit{min-width:0;background:linear-gradient(145deg,#223147,#1c293d);border:1px solid #2d3e55;border-radius:15px;padding:7px 9px 8px;box-shadow:0 4px 12px #0002}
-.cz-unit-title{display:flex;align-items:baseline;gap:8px;min-width:0;margin:0 1px 6px;line-height:1.2}
-.cz-unit-title b{flex:none;color:#f5f7fb;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-.cz-unit-title span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d3dbe7;font-size:13px;font-weight:600}
-.cz-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
-.cz-month{height:20px;min-width:0;border-radius:6px;display:grid;place-items:center;background:#35445a;color:#c3ccda;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
-.cz-month.paid{background:#16864b;color:#fff}
-.cz-month.due{background:#a92d43;color:#fff}
-.cz-month.partial{background:#b87917;color:#fff}.cz-month.exempt{background:#2563a8;color:#fff}.cz-legend i.exempt{background:#2563a8}.cz-free-label{display:inline-block;margin-left:7px;padding:2px 5px;border-radius:5px;background:#214d78;color:#a9d5ff;font-size:9px;font-weight:700;vertical-align:1px}
-.cz-month.future{background:#303d51;color:#7f8da2}.cz-month.term-span{outline:1px solid #c2a7ed;outline-offset:1px;border-radius:0}.cz-month.term-start{border-radius:6px 0 0 6px}.cz-month.term-end{border-radius:0 6px 6px 0}.cz-term-summary{display:block;margin-top:6px;color:#d4c1f1;font-size:10px;line-height:1.25}
-@media(max-width:360px){.cz-unit{padding:6px 7px}.cz-list{gap:5px}.cz-months{gap:3px}.cz-month{height:19px;font-size:9px}.cz-unit-title{margin-bottom:5px}.cz-unit-title b{font-size:13px}.cz-unit-title span{font-size:12px}}
-
-
-/* TEST 7 – compact individual debt cards and two-row controls */
-.borc-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 9px}
-.borc-action{height:43px;min-width:0;border:1px solid #34465e;border-radius:11px;background:linear-gradient(145deg,#344963,#26384f);color:#f5f7fb;font-size:clamp(10px,2.9vw,13px);font-weight:700;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.borc-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
-.borc-history-filters{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}.borc-history-filters .borc-filter{min-width:0}.borc-history-filters .borc-filter span{font-size:10px}.borc-history-filters select{min-width:0;width:100%;font-size:11px;padding-left:5px;padding-right:4px}
-.borc-filter{min-width:0;height:43px;padding:4px 7px;background:linear-gradient(145deg,#223147,#1c293d);border:1px solid #34445b;border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:1px}
-.borc-filter span{font-size:10px;line-height:1;color:#aeb9ca}
-.borc-filter select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;padding:2px 13px 1px 0;border:0;outline:0;background:transparent;color:#f5f7fb;font-size:clamp(11px,3vw,14px);font-weight:700;line-height:1.2}
-.borc-filter option{background:#1e2b40;color:#fff}
-.borc-list{display:flex;flex-direction:column;gap:6px}
-.borc-item{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 11px;background:linear-gradient(145deg,#223147,#1c293d);border:1px solid #2d3e55;border-radius:15px;box-shadow:0 4px 12px #0002}
-.borc-item-info{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
-.borc-category{font-size:clamp(12px,3.3vw,15px);font-weight:750;line-height:1.15;color:#f5f7fb}
-.borc-period{font-size:clamp(10px,2.8vw,12px);line-height:1.15;color:#9eacc0}
-.borc-payer{font-size:clamp(11px,3vw,13px);line-height:1.2;color:#d3dbe7;overflow-wrap:anywhere}
-.borc-amount{flex:0 0 auto;max-width:39%;text-align:right;white-space:nowrap;color:#ff6879;font-size:clamp(15px,4vw,19px);font-weight:850;letter-spacing:-.35px;font-variant-numeric:tabular-nums}
-.borc-empty{padding:24px 8px;text-align:center;color:#aeb9ca;font-size:13px}
-@media(max-width:360px){.borc-actions,.borc-filters{gap:5px}.borc-action{font-size:10px}.borc-item{padding:6px 9px;gap:6px}.borc-amount{font-size:14px}}
-
-/* TEST 9.3.5 – unified document picker and compact decision entry */
-.decision-form-card{padding:10px 12px 9px}
-.decision-form-card .file-section-head{margin:0 0 4px}
-.decision-form-card .file-section-head h2{font-size:17px}
-.decision-form-card .file-field{gap:4px;margin:5px 0;color:#dce5f1;font-size:12px}
-.decision-form-card .file-field small{font-size:10px;margin-top:1px}
-.decision-form-card .file-field input,.decision-form-card .file-field select{min-height:36px;height:36px;padding:6px 10px;font-size:13px;border-radius:9px}
-.decision-form-card .file-form-grid{gap:8px}
-.decision-form-card .decision-doc-field{margin-top:6px}
-.decision-form-card .file-pick{min-height:42px;border-radius:11px;font-size:13px}
-.decision-form-card .file-picked-note{font-size:10px;margin-top:4px;max-height:54px;overflow:auto}
-.decision-form-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
-.decision-form-actions .file-save-btn,.decision-form-actions .file-cancel-btn{margin:0;min-height:40px;padding:7px 10px;font-size:13px}
-.decision-file-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 7px;margin-top:3px;border:1px solid #40536d;border-radius:8px;background:#17283e}
-.decision-file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.decision-file-chip button{flex:none;border:0;background:transparent;color:#ff8793;font-size:18px;padding:0 4px}
-#txFile,#fileExpenseInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.tx-file-panel,.expense-doc-upload{margin-top:8px;padding:9px 10px;border:1px solid #3a4c65;border-radius:13px;background:linear-gradient(145deg,#1e3047,#19283d)}
-.tx-file-heading{font-size:12px;font-weight:700;color:#dce5f1;margin-bottom:6px}
-.tx-file-heading small{display:block;font-size:10px;font-weight:400;color:#9eafc4;margin-top:2px}
-.tx-file-pick{min-height:40px!important;font-size:12px!important}
-.tx-file-panel .file-picked-note,.expense-doc-upload .file-picked-note{font-size:11px;margin-top:5px}
-@media(max-height:760px){
- .decision-form-card{padding:8px 10px}
- .decision-form-card .file-field{margin:3px 0;gap:3px}
- .decision-form-card .file-field input,.decision-form-card .file-field select{min-height:33px;height:33px}
- .decision-form-card .file-pick{min-height:37px}
- .decision-form-actions .file-save-btn,.decision-form-actions .file-cancel-btn{min-height:36px}
-}
-
-
-/* TEST 13.0 – Ana sayfa: boş alt alanı kaldır, içerik alanını dengeli doldur. */
-#app:has(> .app){display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important}
-#app:has(> .app) > .app{flex:1 1 auto!important;height:100%!important;min-height:0!important;width:100%!important;
- grid-template-rows:minmax(116px,1fr) minmax(0,2fr) minmax(0,2fr)!important;
- gap:clamp(8px,1.35vh,14px)!important;padding:10px clamp(14px,4vw,30px)!important;
- align-content:stretch!important}
-#app:has(> .app) > .app .balance{min-height:0!important}
-#app:has(> .app) > .app .actions{min-height:0!important}
-#app:has(> .app) > .app .wide-actions{min-height:0!important}
-
-</style></he${'ad'}><body><h1>${esc(buildingName())}</h1><p>${title}</p><table><thead><tr><th>Tarih</th><th>İşlem</th><th>Şahıs / Kurum – Açıklama</th><th>Tutar</th></tr></thead><tbody>${body||'<tr><td colspan="4">Kayıt bulunmuyor.</td></tr>'}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>
-<style id="test-10-8-adjustments">
-/* TEST 10.8.1 – settings fit on one screen */
-.settings-page{
-  height:100%!important;min-height:0!important;overflow:hidden!important;
-  display:flex!important;flex-direction:column!important;
-  gap:clamp(5px,0.8vh,9px)!important;
-  padding:8px 14px 8px!important;
-}
-.settings-page>h1{flex:0 0 auto!important;font-size:clamp(18px,4.5vw,22px)!important;line-height:1.15!important;margin:0!important}
-.settings-page .settings-intro{flex:0 0 auto!important;font-size:clamp(10px,2.8vw,12px)!important;line-height:1.2!important;margin:0 0 2px!important}
-.settings-page .settings-category{flex:1 1 0!important;min-height:0!important;margin:0!important;border-radius:15px!important}
-.settings-page .settings-category-head{width:100%!important;height:100%!important;min-height:0!important;padding:7px 12px!important;gap:10px!important}
-.settings-page .settings-category-icon{width:clamp(34px,8vw,44px)!important;height:clamp(34px,8vw,44px)!important;flex:0 0 clamp(34px,8vw,44px)!important}
-.settings-page .settings-category-title{font-size:clamp(12px,3.4vw,15px)!important;line-height:1.2!important}
-.settings-page .settings-category-sub{font-size:clamp(9px,2.6vw,11px)!important;line-height:1.2!important;margin-top:3px!important;display:block!important}
-.settings-page .settings-category-chevron{font-size:22px!important}
-/* Ay/yıl seçici, uygulamanın koyu lacivert kart tasarımını kullanır. */
-#appMonthPicker .month-card{background:linear-gradient(145deg,#223147,#1b283c)!important;border-color:#465a75!important;color:#f5f7fb!important}
-#appMonthPicker select{background:#132138!important;border:1px solid #50637e!important;border-radius:12px!important;color:#f5f7fb!important;color-scheme:dark}
-#appMonthPicker select option{background:#1e2b40!important;color:#f5f7fb!important}
-#appMonthPicker button{background:linear-gradient(145deg,#344963,#26384f)!important;border:1px solid #526985!important;color:#f5f7fb!important}
-#appMonthPicker button:first-child{background:transparent!important;color:#cbd6e5!important}
-@media(max-height:760px){
- .settings-page{gap:4px!important;padding-top:5px!important;padding-bottom:5px!important}
- .settings-page .settings-category-head{padding:5px 9px!important}
- .settings-page .settings-category-icon{width:31px!important;height:31px!important;flex-basis:31px!important}
- .settings-page .settings-category-title{font-size:12px!important}
- .settings-page .settings-category-sub{font-size:9px!important}
-}
-
-/* TEST 13.0 – Ana sayfa: boş alt alanı kaldır, içerik alanını dengeli doldur. */
-#app:has(> .app){display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important}
-#app:has(> .app) > .app{flex:1 1 auto!important;height:100%!important;min-height:0!important;width:100%!important;
- grid-template-rows:minmax(116px,1fr) minmax(0,2fr) minmax(0,2fr)!important;
- gap:clamp(8px,1.35vh,14px)!important;padding:10px clamp(14px,4vw,30px)!important;
- align-content:stretch!important}
-#app:has(> .app) > .app .balance{min-height:0!important}
-#app:has(> .app) > .app .actions{min-height:0!important}
-#app:has(> .app) > .app .wide-actions{min-height:0!important}
-
-</style>
-<!-- APPARTMAN TEST 11.2: first-run welcome and branded confirmation dialogs; Android bridge deferred -->
-<!-- TEST 13.0: tek gider makbuzu onayı, uygulama içi gider belgesi görüntüleme, karar belgesi kaydet düğmesi kaldırıldı, kayıt bildirimi aşağı taşındı. -->
-<!-- TEST 13.1.2: unified confirmations, selected multi-unit debt assignment, instant receipt/report save and UI refresh -->
-
-<style id="test-13-8-year-arrow-flat">
-#app .cz-year button, #app .cz-year button.b, #app .cz-year button.b.o {
-  box-shadow:none !important; -webkit-box-shadow:none !important;
-  filter:none !important; text-shadow:none !important;
-  transform:none !important;
-}
-
-/* TEST 15.8.3: month numbers always visible in all status cells */
-.cz-month{color:#f4f7fc !important;text-shadow:0 1px 1px rgba(0,0,0,.35);}
-.cz-month-number{display:block !important;visibility:visible !important;opacity:1 !important;color:inherit !important;font-size:10px !important;font-weight:800 !important;line-height:20px !important;text-align:center !important;}
-
-/* TEST 15.9.1 – çizelge kartları her kaydırmada tam satır genişliğini kaplar */
-.cz-account-carousel{display:flex!important;gap:0!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;padding:2px 0 7px!important}
-.cz-account-tab{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;scroll-snap-align:start!important;padding:10px 14px!important;text-align:left!important}
-.cz-account-tab .cz-account-main{flex:0 0 auto!important}
-.cz-account-tab .cz-subtag{flex:0 1 auto!important;max-width:42vw!important;min-width:0!important;margin:0!important}
-.cz-account-tab .cz-remove-btn{flex:0 0 auto!important;margin-left:auto!important}
-
-/* TEST 15.9.2 – çizelge kaldırma onayı, uygulama içi standart onay kutusu */
-#alertHost .app-confirm-mark{display:none!important}
-#alertHost .app-confirm-check{display:flex!important;align-items:center!important;gap:11px!important;margin:18px 0 4px!important;padding:12px 14px!important;border:1px solid #526984!important;border-radius:12px!important;background:rgba(90,115,148,.13)!important;color:#dce6f2!important;font-size:14px!important;line-height:1.4!important}
-#alertHost .app-confirm-check input{appearance:auto!important;-webkit-appearance:checkbox!important;width:20px!important;height:20px!important;flex:0 0 20px!important;margin:0!important;accent-color:#b9a5df!important}
-#alertHost #appConfirmYes:disabled{opacity:.42!important;cursor:not-allowed!important}
-/* Her çizelge seçeneği tek başına tam satır genişliğinde gösterilir. */
-#app .cz-account-carousel{display:flex!important;flex-wrap:nowrap!important;gap:0!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important}
-#app .cz-account-carousel>.cz-account-tab{display:flex!important;box-sizing:border-box!important;flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;margin:0!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
-#app .cz-account-tab .cz-account-main{flex:0 0 auto!important}
-#app .cz-account-tab .cz-subtag{flex:0 1 auto!important;max-width:42vw!important;min-width:0!important}
-#app .cz-account-tab .cz-remove-btn{flex:0 0 auto!important;margin-left:auto!important}
-</style>
-\n<script type="module" src="/native-bridge.js"><\/script></body></html>`);w.document.close();
-}
-let reportPeriod='month';
-function reportPrefix(){
+ const {rows}=ggFiltered(),title=`Hesap Hareketleri · ${ggYear}${ggMonth==='all'?'':` · ${MN[+ggMonth-1]}`}`;
+ const rowH=64,top=280,height=top+Math.max(rows.length,1)*rowH+190;let svg=reportSvgStart(height,'HESAP HAREKETLERİ DÖKÜMÜ');
+ svg+=`<text x="70" y="220" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#536078">${esc(buildingName())} · ${esc(title)}</text><rect x="48" y="245" width="904" height="50" rx="10" fill="#e9def5"/><text x="70" y="277" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#101f3b">TARİH</text><text x="205" y="277" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#101f3b">HAREKET / AÇIKLAMA</text><text x="920" y="277" text-anchor="end" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#101f3b">TUTAR</text>`;
+ rows.forEach((x,i)=>{const y=top+i*rowH,detail=[x.who,x.desc].filter(Boolean).join(' · ')||'—',amount=ggAmount(x),color=x.type==='gider'?'#b52c42':'#16845b';svg+=`<path d="M58 ${y+rowH-1}H942" stroke="#d9d6e5" stroke-width="1.5"/><text x="70" y="${y+26}" font-family="Arial,sans-serif" font-size="17" fill="#536078">${esc(ggDate(x.d))}</text><text x="205" y="${y+24}" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#17243e">${esc(x.cat||'Diğer')}${x.openingBalance?' · Açılış bakiyesi':''}</text><text x="205" y="${y+48}" font-family="Arial,sans-serif" font-size="15" fill="#536078">${esc(detail.slice(0,110))}</text><text x="920" y="${y+34}" text-anchor="end" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="${color}">${esc(amount)}</text>`});
+ const totalIn=sum(rows.filter(x=>x.type==='gelir'&&!x.openingBalance).map(x=>num(x.a))),totalOut=sum(rows.filter(x=>x.type==='gider').map(x=>num(x.a))),y=top+Math.max(rows.length,1)*rowH+20;
+ svg+=`<rect x="48" y="${y}" width="904" height="100" rx="12" fill="#e9def5"/><text x="72" y="${y+38}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#16845b">TOPLAM GELİR: ${TL(totalIn)}</text><text x="72" y="${y+74}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#b52c42">TOPLAM GİDER: ${TL(totalOut)}</text><text x="920" y="${y+58}" text-anchor="end" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#101f3b">NET: ${TL(totalIn-totalOut)}</text>`;
+ showUnitReportImage(svg,'Hesap_Hareketleri_Dokum.png','Hesap Hareketleri Dökümü');
+}function reportPrefix(){
  if(reportPeriod==='all')return '';
  if(reportPeriod==='year')return String(new Date().getFullYear());
  return cm();
@@ -5109,10 +4951,21 @@ function debtForm(bulkMode){
    appToast(`${eligible.length} daire için borçlandırma kaydedildi: ${TL(total)}`,'Geri al',()=>undoDebtBatch(createdIds,undoSnapshot));
  };
 }
-let editMonth='all',editType='Tümü',editUnit='all',editSelected=[];
+let editYear='all',editMonth='all',editType='all',editUnit='all',editSelected=[];
+function debtTypeFilterOptions(records){
+ const options=[['all','Tümü']];
+ const names=new Map();
+ (records||[]).forEach(x=>{const acc=x.acc||x.p?.acc||'';const name=String(x.name||x.p?.name||'').trim();if(!acc)return;const key=acc+'|'+name;if(!names.has(key))names.set(key,{acc,name});});
+ const accs=[...new Set([...ACC,...[...names.values()].map(x=>x.acc)])];
+ accs.forEach(acc=>{const label=acc==='Genel Gider'?'Aidat':acc;options.push([acc+'|',label]);
+  [...names.values()].filter(x=>x.acc===acc&&x.name).map(x=>x.name).sort((a,b)=>a.localeCompare(b,'tr')).forEach(name=>options.push([acc+'|'+name,label+' - '+name]));
+ });
+ return options;
+}
+function debtTypeMatches(filter,acc,name){if(filter==='all')return true;const parts=String(filter).split('|');return (parts[0]||'')===String(acc||'')&&(!parts[1]||String(name||'').trim()===parts.slice(1).join('|'));}
 function borcFilter(k,v){if(k==='year')borcYear=v;else if(k==='month')borcMonth=v;else borcType=v;R()}
 function editBorcFilter(k,v){
- if(k==='month')editMonth=v;else if(k==='type')editType=v;else editUnit=v;
+  if(k==='year')editYear=v;else if(k==='month')editMonth=v;else if(k==='type')editType=v;else editUnit=v;
  editSelected=[];R();
 }
 function toggleDebtCard(card,event){
@@ -5211,12 +5064,14 @@ function deleteDebtRecords(){
 
 function vEditDebt(){
  const records=borcRecords();
- const filtered=records.filter(x=>(editMonth==='all'||x.m.slice(5,7)===editMonth)&&(editType==='Tümü'||x.acc===editType)&&(editUnit==='all'||String(x.unitId)===String(editUnit)));
+  const years=[...new Set(records.map(x=>String(x.m||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const filtered=records.filter(x=>(editYear==='all'||x.m.slice(0,4)===editYear)&&(editMonth==='all'||x.m.slice(5,7)===editMonth)&&debtTypeMatches(editType,x.acc,x.name)&&(editUnit==='all'||String(x.unitId)===String(editUnit)));
  const opts=(arr,val)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('');
  return `<div class="page-head"><h1>Borç Düzenle</h1><p>Borç kayıtlarını filtreleyin, düzenleyin veya silin.</p></div>
  <div class="borc-filters edit-debt-filters">
- <label class="borc-filter"><span>Ay</span><select onchange="editBorcFilter('month',this.value)">${opts([['all','Tümü'],...MN.map((m,i)=>[String(i+1).padStart(2,'0'),m])],editMonth)}</select></label>
- <label class="borc-filter"><span>Borç Kalemi</span><select onchange="editBorcFilter('type',this.value)">${opts([['Tümü','Tümü'],['Aidat','Aidat'],['Ek Ödeme','Ek Ödeme'],['Demirbaş','Demirbaş'],['Yakıt','Yakıt']],editType)}</select></label>
+  <label class="borc-filter"><span>Yıl</span><select onchange="editBorcFilter('year',this.value)">${opts([['all','Tümü'],...years.map(y=>[y,y])],editYear)}</select></label>
+  <label class="borc-filter"><span>Ay</span><select onchange="editBorcFilter('month',this.value)">${opts([['all','Tümü'],...MN.map((m,i)=>[String(i+1).padStart(2,'0'),m])],editMonth)}</select></label>
+  <label class="borc-filter"><span>Borç Kalemi</span><select onchange="editBorcFilter('type',this.value)">${opts(debtTypeFilterOptions(records),editType)}</select></label>
  <label class="borc-filter"><span>Daire No</span><select onchange="editBorcFilter('unit',this.value)">${opts([['all','Tümü'],...sortU().map(u=>[u.id,'Daire '+(u.no??'—')])],editUnit)}</select></label>
  </div>
  <div class="borc-list" id="editDebtList">
@@ -5239,12 +5094,12 @@ function vAutoDebtArchive(){
   .sort((a,b)=>String(b.p.to||b.p.stopFrom||'').localeCompare(String(a.p.to||a.p.stopFrom||''))||(b.p.createdAt||0)-(a.p.createdAt||0));
  const years=[...new Set(rows.map(x=>String(x.p.to||x.p.stopFrom||'').slice(0,4)).filter(Boolean))].sort().reverse();
  const opts=(a,v)=>a.map(([x,l])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${l}</option>`).join('');
- const filtered=rows.filter(x=>(planArchiveYear==='all'||String(x.p.to||x.p.stopFrom||'').slice(0,4)===planArchiveYear)&&(planArchiveMonth==='all'||String(x.p.to||x.p.stopFrom||'').slice(5,7)===planArchiveMonth)&&(planArchiveType==='all'||x.p.acc===planArchiveType)&&(planArchiveUnit==='all'||String(x.u.id)===String(planArchiveUnit)));
+  const filtered=rows.filter(x=>(planArchiveYear==='all'||String(x.p.to||x.p.stopFrom||'').slice(0,4)===planArchiveYear)&&(planArchiveMonth==='all'||String(x.p.to||x.p.stopFrom||'').slice(5,7)===planArchiveMonth)&&debtTypeMatches(planArchiveType,x.p.acc,x.p.name)&&(planArchiveUnit==='all'||String(x.u.id)===String(planArchiveUnit)));
  return `<div class="page-head"><h1>Plan Arşivi</h1><p>Sonlandırılmış planlar bilgi amacıyla saklanır; arşivde değişiklik yapılamaz.</p></div>
  <div class="borc-filters borc-history-filters">
   <label class="borc-filter"><span>Yıl</span><select onchange="planArchiveYear=this.value;R()">${opts([['all','Tümü'],...years.map(y=>[y,y])],planArchiveYear)}</select></label>
   <label class="borc-filter"><span>Ay</span><select onchange="planArchiveMonth=this.value;R()">${opts([['all','Tümü'],...MN.map((m,i)=>[String(i+1).padStart(2,'0'),m])],planArchiveMonth)}</select></label>
-  <label class="borc-filter"><span>Borç türü</span><select onchange="planArchiveType=this.value;R()">${opts([['all','Tümü'],...ACC.map(a=>[a,a==='Genel Gider'?'Aidat':a])],planArchiveType)}</select></label>
+   <label class="borc-filter"><span>Borç türü</span><select onchange="planArchiveType=this.value;R()">${opts(debtTypeFilterOptions(rows),planArchiveType)}</select></label>
   <label class="borc-filter"><span>Daire</span><select onchange="planArchiveUnit=this.value;R()">${opts([['all','Tümü'],...sortU().map(u=>[String(u.id),'Daire '+u.no])],planArchiveUnit)}</select></label>
  </div>
  <div class="borc-list">${filtered.map(x=>`<article class="borc-item"><div class="borc-item-info"><b>Daire ${esc(x.u.no)} · ${esc(x.p.acc==='Genel Gider'?'Aidat':x.p.acc)}${debtNameTag(x.p.name)}</b><span>${esc(x.p.from||'')} – ${esc(x.p.to||x.p.stopFrom||'')}</span><small><em class="plan-status-badge is-inactive plan-archive-white">SONLANDIRILMIŞTIR</em> · ${esc(x.p.to?'Bitiş tarihi':'Sonlandırma')} ${esc(x.p.to||x.p.stopFrom||'')}</small></div></article>`).join('')||'<div class="borc-empty">Sonlandırılmış plan bulunmuyor.</div>'}</div>`;
@@ -5262,39 +5117,39 @@ function vAutoDebt(){
 }
 let autoPlanYear='all',autoPlanMonth='all',autoPlanUnit='all',autoPlanAcc='all';
 let autoPlanSelected=[];
+function autoPlanSelectionKey(planId,unitId){return String(planId)+'::'+String(unitId)}
 function vAutoDebtEdit(){
  cleanupStoppedDebtPlans();
  const rows=(S.debtPlans||[]).filter(p=>p.active!==false&&!(p.to&&String(p.to)<cm())&&!(p.stopFrom&&String(p.stopFrom)<=cm())).flatMap(p=>(p.unitIds||[]).map(uid=>({p,uid,u:S.units.find(x=>String(x.id)===String(uid))}))).filter(x=>x.u)
   .sort((a,b)=>(b.p.createdAt||0)-(a.p.createdAt||0)||String(b.p.id).localeCompare(String(a.p.id)));
  const years=[...new Set(rows.map(x=>String(x.p.from||'').slice(0,4)).filter(Boolean))].sort().reverse();
  const opts=(a,v)=>a.map(([x,l])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${l}</option>`).join('');
- const filtered=rows.filter(x=>(autoPlanYear==='all'||String(x.p.from||'').slice(0,4)===autoPlanYear)&&(autoPlanMonth==='all'||String(x.p.from||'').slice(5,7)===autoPlanMonth)&&(autoPlanUnit==='all'||String(x.uid)===String(autoPlanUnit))&&(autoPlanAcc==='all'||x.p.acc===autoPlanAcc));
+ const filtered=rows.filter(x=>(autoPlanYear==='all'||String(x.p.from||'').slice(0,4)===autoPlanYear)&&(autoPlanMonth==='all'||String(x.p.from||'').slice(5,7)===autoPlanMonth)&&(autoPlanUnit==='all'||String(x.uid)===String(autoPlanUnit))&&debtTypeMatches(autoPlanAcc,x.p.acc,x.p.name));
  const activeFiltered=filtered.filter(x=>x.p.active!==false&&!x.p.stopFrom&&!(x.p.to&&String(x.p.to)<cm()));
- const visibleIds=activeFiltered.map(x=>String(x.p.id));
+ const visibleIds=activeFiltered.map(x=>autoPlanSelectionKey(x.p.id,x.uid));
  autoPlanSelected=autoPlanSelected.filter(id=>visibleIds.includes(String(id)));
- const selectedRows=autoPlanSelected.map(id=>rows.find(x=>String(x.p.id)===String(id))).filter(Boolean);
+ const selectedRows=autoPlanSelected.map(key=>activeFiltered.find(x=>autoPlanSelectionKey(x.p.id,x.uid)===String(key))).filter(Boolean);
  const hasInactive=selectedRows.some(x=>x.p.active===false);
  return `<div class="page-head"><h1>Plan Düzenle</h1><p>Otomatik borçlandırma planlarını daire bazında yönetin.</p></div>
  <div class="borc-filters auto-plan-filters">
  <label class="borc-filter"><span>Yıl</span><select onchange="autoPlanYear=this.value;autoPlanSelected=[];R()">${opts([['all','Tümü'],...years.map(y=>[y,y])],autoPlanYear)}</select></label>
  <label class="borc-filter"><span>Ay</span><select onchange="autoPlanMonth=this.value;autoPlanSelected=[];R()">${opts([['all','Tümü'],...MN.map((m,i)=>[String(i+1).padStart(2,'0'),m])],autoPlanMonth)}</select></label>
- <label class="borc-filter"><span>Borç türü</span><select onchange="autoPlanAcc=this.value;autoPlanSelected=[];R()">${opts([['all','Tümü'],...ACC.map(a=>[a,a==='Genel Gider'?'Aidat':a])],autoPlanAcc)}</select></label>
+<label class="borc-filter"><span>Borç türü</span><select onchange="autoPlanAcc=this.value;autoPlanSelected=[];R()">${opts(debtTypeFilterOptions(rows),autoPlanAcc)}</select></label>
  <label class="borc-filter"><span>Daire</span><select onchange="autoPlanUnit=this.value;autoPlanSelected=[];R()">${opts([['all','Tümü'],...sortU().map(u=>[String(u.id),'Daire '+u.no])],autoPlanUnit)}</select></label></div>
- <div class="plan-select-all"><label><input type="checkbox" ${activeFiltered.length&&activeFiltered.every(x=>autoPlanSelected.includes(String(x.p.id)))?'checked':''} onchange="toggleAllAutoPlans(this.checked)"> Tümünü seç (aktifler)</label><small>${autoPlanSelected.length} plan seçildi</small></div>
- <div class="plan-select-list">${filtered.map(x=>{const p=x.p,uid=String(x.uid),inactive=p.active===false,scheduled=!!p.stopFrom,pc=planConfigAt(p,nextMonth(cm())),ex=unitExemptNow(x.u,p.acc)||(p.exemptUnits||[]).map(String).includes(uid);return `<article class="borc-item plan-select-card ${inactive?'plan-inactive':''}" ${inactive||scheduled?'':'onclick="toggleAutoPlan(\''+esc(p.id)+'\',!autoPlanSelected.includes(\''+esc(p.id)+'\'))"'}><label class="plan-select-check" onclick="event.stopPropagation()"><input type="checkbox" ${autoPlanSelected.includes(String(p.id))?'checked':''} ${inactive||scheduled?'disabled':''} onchange="toggleAutoPlan('${esc(p.id)}',this.checked)"></label><div class="borc-item-info"><b>Daire ${esc(x.u.no)} · ${esc(p.acc==='Genel Gider'?'Aidat':p.acc)}${debtNameTag(p.name)}</b><span>${esc(pc.from||p.from)} – ${esc(pc.to||'Süresiz')}</span><small>${esc((who(x.u,cm()+'-01').tenant||who(x.u,cm()+'-01').name||'—'))} · ${inactive?'<em class="plan-status-badge is-inactive">PASİF</em>':(scheduled?'<em class="plan-status-badge is-inactive">SONLANDIRILACAK · '+esc(ml(p.stopFrom))+'</em>':(ex?'<em class="plan-status-badge is-muaf debt-archive-blue">MUAF</em>':'<em class="plan-status-badge is-active">AKTİF</em>'))}</small></div></article>`}).join('')||'<div class="borc-empty">Bu filtreye uygun plan bulunmuyor.</div>'}</div>
+<div class="plan-select-all"><label><input type="checkbox" ${activeFiltered.length&&activeFiltered.every(x=>autoPlanSelected.includes(autoPlanSelectionKey(x.p.id,x.uid)))?'checked':''} onchange="toggleAllAutoPlans(this.checked)"> Tümünü seç (aktifler)</label><small>${autoPlanSelected.length} plan seçildi</small></div>
+<div class="plan-select-list">${filtered.map(x=>{const p=x.p,uid=String(x.uid),key=autoPlanSelectionKey(p.id,uid),inactive=p.active===false,scheduled=!!p.stopFrom,pc=planConfigAt(p,nextMonth(cm())),ex=unitExemptNow(x.u,p.acc)||(p.exemptUnits||[]).map(String).includes(uid);return `<article class="borc-item plan-select-card ${inactive?'plan-inactive':''}" ${inactive||scheduled?'':'onclick="toggleAutoPlan(\''+esc(p.id)+'\',\''+esc(uid)+'\',!autoPlanSelected.includes(\''+esc(key)+'\'))"'}><label class="plan-select-check" onclick="event.stopPropagation()"><input type="checkbox" ${autoPlanSelected.includes(key)?'checked':''} ${inactive||scheduled?'disabled':''} onchange="toggleAutoPlan('${esc(p.id)}','${esc(uid)}',this.checked)"></label><div class="borc-item-info"><b>Daire ${esc(x.u.no)} · ${esc(p.acc==='Genel Gider'?'Aidat':p.acc)}${debtNameTag(p.name)}</b><span>${esc(pc.from||p.from)} – ${esc(pc.to||'Süresiz')}</span><small>${esc((who(x.u,cm()+'-01').tenant||who(x.u,cm()+'-01').name||'—'))} · ${inactive?'<em class="plan-status-badge is-inactive">PASİF</em>':(scheduled?'<em class="plan-status-badge is-inactive">SONLANDIRILACAK · '+esc(ml(p.stopFrom))+'</em>':(ex?'<em class="plan-status-badge is-muaf debt-archive-blue">MUAF</em>':'<em class="plan-status-badge is-active">AKTİF</em>'))}</small></div></article>`}).join('')||'<div class="borc-empty">Bu filtreye uygun plan bulunmuyor.</div>'}</div>
  <div class="plan-edit-actions"><button class="b" ${!autoPlanSelected.length||hasInactive?'disabled':''} onclick="editSelectedAutoPlan()">Plan Düzenle</button></div>`;
 }
 function toggleAllAutoPlans(on){
- const rows=(S.debtPlans||[]).filter(p=>p.active!==false && !(p.to&&String(p.to)<cm()) && (autoPlanAcc==='all'||p.acc===autoPlanAcc) && (autoPlanYear==='all'||String(p.from||'').slice(0,4)===autoPlanYear) && (autoPlanMonth==='all'||String(p.from||'').slice(5,7)===autoPlanMonth) && (autoPlanUnit==='all'||(p.unitIds||[]).some(id=>String(id)===String(autoPlanUnit))));
- if(on&&new Set(rows.map(p=>p.acc)).size>1){autoPlanSelected=[];R();appAlert('Farklı borç türleri toplu seçilemez. Lütfen üstteki "Borç türü" filtresiyle aynı türü seçip tekrar deneyin.');return;}
- autoPlanSelected=on?rows.map(p=>String(p.id)):[];
+ const rows=(S.debtPlans||[]).filter(p=>p.active!==false && !(p.to&&String(p.to)<cm()) && debtTypeMatches(autoPlanAcc,p.acc,p.name) && (autoPlanYear==='all'||String(p.from||'').slice(0,4)===autoPlanYear) && (autoPlanMonth==='all'||String(p.from||'').slice(5,7)===autoPlanMonth)).flatMap(p=>(p.unitIds||[]).map(uid=>({p,uid}))).filter(x=>autoPlanUnit==='all'||String(x.uid)===String(autoPlanUnit));
+ autoPlanSelected=on?rows.map(x=>autoPlanSelectionKey(x.p.id,x.uid)):[];
  R();
 }
-function toggleAutoPlan(id,on){id=String(id);const p=(S.debtPlans||[]).find(x=>String(x.id)===id);if(!p||p.active===false)return;
- if(on){const cur=autoPlanSelected.map(i=>(S.debtPlans||[]).find(x=>String(x.id)===String(i))).filter(Boolean);if(cur.length&&cur[0].acc!==p.acc){R();appAlert('Farklı borç türleri birlikte seçilemez. Lütfen filtre ile aynı borç türünü seçin.');return;}}
- autoPlanSelected=autoPlanSelected.filter(x=>x!==id);if(on)autoPlanSelected.push(id);R();}
+function toggleAutoPlan(id,unitId,on){id=String(id);const key=autoPlanSelectionKey(id,unitId),p=(S.debtPlans||[]).find(x=>String(x.id)===id);if(!p||p.active===false)return;
+ if(on){const cur=autoPlanSelected.map(k=>String(k).split('::')[0]).map(pid=>(S.debtPlans||[]).find(x=>String(x.id)===pid)).filter(Boolean);if(cur.length&&cur[0].acc!==p.acc){R();appAlert('Farklı borç türleri birlikte seçilemez. Lütfen filtre ile aynı borç türünü seçin.');return;}}
+ autoPlanSelected=autoPlanSelected.filter(x=>x!==key);if(on)autoPlanSelected.push(key);R();}
 function editSelectedAutoPlan(){
- const plans=autoPlanSelected.map(id=>(S.debtPlans||[]).find(p=>String(p.id)===String(id))).filter(p=>p&&p.active!==false);
+ const plans=[...new Set(autoPlanSelected.map(key=>String(key).split('::')[0]))].map(id=>(S.debtPlans||[]).find(p=>String(p.id)===id)).filter(p=>p&&p.active!==false);
  if(!plans.length)return;
  const categories=[...new Set(plans.map(p=>p.acc))];
  if(categories.length>1){appToast('Lütfen filtreleyerek aynı borç türlerini toplu seçiniz.');return;}
@@ -5320,16 +5175,16 @@ function editMultipleDebtPlans(plans){
   },{requireCheckbox:true,checkboxLabel:'Tutarın cari döneme uygulanmasını ve seçtiğiniz diğer değişiklikleri onaylıyorum'});
  };
 }
-function stopSelectedAutoPlans(){const ids=[...autoPlanSelected];if(!ids.length)return;const rows=ids.map(id=>(S.debtPlans||[]).find(p=>String(p.id)===id)).filter(p=>p&&p.active!==false);if(!rows.length)return;openAppConfirm('Planları durdurmayı onaylayın',`${rows.length} daireye ait plan ${ml(nextMonth(cm()))} döneminden itibaren yeni borç üretmeyecek. Mevcut borç kartları korunur.`,()=>{rows.forEach(p=>{p.stopFrom=nextMonth(cm());p.cancelledAt=Date.now();p.active=true;});if(save()===false){appAlert('Planlar durdurulamadı.');return;}autoPlanSelected=[];R();appToast(`${rows.length} planın sonlandırılması kaydedildi.`);},{requireCheckbox:true,checkboxLabel:'Seçili planların gelecekteki borçlandırma üretimini durdurmayı onaylıyorum'});}
+function stopSelectedAutoPlans(){const ids=[...new Set(autoPlanSelected.map(key=>String(key).split('::')[0]))];if(!ids.length)return;const rows=ids.map(id=>(S.debtPlans||[]).find(p=>String(p.id)===id)).filter(p=>p&&p.active!==false);if(!rows.length)return;openAppConfirm('Planları durdurmayı onaylayın',`${rows.length} plan ${ml(nextMonth(cm()))} döneminden itibaren yeni borç üretmeyecek. Mevcut borç kartları korunur.`,()=>{rows.forEach(p=>{p.stopFrom=nextMonth(cm());p.cancelledAt=Date.now();p.active=true;});if(save()===false){appAlert('Planlar durdurulamadı.');return;}autoPlanSelected=[];R();appToast(`${rows.length} planın sonlandırılması kaydedildi.`);},{requireCheckbox:true,checkboxLabel:'Seçili planların gelecekteki borçlandırma üretimini durdurmayı onaylıyorum'});}
 
 function vBorcHistory(){
  const records=paidBorcRecords();
  const years=[...new Set(records.map(x=>x.paidDate.slice(0,4)))].sort().reverse();
  const year=window.borcHistoryYear||'all',month=window.borcHistoryMonth||'all',type=window.borcHistoryType||'all',unit=window.borcHistoryUnit||'all';
- const filtered=records.filter(x=>(year==='all'||x.paidDate.slice(0,4)===year)&&(month==='all'||x.paidDate.slice(5,7)===month)&&(type==='all'||x.acc===type)&&(unit==='all'||String(x.unitId)===String(unit)));
+  const filtered=records.filter(x=>(year==='all'||x.paidDate.slice(0,4)===year)&&(month==='all'||x.paidDate.slice(5,7)===month)&&debtTypeMatches(type,x.acc,x.name)&&(unit==='all'||String(x.unitId)===String(unit)));
  const opts=(a,v)=>a.map(([x,l])=>`<option value="${x}" ${x===v?'selected':''}>${l}</option>`).join('');
  return `<div class="page-head"><h1>Borçlandırma Arşivi</h1><p>Tek seferlik veya vadeli borç kaydı oluşturun.</p></div>
- <div class="borc-filters borc-history-filters"><label class="borc-filter"><span>Yıl</span><select onchange="borcHistoryYear=this.value;R()">${opts([['all','Tümü'],...years.map(y=>[y,y])],year)}</select></label><label class="borc-filter"><span>Ay</span><select onchange="borcHistoryMonth=this.value;R()">${opts([['all','Tümü'],...MN.map((m,i)=>[String(i+1).padStart(2,'0'),m])],month)}</select></label><label class="borc-filter"><span>Borç türü</span><select onchange="borcHistoryType=this.value;R()">${opts([['all','Tümü'],...['Aidat','Ek Ödeme','Demirbaş','Yakıt'].map(a=>[a,a])],type)}</select></label><label class="borc-filter"><span>Daire</span><select onchange="borcHistoryUnit=this.value;R()">${opts([['all','Tümü'],...sortU().map(u=>[String(u.id),'Daire '+u.no])],unit)}</select></label></div>
+  <div class="borc-filters borc-history-filters"><label class="borc-filter"><span>Yıl</span><select onchange="borcHistoryYear=this.value;R()">${opts([['all','Tümü'],...years.map(y=>[y,y])],year)}</select></label><label class="borc-filter"><span>Ay</span><select onchange="borcHistoryMonth=this.value;R()">${opts([['all','Tümü'],...MN.map((m,i)=>[String(i+1).padStart(2,'0'),m])],month)}</select></label><label class="borc-filter"><span>Borç türü</span><select onchange="borcHistoryType=this.value;R()">${opts(debtTypeFilterOptions(records),type)}</select></label><label class="borc-filter"><span>Daire</span><select onchange="borcHistoryUnit=this.value;R()">${opts([['all','Tümü'],...sortU().map(u=>[String(u.id),'Daire '+u.no])],unit)}</select></label></div>
  <div class="borc-list">${filtered.map(x=>`<article class="borc-item"><div class="borc-item-info"><b>${esc(x.acc)}${debtNameTag(x.name)} ${x.exempt?'<em class="plan-status-badge is-muaf debt-archive-blue">MUAF</em>':''}</b><span>${ml(x.m)}${x.periodEnd&&x.periodEnd!==x.m?' – '+ml(x.periodEnd):''}</span><small>Daire ${esc(x.unit)} · ${esc(x.person)} · ${x.exempt?'Arşiv tarihi':'Ödeme'}: ${esc(x.paidDate)}</small></div><strong class="borc-amount">${TL(x.amount)}</strong></article>`).join('')||'<div class="borc-empty">Bu filtreye uygun tamamlanmış veya muaf borç kartı bulunmuyor.</div>'}</div>`;
 }
 function paidBorcRecords(){
@@ -5692,7 +5547,7 @@ function amountWordsTR(value){
  return 'Yalnız '+integer(lira)+' Türk Lirası'+(kurus?' '+integer(kurus)+' Kuruş':'');
 }
 function receiptEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function receiptQrUrl(text){return appQrDataUrl(text,220);}
+function receiptQrUrl(text){return appQrDataUrl(text,600);}
 async function receiptImageData(record,kind,docNo){
  const auto=kind==='THS',expense=kind==='GDR',opening=!!record.openingBalance;
  const unit=auto?S.units.find(u=>String(u.id)===String(record.u)):null;
@@ -5729,7 +5584,7 @@ async function receiptImageData(record,kind,docNo){
  };
  const rowY=[392,470,548],rowH=78;
  const rowSvg=rows.map((r,i)=>{const y=rowY[i],cy=y+rowH/2;return `${i?`<path d="M42 ${y}H958" stroke="#b8afd0" stroke-width="1.6"/>`:''}<rect x="42" y="${y}" width="105" height="${rowH}" fill="#f0e8f8"/>${icons[r[2]](94,cy)}<text x="170" y="${y+47}" font-family="Arial, 'Noto Sans', sans-serif" font-size="24" fill="#101f3b">${esc(r[0])}</text><text x="420" y="${y+47}" font-family="Arial, 'Noto Sans', sans-serif" font-size="27" font-weight="700" fill="#101f3b">:</text>${multiline(r[1],465,y+46,37,24,true)}`}).join('');
- const qr=qrData?`<image href="${qrData}" x="62" y="884" width="128" height="128" preserveAspectRatio="xMidYMid meet"/>`:`<rect x="62" y="884" width="128" height="128" fill="#fff" stroke="#101f3b" stroke-width="2"/><text x="126" y="955" text-anchor="middle" font-size="17" fill="#101f3b">QR</text>`;
+ const qr=qrData?`<image href="${qrData}" x="52" y="875" width="170" height="170" preserveAspectRatio="xMidYMid meet"/>`:`<rect x="52" y="875" width="170" height="170" fill="#fff" stroke="#101f3b" stroke-width="2"/><text x="137" y="965" text-anchor="middle" font-size="17" fill="#101f3b">QR üretilemedi</text>`;
  const logoSvg=`<image href="${logo}" x="232" y="865" width="218" height="160" preserveAspectRatio="xMidYMid meet"/>`;
  let footer='';
  if(expense){
@@ -5831,7 +5686,8 @@ async function generateFileDocumentConfirmed(id,isAuto,previewOnly){
   overlay.querySelector('#receiptPreviewClose').onclick=close;
   overlay.querySelector('#receiptPreviewShare').onclick=async()=>{
    try{
-    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:label+' Makbuzu',text:real.docNo});showBackupMessage('Makbuz paylaşım ekranı açıldı.','success');}
+    if(window.AppartmanBackup?.shareDataUrl){await window.AppartmanBackup.shareDataUrl(dataUrl,real.docNo+'.png',label+' Makbuzu');showBackupMessage('Makbuz paylaşım ekranı açıldı.','success');}
+    else if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:label+' Makbuzu',text:real.docNo});showBackupMessage('Makbuz paylaşım ekranı açıldı.','success');}
     else {await saveReceiptToDownloads(dataUrl,real.docNo+'.png');showBackupMessage(appSavedPath(real.docNo+'.png'),'success');}
    }catch(e){if(!e||e.name!=='AbortError')appAlert('Paylaşım başlatılamadı: '+(e.message||'Lütfen tekrar deneyin.'));}
   };
@@ -5987,7 +5843,7 @@ function openLateFeeSettings(){
    <button class="b late-calculate-button" type="button" onclick="openLateFeeConfirmPreview()">Hesapla ve Yansıt</button>
     ${(S.lateFeePosts||[]).length?'<button class="b" type="button" onclick="undoLateFees()">Son Yansıtmayı Geri Al</button>':''}
    <p class="late-confirm-text">Hesaplama arka planda sürekli güncel tutulur. Hesapla ve Yansıt butonu ise hesaplamayı başlatmaz; hesaplanan tazminatı kesinleştirerek daire hesaplarına işler.</p>
-   <small class="dues-help">Günlük hesap: açık ana borç × aylık oran × gecikilen gün / 3.000. Tazminat ana borca eklenmez; ayrı takip edilir. Genel tahsilat önce ana borçlara, artan tutar varsa yansıtılmış gecikme tazminatına dağıtılır.</small>
+   <small class="dues-help">Günlük hesap: açık ana borç × aylık oran × gecikilen gün / 3.000. Tazminat ana borçtan ayrı izlenir. Genel tahsilat kaydedilirken hesaplanmış tazminat otomatik kesinleştirilir; tahsilat önce ana borca, artanı gecikme tazminatına mahsup edilir.</small>
   </div>
   <div class="row"><button class="b" type="button" onclick="saveLateFeeSettings()">Kaydet</button><button class="b" type="button" onclick="cl()">Vazgeç</button></div></div>`;
  const toggle=document.getElementById('lateFeeEnabled'),options=document.getElementById('lateFeeOptions');
@@ -6017,7 +5873,7 @@ function lateFeeBreakdown(u){
    accrued=r2(accrued);if(accrued<=0)return;
    const key=lateFeeItemKey({...x,acc},u),posted=r2(sum(posts.filter(z=>z.key===key).map(z=>num(z.amount))));
    const extra=r2(Math.max(0,accrued-posted));
-   items.push({key,acc,sourceId:x.sourceId,m:x.m,principal,days,accrued,posted,extra});
+   items.push({key,acc,sourceId:x.sourceId,m:x.m,name:x.name||'',principal,days,accrued,posted,extra});
    total=r2(total+Math.max(accrued,posted));unposted=r2(unposted+extra);postedTotal=r2(postedTotal+posted);
   });
  });
@@ -6652,7 +6508,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='decFiles'){co
  const originalRender=R;
  R=function(){const next=tab;if(!handlingTrailBack&&renderedTab!==next){tabTrail.push(renderedTab);if(tabTrail.length>40)tabTrail.shift();}renderedTab=next;return originalRender.apply(this,arguments)};
  const legacyStepBack=stepBackInPage;
- stepBackInPage=function(){if(closeTopLayer())return true;if(tabTrail.length){handlingTrailBack=true;tab=tabTrail.pop();sel=null;R();handlingTrailBack=false;const a=document.getElementById('app');if(a)a.scrollTop=0;return true;}return legacyStepBack()};
+  stepBackInPage=function(){if(closeTopLayer())return true;const parent={borcEntry:'borc',autoDebt:'borc',autoDebtEdit:'autoDebt',autoDebtArchive:'autoDebt',borcHistory:'borcEntry',borcEdit:'borcEntry',menuInfo:'ayar'};if(parent[tab]){handlingTrailBack=true;tab=parent[tab];sel=null;R();handlingTrailBack=false;const a=document.getElementById('app');if(a)a.scrollTop=0;return true;}if(tab!=='ozet'&&tabTrail.length){handlingTrailBack=true;tab=tabTrail.pop();sel=null;R();handlingTrailBack=false;const a=document.getElementById('app');if(a)a.scrollTop=0;return true;}return legacyStepBack()};
  window.AppartmanHandleBack=handleBack;
  window.__appStepBack=()=>stepBackInPage();
  window.addEventListener('app-native-back',handleBack);
@@ -6682,8 +6538,10 @@ function logAudit(a,d){S.audit=S.audit||[];S.audit.push({t:Date.now(),a:String(a
 function migrateState(st){st=st&&typeof st==='object'?st:{};['units','pays','tx','debts','debtEdits','audit','lateFeePosts','refunds'].forEach(k=>{if(!Array.isArray(st[k]))st[k]=[]});if(!Array.isArray(st.debtPlans))st.debtPlans=[];st.debtPlans.forEach(p=>{p.generatedThrough=p.generatedThrough||{};p.deletedPeriods=p.deletedPeriods||{};p.history=Array.isArray(p.history)?p.history:[]});if(st.plans!==undefined&&!Array.isArray(st.plans))st.plans=[];if(!st.cfg||typeof st.cfg!=='object')st.cfg={theme:'Koyu',ac:'Mavi'};if(!st.docSeq||typeof st.docSeq!=='object')st.docSeq={};st.schema=14;st.units.forEach(u=>{if(typeof u.addedAt==='number'&&Number.isFinite(u.addedAt)){const d=new Date(u.addedAt);if(!Number.isNaN(d.getTime()))u.addedAt=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}else if(typeof u.addedAt==='string'&&!/^\d{4}-\d{2}$/.test(u.addedAt)){const m=u.addedAt.match(/^(\d{4}-\d{2})/);if(m)u.addedAt=m[1];else delete u.addedAt;}migrateUnitExempt(u)});return st}
 function commitPayment(rec,after){
  if(S.pays.some(p=>!p.reversedAt&&String(p.u)===String(rec.u)&&(p.acc||'Genel Gider')===(rec.acc||'Genel Gider')&&(!NAMED_ACCS.includes(rec.acc||'Genel Gider')||sameDebtName(p.name,rec.name))&&num(p.a)===num(rec.a)&&p.d===rec.d&&Date.now()-(p.t||0)<4000)){appAlert('Aynı tutar ve tarihteki tahsilat az önce kaydedilmiş. Mükerrer kayıt oluşturulmadı.');return false;}
+ const addedFees=[];const unit=S.units.find(x=>String(x.id)===String(rec.u)),acc=rec.acc||'Genel Gider';
+ if(unit&&!rec.targetId&&S.cfg?.lateFeeEnabled&&Number(S.cfg?.lateFeeRate)>0){const bid=uidn();lateFeeBreakdown(unit).items.filter(x=>x.acc===acc&&(!NAMED_ACCS.includes(acc)||sameDebtName(x.name,rec.name))&&x.extra>0).forEach(x=>{const post={id:uidn(),bid,key:x.key,unitId:unit.id,acc:x.acc,sourceId:x.sourceId,month:x.m,amount:x.extra,date:td(),createdAt:Date.now()};S.lateFeePosts.push(post);addedFees.push(post);});if(addedFees.length)logAudit('Gecikme tazminatı tahsilat öncesi yansıtıldı',addedFees.length+' kalem · '+TL(sum(addedFees.map(x=>x.amount))));}
  S.pays.push(rec);logAudit('Tahsilat',`Daire ${unitNoOf(rec.u)} · ${rec.acc} · ${TL(rec.a)}`);
- if(save()===false){S.pays=S.pays.filter(p=>p!==rec);S.audit.pop();return}
+ if(save()===false){S.pays=S.pays.filter(p=>p!==rec);S.lateFeePosts=S.lateFeePosts.filter(p=>!addedFees.includes(p));if(addedFees.length)S.audit.splice(-2,2);else S.audit.pop();return false}
  payDebtId='';if(typeof after==='function')after();R();$('#app').scrollTop=0;
  appToast('Tahsilat kaydedildi: '+TL(rec.a),'Geri al',()=>reversePayment(rec.id));
 }
