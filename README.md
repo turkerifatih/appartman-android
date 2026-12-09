@@ -8,6 +8,9 @@ Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `s
 - Android `versionCode`: `20000`
 - Android uygulama kimliği: `com.appartman.mobile`
 - Test APK kimliği: `com.appartman.mobile.test` (`2.0.0-test`)
+- Telefonda görünen uygulama adı: `APPartman`
+- APK dosya adı: `APPartman.apk`
+- Android simgesi `assets/appartman-icon.png` dosyasından alınır; siyah köşe alanları transparandır.
 
 ## Geliştirme
 

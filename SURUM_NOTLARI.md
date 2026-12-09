@@ -4,6 +4,8 @@
 
 - TEST 16.2.6 HTML'sinden ayrı, Capacitor tabanlı Android/iOS proje kopyası.
 - Uygulama sürümü `2.0.0`, Android sürüm kodu `20000`.
+- Android yükleme paketi `APPartman.apk` adıyla üretilir; uygulama etiketi `APPartman` ve kullanıcının sağladığı simge kullanılır.
+- Popup raporu oluşturan HTML'deki kapanış etiketi düzeltildi; uygulamanın JavaScript kaynağını sayfa içeriği olarak göstermesi önlendi.
 - Android test ve üretim derlemeleri için ayrı `test` ve `production` varyantları.
 
 ## Dosya ve yedekleme

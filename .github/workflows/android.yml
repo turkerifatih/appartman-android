@@ -116,9 +116,14 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD"
           gradle --no-daemon :app:assembleProductionRelease
         working-directory: android
+      - name: Name APK APPartman.apk
+        run: |
+          apk="$(find android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          test -n "$apk"
+          cp "$apk" android/app/build/outputs/apk/APPartman.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: Appartman-2.0.0-${{ env.BUILD_VARIANT }}-APK
-          path: android/app/build/outputs/apk/**/*.apk
+          name: APPartman-2.0.0-${{ env.BUILD_VARIANT }}-APK
+          path: android/app/build/outputs/apk/APPartman.apk
           if-no-files-found: error
           retention-days: 30

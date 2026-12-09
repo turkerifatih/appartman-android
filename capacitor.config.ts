@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.appartman.mobile',
-  appName: 'Appartman',
+  appName: 'APPartman',
   webDir: 'dist',
   ios: { contentInset: 'automatic' },
   android: { allowMixedContent: false }

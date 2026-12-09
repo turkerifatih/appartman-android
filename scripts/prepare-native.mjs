@@ -24,6 +24,9 @@ if (platform === 'android') {
   fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'), path.join(appRoot, 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'));
   fs.mkdirSync(path.join(appRoot, 'src/main/res/values'), { recursive: true });
   fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/styles.xml'), path.join(appRoot, 'src/main/res/values/styles.xml'));
+  const launcherIcons = path.join(appRoot, 'src/main/res/mipmap-nodpi');
+  fs.mkdirSync(launcherIcons, { recursive: true });
+  fs.copyFileSync(path.join(root, 'assets/appartman-icon.png'), path.join(launcherIcons, 'ic_launcher.png'));
   for (const file of ['build.gradle', 'variables.gradle', 'gradle.properties']) fs.copyFileSync(path.join(templateRoot, file), path.join(platformRoot, file));
   const wrapperProps = path.join(platformRoot, 'gradle/wrapper/gradle-wrapper.properties');
   fs.mkdirSync(path.dirname(wrapperProps), { recursive: true });
