@@ -2,7 +2,7 @@
 
 ## Yeni düzeltme sonrası CI
 
-- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48287811816).
+- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48288651668).
 - Artefakt: `APPartman-2.0.0-test-APK` (içinde `APPartman.apk`, 4,4 MiB; 30 gün saklanır).
 - CI derlemesi, cihaz kurulumu veya gerçek işlev testi anlamına gelmez.
 - [ ] Telefona kurulumda launcher simgesinin kullanıcı tarafından sağlanan bina simgesi olduğunu doğrula.
