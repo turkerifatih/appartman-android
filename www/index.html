@@ -6381,12 +6381,19 @@ function welcomeShell(content){
  overlay.innerHTML=`<section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle"><img class="welcome-logo" src="${APP_LOGO}" alt="APPartman logosu"><h2 id="welcomeTitle">Hoş geldiniz</h2>${content}</section>`;
  document.body.appendChild(overlay);return overlay;
 }
-function copyWelcomeFolderName(status){
+async function copyWelcomeFolderName(status){
  const value='APPartman';
  const done=()=>{if(status)status.textContent='APPartman klasör adı kopyalandı.';};
- if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(done).catch(()=>fallbackCopy());}
- else fallbackCopy();
- function fallbackCopy(){const input=document.createElement('textarea');input.value=value;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();try{document.execCommand('copy');done();}catch(_){if(status)status.textContent='Kopyalama başarısız. APPartman yazısını seçip kopyalayın.';}input.remove();}
+ try{
+   if(window.AppartmanBackup?.copyText){await window.AppartmanBackup.copyText(value);done();return;}
+   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);done();return;}
+   throw new Error('Pano erişimi kullanılamıyor.');
+ }catch(_){
+   const input=document.createElement('textarea');input.value=value;input.setAttribute('readonly','');input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();
+   let copied=false;try{copied=document.execCommand('copy');}catch(__){}
+   if(copied)done();else if(status)status.textContent='Kopyalama başarısız. APPartman yazısını seçip cihazın Kopyala komutunu kullanın.';
+   input.remove();
+ }
 }
 function showExistingWelcome(){
  if(!shouldShowFirstWelcome())return;

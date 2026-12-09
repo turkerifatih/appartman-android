@@ -66,8 +66,15 @@ const AppartmanBackup = {
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
     await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Cache, recursive: true });
     const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
+    // Pass the cache URI through Capacitor Share; Android FileProvider is
+    // configured by prepare-native.mjs and verified after cap sync.
     await Share.share({ title, url: uri, dialogTitle: 'Paylaş' });
     return true;
+  },
+  async copyText(text) {
+    if (isAndroid && Native?.copyText) return Native.copyText({ text: String(text ?? '') });
+    if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(String(text ?? '')); return { copied: true }; }
+    throw new Error('Bu cihazda panoya kopyalama desteklenmiyor.');
   },
   async publishBackup(json, fileName) {
     if (!isAndroid) {
