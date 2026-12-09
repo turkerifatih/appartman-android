@@ -1,6 +1,12 @@
 # Test planı ve doğrulama durumu
 
-Bu liste uygulanacak kontrolleri tanımlar. Bu teslim sırasında cihaz/APK testleri çalıştırılmadı; “Bekliyor” maddeleri başarı olarak yorumlanmamalıdır.
+Android test varyantı GitHub Actions üzerinde başarıyla derlendi ve APK artefaktı yüklendi. Bu, cihaz üzerinde kurulum veya davranış testi yapıldığı anlamına gelmez; “Bekliyor” maddeleri başarı olarak yorumlanmamalıdır.
+
+## CI derleme sonucu
+
+- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48266780870).
+- Üretilen artefakt: `Appartman-2.0.0-test-APK` (yaklaşık 4,0 MiB; 30 gün saklama).
+- iOS, imzalı üretim APK'sı ve gerçek cihaz testleri: Henüz çalıştırılmadı.
 
 ## Yerel dosyalar ve geçiş
 
@@ -34,3 +40,4 @@ Bu liste uygulanacak kontrolleri tanımlar. Bu teslim sırasında cihaz/APK test
 - [ ] Android imzalı release APK'nın sertifika SHA-256 parmak izi kaydedilsin.
 - [ ] Eski uygulamanın paket kimliği ve imzasıyla güncelleme uyumu kontrol edilsin.
 - [ ] iOS imzalama, arşiv ve gerçek cihaz kurulumu yapılmadan iOS dağıtıma hazır işaretlenmesin.
+
