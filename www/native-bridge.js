@@ -27,6 +27,8 @@ const readDataUrl = async (path) => {
 };
 
 const AppartmanBackup = {
+  isAndroid,
+  hasBackupFolderAccess() { return !isAndroid || !!getBackupFolder()?.treeUri; },
   async saveBackup(json, fileName) {
     if (isAndroid) return Native.saveBackup({ json, fileName, ...(getBackupFolder() || {}) });
     const path = `APPartman/Yedekler/${safeFileName(fileName)}`;
