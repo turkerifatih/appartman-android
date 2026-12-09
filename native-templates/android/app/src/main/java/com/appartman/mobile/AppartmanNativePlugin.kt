@@ -32,6 +32,16 @@ class AppartmanNativePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun copyText(call: PluginCall) {
+        try {
+            val value = call.getString("text") ?: throw IllegalArgumentException("Kopyalanacak metin boş.")
+            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("APPartman", value))
+            call.resolve(JSObject().put("copied", true))
+        } catch (e: Exception) { call.reject("Metin panoya kopyalanamadı: ${e.message}", e) }
+    }
+
+    @PluginMethod
     fun exitApp(call: PluginCall) {
         activity?.runOnUiThread { activity?.finish() }
         call.resolve()
