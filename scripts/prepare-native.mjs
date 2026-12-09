@@ -25,9 +25,27 @@ if (platform === 'android') {
   fs.mkdirSync(path.join(appRoot, 'src/main/res/values'), { recursive: true });
   fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/styles.xml'), path.join(appRoot, 'src/main/res/values/styles.xml'));
   fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/strings.xml'), path.join(appRoot, 'src/main/res/values/strings.xml'));
-  // Capacitor Share uses AndroidX FileProvider; copy its allowlisted cache/files paths.
-  fs.mkdirSync(path.join(appRoot, 'src/main/res/xml'), { recursive: true });
-  fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/xml/file_paths.xml'), path.join(appRoot, 'src/main/res/xml/file_paths.xml'));
+  // Capacitor Share uses AndroidX FileProvider. The source template can be
+  // omitted when files are uploaded individually from a phone, so always
+  // create the resource from a known-good fallback instead of failing ENOENT.
+  const xmlRoot = path.join(appRoot, 'src/main/res/xml');
+  fs.mkdirSync(xmlRoot, { recursive: true });
+  const sourcePaths = path.join(templateRoot, 'app/src/main/res/xml/file_paths.xml');
+  const targetPaths = path.join(xmlRoot, 'file_paths.xml');
+  const fallbackPaths = `<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <cache-path name="shared_cache" path="." />\n    <files-path name="shared_files" path="." />\n    <external-cache-path name="shared_external_cache" path="." />\n    <external-files-path name="shared_external_files" path="." />\n</paths>\n`;
+  fs.writeFileSync(targetPaths, fs.existsSync(sourcePaths) ? fs.readFileSync(sourcePaths) : fallbackPaths);
+
+  // Keep the FileProvider in the final app manifest, with the exact authority
+  // Capacitor Share resolves for both internal (.test) and production builds.
+  const manifestPath = path.join(appRoot, 'src/main/AndroidManifest.xml');
+  let manifest = fs.readFileSync(manifestPath, 'utf8');
+  if (!manifest.includes('androidx.core.content.FileProvider')) {
+    const provider = `\n        <provider android:name="androidx.core.content.FileProvider" android:authorities="${'${applicationId}'}.fileprovider" android:exported="false" android:grantUriPermissions="true">\n            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />\n        </provider>\n`;
+    manifest = manifest.replace('</application>', `${provider}    </application>`);
+  } else if (!manifest.includes('android.support.FILE_PROVIDER_PATHS')) {
+    manifest = manifest.replace(/(<provider[^>]*android:name=\"androidx\.core\.content\.FileProvider\"[\s\S]*?>)/, `$1\n            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />`);
+  }
+  fs.writeFileSync(manifestPath, manifest);
   // Use a project-specific drawable name so Capacitor's generated launcher
   // mipmaps/adaptive icon cannot override the supplied APPartman artwork.
   const launcherIcons = path.join(appRoot, 'src/main/res/drawable-nodpi');
@@ -55,4 +73,14 @@ if (platform === 'android') {
 }
 
 execFileSync(npx, ['cap', 'sync', platform], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+if (platform === 'android') {
+  const appRoot = path.join(root, 'android', 'app');
+  const pathsFile = path.join(appRoot, 'src/main/res/xml/file_paths.xml');
+  const manifestFile = path.join(appRoot, 'src/main/AndroidManifest.xml');
+  if (!fs.existsSync(pathsFile)) throw new Error('Android paylaşım ayarı eksik: res/xml/file_paths.xml oluşturulamadı.');
+  const finalManifest = fs.readFileSync(manifestFile, 'utf8');
+  if (!finalManifest.includes('androidx.core.content.FileProvider') || !finalManifest.includes('android.support.FILE_PROVIDER_PATHS') || !finalManifest.includes('@xml/file_paths')) {
+    throw new Error('Android paylaşım ayarı eksik: FileProvider meta-data AndroidManifest.xml içinde bulunamadı.');
+  }
+}
 console.log(`Prepared Capacitor ${platform} project. Review and build it on its supported host.`);
