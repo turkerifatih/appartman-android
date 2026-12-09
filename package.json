@@ -1,0 +1,29 @@
+{
+  "name": "appartman-mobile",
+  "version": "2.0.0",
+  "private": true,
+  "engines": { "node": ">=22.12.0" },
+  "description": "APPartman Android ve iOS istemcisi",
+  "scripts": {
+    "build:test": "vite build --mode test",
+    "build:production": "vite build --mode production",
+    "prepare:android": "node scripts/prepare-native.mjs android",
+    "prepare:ios": "node scripts/prepare-native.mjs ios",
+    "cap:sync:test": "npm run build:test && npm run prepare:android",
+    "cap:sync:production": "npm run build:production && npm run prepare:android",
+    "android:open": "cap open android",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "8.0.1",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.0.1",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/share": "8.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "vite": "8.4.2"
+  }
+}

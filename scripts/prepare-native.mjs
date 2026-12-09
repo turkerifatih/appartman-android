@@ -1,0 +1,49 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const platform = process.argv[2];
+if (!['android', 'ios'].includes(platform)) throw new Error('Use: node scripts/prepare-native.mjs android|ios');
+const platformRoot = path.join(root, platform);
+const templateRoot = path.join(root, 'native-templates', platform);
+const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+
+if (!fs.existsSync(path.join(root, 'dist', 'index.html'))) throw new Error('Run an APPartman build mode first so dist/index.html exists.');
+if (!fs.existsSync(platformRoot)) execFileSync(npx, ['cap', 'add', platform], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+
+if (platform === 'android') {
+  const appRoot = path.join(platformRoot, 'app');
+  for (const file of ['build.gradle', 'proguard-rules.pro']) {
+    fs.copyFileSync(path.join(templateRoot, 'app', file), path.join(appRoot, file));
+  }
+  fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/AndroidManifest.xml'), path.join(appRoot, 'src/main/AndroidManifest.xml'));
+  fs.mkdirSync(path.join(appRoot, 'src/main/java/com/appartman/mobile'), { recursive: true });
+  fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/java/com/appartman/mobile/MainActivity.kt'), path.join(appRoot, 'src/main/java/com/appartman/mobile/MainActivity.kt'));
+  fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'), path.join(appRoot, 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'));
+  fs.mkdirSync(path.join(appRoot, 'src/main/res/values'), { recursive: true });
+  fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/styles.xml'), path.join(appRoot, 'src/main/res/values/styles.xml'));
+  for (const file of ['build.gradle', 'variables.gradle', 'gradle.properties']) fs.copyFileSync(path.join(templateRoot, file), path.join(platformRoot, file));
+  const wrapperProps = path.join(platformRoot, 'gradle/wrapper/gradle-wrapper.properties');
+  fs.mkdirSync(path.dirname(wrapperProps), { recursive: true });
+  fs.copyFileSync(path.join(templateRoot, 'gradle/wrapper/gradle-wrapper.properties'), wrapperProps);
+} else {
+  const appRoot = path.join(platformRoot, 'App', 'App');
+  const plist = path.join(appRoot, 'Info.plist');
+  if (fs.existsSync(plist)) {
+    let text = fs.readFileSync(plist, 'utf8');
+    const settings = '\n\t<key>UIFileSharingEnabled</key><true/>\n\t<key>LSSupportsOpeningDocumentsInPlace</key><true/>\n';
+    if (!text.includes('<key>UIFileSharingEnabled</key>')) text = text.replace('</dict>', `${settings}</dict>`);
+    fs.writeFileSync(plist, text);
+  }
+  const projectFile = path.join(platformRoot, 'App', 'App.xcodeproj', 'project.pbxproj');
+  if (fs.existsSync(projectFile)) {
+    let text = fs.readFileSync(projectFile, 'utf8').replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = com.appartman.mobile;');
+    text = text.replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.0.0;').replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, 'CURRENT_PROJECT_VERSION = 20000;');
+    fs.writeFileSync(projectFile, text);
+  }
+}
+
+execFileSync(npx, ['cap', 'sync', platform], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+console.log(`Prepared Capacitor ${platform} project. Review and build it on its supported host.`);
