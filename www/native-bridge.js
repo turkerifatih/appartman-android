@@ -62,8 +62,8 @@ const AppartmanBackup = {
   },
   async shareDataUrl(dataUrl, fileName, title = fileName) {
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
-    await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Data, recursive: true });
-    const { uri } = await Filesystem.getUri({ path, directory: Directory.Data });
+    await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Cache, recursive: true });
+    const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
     await Share.share({ title, url: uri, dialogTitle: 'Paylaş' });
     return true;
   },
@@ -236,7 +236,13 @@ if (!isAndroid) {
 }
 
 if (Capacitor.isNativePlatform()) {
-  App.addListener('backButton', () => window.__appBack?.());
+  App.addListener('backButton', async () => {
+    const handled = window.__appBack?.() === '1';
+    if (!handled) {
+      try { await App.exitApp(); }
+      catch (_) { if (Native?.exitApp) await Native.exitApp(); }
+    }
+  });
   window.__APPartmanReady = window.__APPartmanExternalizeDocuments?.(window.__APPartmanGetState?.())
     .then(hydrateDocuments)
     .catch((error) => window.showBackupMessage?.(`Belgeler yüklenemedi: ${error.message}`, 'error'));
@@ -250,4 +256,3 @@ window.AppartmanShare = {
     await Share.share({ title, url: uri, dialogTitle: title });
   }
 };
-
