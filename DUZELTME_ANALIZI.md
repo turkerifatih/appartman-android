@@ -113,3 +113,8 @@ Kararlı kaynak `source-original/APPartman_TEST_16_2_6.html` değiştirilmemişt
 - Makbuz/görsel paylaşımı Android cache alanından yapılmaya devam eder; FileProvider yapılandırması artık proje hazırlama adımında doğrulanır.
 - İlk açılış ekranındaki `APPartman` kopyalama düğmesi Android yerel pano API'sini kullanır; web panosu ve seçerek kopyalama geri dönüşleri korunur.
 - Android sürüm adı 2.0.1, versionCode 20100 olarak korunmuştur. Bu paket test amaçlıdır; gerçek cihaz doğrulaması gerektirir.
+
+
+## Paket 5 / 2.0.2 ek notu
+
+Paket 5 düzeltmeleri ve doğrulama sınırları `PAKET5_DEGISIKLIK_OZETI.md` dosyasında açıklanmıştır.

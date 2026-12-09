@@ -114,3 +114,17 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 - Makbuz/görsel paylaşımı Android cache alanından yapılmaya devam eder; FileProvider yapılandırması artık proje hazırlama adımında doğrulanır.
 - İlk açılış ekranındaki `APPartman` kopyalama düğmesi Android yerel pano API'sini kullanır; web panosu ve seçerek kopyalama geri dönüşleri korunur.
 - Android sürüm adı 2.0.1, versionCode 20100 olarak korunmuştur. Bu paket test amaçlıdır; gerçek cihaz doğrulaması gerektirir.
+
+
+## Paket 5 — APPartman 2.0.2-test cihaz doğrulaması
+
+1. Raporlar alt sekmesine dokun: rapor ekranı açılmalı; dönem filtresi ay/yıl/tüm zamanlar arasında değişmeli.
+2. Borçlandırma > Borç Düzenle: açık borç kartları varsayılan filtrede görünmeli.
+3. Filtre kategorileri Aidat, Ek Ödeme, Demirbaş, Yakıt sırasını izlemeli; alt türler tekil olmalı.
+4. Makbuz oluştur: QR kod büyük, çerçeveli ve ortalı olmalı; Google Lens ve ikinci QR okuyucu ile denenmeli.
+5. Android geri: alt ekrandan bir üst ekrana; ana sayfada ilk basışta uyarı, ikinci basışta çıkış.
+6. Temiz kurulum gerekmeden dosya erişimi akışı: ilk makbuz/yedek/ekstre işleminde izin penceresi; Vazgeç işlemi iptal etmeli, uygulama çalışmaya devam etmeli; tekrar deneyip izin verince işlem tamamlanmalı.
+7. Makbuz paylaş: Android paylaşım sayfası açılmalı ve görsel başka bir uygulamaya gönderilebilmeli.
+8. Gider ve karar defterine dosya ekleme: izin yoksa önce izin penceresi, izin verilirse dosya eklenmeli.
+
+Not: Temiz kurulumda ilk açılış ekranının klasik Hoş Geldiniz ekranı olduğu ayrıca kontrol edilmeli. Kararlı HTML dosyası test için de düzenlenmemelidir.

@@ -1,3 +1,19 @@
+# APPartman 2.0.2 — Paket 5 test düzeltmeleri
+
+- Dosya erişimi artık uygulama açılışında zorunlu istenmez; ilk yedekleme/geri yükleme, sıfırlama, makbuz, hesap özeti/ekstre/döküm veya belge ekleme/paylaşma işleminde açıklamalı izin penceresi açılır.
+- İzin penceresinde Hoş Geldiniz başlığı ve zorunlu kurulum uyarısı yoktur; İzin Ver ve çerçevesiz Vazgeç seçenekleri bulunur. Vazgeç, yalnızca başlatılan dosya işlemini iptal eder.
+- Raporlar ekranındaki sekme başlatma hatası giderildi; rapor dönemi varsayılanı tanımlandı ve Raporlar navigasyonu açıkça bağlandı.
+- Borç Düzenle ekranında tüm kartları gizleyen hatalı `Tümü` filtresi varsayılanı `all` olarak düzeltildi.
+- Borç türü filtreleri Aidat, Ek Ödeme, Demirbaş, Yakıt sırasına alındı.
+- Makbuz QR kodu büyütüldü, sol alt alanda ortalandı ve beyaz sessiz alan/çerçeve eklendi.
+- Android geri tuşu özel geçmiş yığını yerine tek ve öngörülebilir akışa indirildi: açık pencere, ilgili üst ekran, ana sayfa, ana sayfada çift basışla çıkış.
+- Önceki paketteki FileProvider/cache paylaşım düzeltmesi korundu.
+- Android versionName `2.0.2`, versionCode `20200` olarak güncellendi.
+
+Bu paket kaynak kodu ve statik kontroller açısından hazırlanmıştır. Android APK derlemesi GitHub Actions üzerinde, gerçek cihaz davranışları ise yeni APK ile ayrıca doğrulanmalıdır. `source-original/APPartman_TEST_16_2_6.html` kararlı kaynak kopyası değiştirilmemiştir.
+
+---
+
 # APPartman 2.0.1 — sürüm notları
 
 ## 2.0.1 test düzeltmeleri
