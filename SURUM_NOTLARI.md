@@ -7,8 +7,12 @@
 - Plan Düzenle seçimleri artık aynı planın daire kartlarını topluca işaretlemez.
 - Android geri akışı alt menülerde önce üst katmana döner; ana ekranda çift geri ile çıkış uyarısı verir.
 - Örnek test yedeğine 4. dairenin Kasım plan kartları, adlandırılmış tahsilat ve muafiyet örneği eklendi.
+- Hesap Hareketleri dökümü “Döküm al” adıyla, hesap özeti/ekstresiyle aynı PNG önizleme ve paylaşım akışına taşındı.
+- Makbuz ve ek belge paylaşımı Capacitor paylaşım ekranına bağlandı; kaydetme/ paylaşma artık ayrı işlemler.
+- Genel tahsilat öncesi hesaplanan gecikme tazminatı otomatik kesinleştirilir ve anapara sonrası tahsilat artanına mahsup edilir.
+- Makbuz QR görselinin çözünürlüğü artırıldı.
 
-Bu kaynak düzeltmeleri henüz yeni APK'ya derlenmedi. Önceki Actions APK'sı bu değişiklikleri içermez.
+Bu kaynak düzeltmeleri GitHub Actions çalışması 48310967324 ile test APK'sına derlendi. Telefon üzerinde gerçek paylaşım, QR ve tahsilat testi henüz yapılmadı. Önceki Actions APK'ları bu değişiklikleri içermez.
 
 ## Bu güncelleme
 
