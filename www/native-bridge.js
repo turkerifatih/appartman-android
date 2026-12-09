@@ -49,6 +49,8 @@ const AppartmanBackup = {
     return result.data;
   },
   async saveReceipt(dataUrl, fileName) {
+    const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
+    await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Data, recursive: true });
     if (isAndroid) {
       const mimeType = String(dataUrl).match(/^data:([^;,]+)/)?.[1] || 'application/octet-stream';
       let folder = getBackupFolder();
@@ -56,11 +58,14 @@ const AppartmanBackup = {
       await Native.publishFileToChosenFolder({ ...folder, data: dataUrl, fileName, mimeType });
       return 'OK';
     }
+    return 'OK';
+  },
+  async shareDataUrl(dataUrl, fileName, title = fileName) {
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
     await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Data, recursive: true });
     const { uri } = await Filesystem.getUri({ path, directory: Directory.Data });
-    await Share.share({ title: fileName, url: uri, dialogTitle: 'Makbuzu paylaş veya Dosyalar’a kaydet' });
-    return 'OK';
+    await Share.share({ title, url: uri, dialogTitle: 'Paylaş' });
+    return true;
   },
   async publishBackup(json, fileName) {
     if (!isAndroid) {
@@ -245,3 +250,4 @@ window.AppartmanShare = {
     await Share.share({ title, url: uri, dialogTitle: title });
   }
 };
+
