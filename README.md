@@ -62,6 +62,7 @@ npm run prepare:ios
 - [Sürüm notları](SURUM_NOTLARI.md)
 - [Kurulum ve imzalama](KURULUM_VE_IMZALAMA.md)
 - [Test planı ve doğrulama durumu](TEST_PLANI.md)
+- [Kullanıcı testleri düzeltme analizi](DUZELTME_ANALIZI.md)
 - [GitHub Actions iş akışları](.github/workflows)
 
 Android test APK'sı CI üzerinde başarıyla oluşturuldu; bu, gerçek cihaz testi yapıldığı anlamına gelmez. iOS derlemesi ve imzalı üretim APK'sı henüz yapılmadı.

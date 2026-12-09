@@ -1,3 +1,19 @@
+## 9 Aralık 2026 — yeni kaynak düzeltme paketi
+
+Aşağıdaki otomatik kaynak kontrolleri bu teslimde yapıldı:
+- [x] Inline JavaScript ve `www/native-bridge.js` sözdizimi kontrolü.
+- [x] Borç türü filtre seçeneklerinde kategori/alt tür yinelenme testi.
+- [x] Geri sayfa geçmişi ve ana sayfada çift basış çıkış simülasyonu.
+- [x] Makbuz QR payload'ının görüntüden çözülerek doğrulanması.
+
+Henüz yapılmadı:
+- [ ] Bu yeni commit için GitHub Actions test APK derlemesi.
+- [ ] Yeni APK'nın Android telefona kurulması.
+- [ ] Gerçek cihazda geri tuşu, paylaşım, dosyaya kaydetme, SAF yedek klasörü ve makbuz süresi testleri.
+- [ ] 15.000 TL ana para + 1.610 TL gecikme tazminatı senaryosunun tekrar edilmesi.
+
+**Örnek yedek bulgusu:** Yüklenen `ORNEK-TEST-YEDEGI.json` içinde `demo-plan-elevator` planının `unitIds` ve `generatedThrough` alanları daire 4'ü Kasım 2026'ya kadar kapsıyor; `demo-debt-0-3` borç kartı da daire 4 için 850 TL olarak mevcut. Bu nedenle 3. madde mevcut örnek yedekle yeniden üretilemedi. Ayrıntı `DUZELTME_ANALIZI.md` içindedir.
+
 # Test planı ve doğrulama durumu
 
 ## Yeni düzeltme sonrası CI
@@ -59,4 +75,3 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 - [ ] Android imzalı release APK'nın sertifika SHA-256 parmak izi kaydedilsin.
 - [ ] Eski uygulamanın paket kimliği ve imzasıyla güncelleme uyumu kontrol edilsin.
 - [ ] iOS imzalama, arşiv ve gerçek cihaz kurulumu yapılmadan iOS dağıtıma hazır işaretlenmesin.
-

@@ -1,4 +1,16 @@
 # Appartman 2.0.0 — sürüm notları
+## 9 Aralık 2026 — kullanıcı testleri düzeltme paketi
+
+- Android geri tuşu için eksik sayfa geçmişi/geri işleyicisi eklendi; modal ve çekmece kapanışı, önceki menüye dönüş ve ana sayfada çift basışla çıkış akışı bağlandı.
+- Android native `backButton` dinleyicisi artık işlenmeyen geri olayında `App.exitApp()` çağırıyor.
+- Borç türü filtrelerinde kategori/alt tür normalizasyonu ve yinelenen seçenek temizliği yapıldı.
+- Makbuz QR kodu SVG path olarak çiziliyor; QR payload'ı otomatik çözücü testiyle doğrulandı.
+- Makbuz paylaşımında geçici dosya Cache alanına taşındı; kalıcı makbuz arşivi Data alanında tutulmaya devam ediyor.
+- Makbuz raster çıktısı 1x taban çözünürlüğe indirildi; cihaz performans ölçümü bekliyor.
+- Daire 4 plan kartı ve gecikme tazminatı mahsup senaryosu için örnek yedekle tekrar üretim analizi `DUZELTME_ANALIZI.md` içinde açıklandı.
+
+Bu düzeltmelerin ardından GitHub Actions ve gerçek Android cihaz testleri henüz çalıştırılmadı. Önceki başarılı Actions artefaktı bu düzeltmeleri içermez.
+
 
 ## Son kullanıcı testlerinden sonraki kaynak düzeltmeleri
 
@@ -48,4 +60,3 @@ Bu kaynak düzeltmeleri GitHub Actions çalışması 48310967324 ile test APK's�
 ## Doğrulama
 
 Android test APK'sı son yedekleme ve örnek veri düzeltmeleriyle CI üzerinde başarıyla derlendi. Cihaz testi, iOS derlemesi ve imzalı dağıtım APK'sı yapılmış sayılmaz; ayrıntılar [test planında](TEST_PLANI.md) tutulur.
-

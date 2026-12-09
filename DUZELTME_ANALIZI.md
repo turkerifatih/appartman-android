@@ -1,0 +1,71 @@
+# APPartman 2.0.0 — kullanıcı testleri düzeltme analizi
+
+Bu paket, yüklenen `APPartman-2.0.0.zip`, `APPartman-2.0.0-test-APK (4).zip` ve `APPartman-2.0.0-ORNEK-TEST-YEDEGI.json` esas alınarak hazırlandı.
+
+## Uygulanan kaynak düzeltmeleri
+
+### 1. Android geri tuşu
+- Kaynakta `window.__appBack`, `window.__APPartmanHandleBack` fonksiyonunu çağırıyordu; fakat bu fonksiyon tanımlı değildi. Bu nedenle geri tuşu her durumda işlenmemiş sayılıyordu.
+- Native `backButton` dinleyicisi de dönüş değerini değerlendirmiyor, dolayısıyla Android'in varsayılan geri/çıkış davranışına geçmiyordu.
+- Sayfa geçiş geçmişi eklendi. Geri sırası: açık makbuz/rapor önizlemesi → açık modal → açık menü çekmecesi → tahsilat alt ekranı → önceki sayfa → ana sayfa.
+- Ana sayfada ilk geri basışı çıkış uyarısı verir; iki saniye içinde ikinci basış uygulamayı kapatır.
+- Yerel JavaScript simülasyonunda önceki sayfaya dönüş, ana sayfaya dönüş ve çift basış çıkışı doğrulandı. Gerçek Android cihaz testi yine gereklidir.
+
+### 2. Borç türü filtreleri
+- Filtre seçenekleri oluşturulurken kategori ve alt tür adları normalize edilip yinelenen değerler ayıklandı.
+- Ana türler bir kez, adlandırılmış alt türler ise `Demirbaş - Asansör Yenileme` biçiminde bir kez gösterilir.
+- Aynı kategori/alt türü tekrar eden sentetik kayıtlarla Node.js testi yapıldı; yinelenen seçenek oluşmadı.
+
+### 3. Daire 4 için Kasım plan kartı
+- Yüklenen örnek yedekte `demo-plan-elevator` planı daire 1–4'ü kapsıyor.
+- `generatedThrough` alanında daire 4 için `2026-11` bulunuyor.
+- `demo-debt-0-3` kimlikli 850 TL tutarlı Kasım 2026 Demirbaş / Asansör Yenileme borç kartı da daire 4'e ait olarak mevcut.
+- Dolayısıyla yüklenen örnek yedek, bildirilen eksik kart sorununu yeniden üretmiyor. Gerçek kullanıcı verisinde bu sorun doğrulanmadan borç üretim algoritmasına müdahale edilmedi.
+
+### 4–5. Plan, tahsilat, bakiye, çizelge, rapor ve hesap hareketleri
+- Kullanıcı testinde plan oluşturma, muafiyet, borç seçerek tahsilat, tutar girerek tahsilat, fazla tahsilatın bakiye olması, bakiye iadesi ve çizelgeye yansıma başarılı bildirildi.
+- Raporlar, hesap hareketleri ve Dosyalar'a yansıma da başarılı bildirildi.
+- Çalışan finansal akışlara gereksiz kod değişikliği yapılmadı.
+
+### 6. Gecikme tazminatı ve fazla tahsilat
+- Kaynakta genel tutar tahsilatı kaydedilmeden önce hesaplanmış fakat henüz yansıtılmamış gecikme tazminatlarının `lateFeeBreakdown` üzerinden kesinleştirilmesi; tahsilatın önce anaparaya, kalan tutarın yansıtılmış gecikme tazminatına mahsup edilmesi kodu mevcut.
+- Bildirilen 15.000 TL ana para + 1.610 TL gecikme tazminatı senaryosu yüklenen örnek yedekte bulunmadığından burada tekrar üretilemedi.
+- Muhasebe kayıtlarını değiştirme riski nedeniyle mahsup sırası tahminle değiştirilmedi. Cihazda aynı örnek tekrar edilerek işlem öncesi/sonrası borç, bakiye ve `lateFeePosts` kayıtları kontrol edilmelidir.
+
+### 7. Karar ve proje kartları
+- Kullanıcı tarafından sorunsuz olduğu bildirildi; değiştirilmedi.
+
+### 8. Makbuz üretme, paylaşma, kaydetme ve QR
+- Makbuz QR kodu artık SVG içinde doğrudan modül/path olarak çiziliyor; SVG içine ikinci bir data-URL görseli gömme bağımlılığı kaldırıldı.
+- QR kodu, sentetik belge numarası/tarih/tutar payload'ıyla oluşturuldu ve OpenCV QR çözücüsüyle okunarak payload'ın tam metni doğrulandı.
+- Makbuz PNG raster çözünürlüğü 1.5x'ten 1x'e indirildi. 1000×1164 piksel çıktı, telefon önizlemesi için yeterli taban çözünürlüktür; bu değişiklik ilk üretim süresini azaltmayı hedefler. Gerçek cihazdaki süre ölçümü bekliyor.
+- Paylaşım geçici dosyası `Directory.Cache` altında oluşturulup Capacitor Share ekranına veriliyor; arşivdeki kalıcı belge kopyası `Directory.Data` alanında kalıyor.
+- Gerçek Android paylaşım hedefi ve dosya kaydetme testi henüz yapılmadı.
+
+### 9. Yedekleme ve Telefon/APPartman klasörü
+- Mevcut tasarım Android'in Storage Access Framework (SAF) klasör seçicisini kullanır. İlk dışa aktarımda kullanıcı bir üst klasör seçmelidir; native kod seçilen konum altında `APPartman` klasörünü oluşturur ve URI iznini kalıcı saklar.
+- Yedek önce uygulamanın özel alanına güvenli kopya olarak yazılır, ardından SAF üzerinden seçilen klasöre dışa aktarılır. Bu, Android'in tüm dosyalara erişim izni istemeden ortak depolamaya yazma yaklaşımıdır.
+- Kullanıcının cihazında klasörün görünmediği bildirimi, SAF seçicinin açılması/seçimin tamamlanması ve kalıcı URI izniyle ilgili gerçek cihaz testi gerektirir. Bu teslimde Android depolama API'si varsayımla değiştirilmedi.
+
+### 10. QR okuma
+- QR path üretimi ayrı bir sentetik makbuz payload'ıyla üretildi; PNG'ye dönüştürüldü ve tam metin QR çözücüsüyle doğrulandı.
+- Telefon kamerası veya üçüncü taraf QR uygulamasıyla gerçek makbuz üzerinde son kontrol bekliyor.
+
+### 11. Makbuzun uzun hazırlanması
+- SVG/PNG çıktısının raster alanı yaklaşık 2,25 kat daha küçük olacak şekilde 1.5x'ten 1x'e düşürüldü.
+- QR'nin SVG path olarak çizilmesi de ara canvas/data-URL yükünü kaldırır.
+- Performans kazanımı gerçek Android cihazda kronometreyle ölçülmelidir.
+
+## Korunan dosyalar
+- `source-original/APPartman_TEST_16_2_6.html` değiştirilmedi.
+- `ORNEK-TEST-YEDEGI.json` değiştirilmedi.
+- Uygulama sürüm adı `2.0.0`, Android `versionCode` `20000` olarak korundu.
+
+## Bu pakette yapılan otomatik kontroller
+- HTML inline JavaScript: `node --check` başarılı.
+- `www/native-bridge.js`: `node --check` başarılı.
+- Borç türü filtre seçenekleri için tekrar/dedup testi başarılı.
+- Android geri akışı için sayfa geçmişi ve çift basış simülasyonu başarılı.
+- QR kod payload'ı üretim ve çözümleme testi başarılı.
+- GitHub Actions derlemesi bu yeni kaynak değişiklikleriyle henüz çalıştırılmadı.
+- Gerçek Android cihaz testi henüz yapılmadı.
