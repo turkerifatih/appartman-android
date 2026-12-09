@@ -27,6 +27,17 @@ jobs:
           exit "$npm_status"
       - name: Build production web bundle
         run: npm run build:production
+      - name: Add Capacitor iOS platform
+        run: |
+          set +e
+          npx cap add ios > cap-add.log 2>&1
+          add_status=$?
+          cat cap-add.log
+          if [ "$add_status" -ne 0 ]; then
+            detail="$(tail -n 20 cap-add.log | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g; s/\r/%0D/g')"
+            echo "::error title=Capacitor iOS add detail::$detail"
+          fi
+          exit "$add_status"
       - name: Prepare Capacitor iOS project
         run: |
           set +e

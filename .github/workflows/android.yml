@@ -70,6 +70,17 @@ jobs:
             echo "::error title=production web build detail::$detail"
           fi
           exit "$build_status"
+      - name: Add Capacitor Android platform
+        run: |
+          set +e
+          npx cap add android > cap-add.log 2>&1
+          add_status=$?
+          cat cap-add.log
+          if [ "$add_status" -ne 0 ]; then
+            detail="$(tail -n 20 cap-add.log | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g; s/\r/%0D/g')"
+            echo "::error title=Capacitor Android add detail::$detail"
+          fi
+          exit "$add_status"
       - name: Prepare Capacitor Android project
         run: |
           set +e
