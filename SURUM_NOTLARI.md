@@ -1,4 +1,4 @@
-# APPartman 2.0.0 — sürüm notları
+# Appartman 2.0.0 — sürüm notları
 
 ## Yeni proje
 

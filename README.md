@@ -1,4 +1,4 @@
-# APPartman 2.0.0
+# Appartman 2.0.0
 
 Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `source-original/APPartman_TEST_16_2_6.html` altında aynen saklanır; uygulama kopyası `www/index.html` dosyasındadır.
 
