@@ -2,6 +2,8 @@
 
 ## Yeni düzeltme sonrası CI
 
+Kaynakta bu planın altındaki kullanıcı test düzeltmeleri hazırlanmıştır ancak bu güncelleme için APK henüz derlenmemiştir. Aşağıdaki Actions bağlantısı daha önceki kaynağın derlemesidir.
+
 - Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48288651668).
 - Artefakt: `APPartman-2.0.0-test-APK` (içinde `APPartman.apk`, 4,4 MiB; 30 gün saklanır).
 - CI derlemesi, cihaz kurulumu veya gerçek işlev testi anlamına gelmez.
@@ -49,3 +51,4 @@
 - [ ] Android imzalı release APK'nın sertifika SHA-256 parmak izi kaydedilsin.
 - [ ] Eski uygulamanın paket kimliği ve imzasıyla güncelleme uyumu kontrol edilsin.
 - [ ] iOS imzalama, arşiv ve gerçek cihaz kurulumu yapılmadan iOS dağıtıma hazır işaretlenmesin.
+
