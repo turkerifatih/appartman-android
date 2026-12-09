@@ -1,12 +1,18 @@
 # Appartman 2.0.0 — sürüm notları
 
+## Bu güncelleme
+
+- Android launcher simgesi artık manifestte doğrudan `assets/appartman-icon.png` görselinden üretilen, Capacitor varsayılanlarından bağımsız `appartman_launcher` kaynağını kullanıyor. Görselin siyah köşe alanları transparandır.
+- Hakkında ekranındaki “Fatih Türkeri tarafından” geliştirici bilgisi geri eklendi.
+- Yedek içe aktarma denemeleri için örnek veri yedeği eklendi. Tüm adlar, daireler ve hareketler sentetiktir; örnek binanın adı “ÖRNEK · Güneş Apartmanı”dır.
+
 ## Yeni proje
 
 - TEST 16.2.6 HTML'sinden ayrı, Capacitor tabanlı Android/iOS proje kopyası.
 - Uygulama sürümü `2.0.0`, Android sürüm kodu `20000`.
-- Android yükleme paketi `APPartman.apk` adıyla üretilir; uygulama etiketi `APPartman` ve kullanıcının sağladığı simge kullanılır.
-- Popup raporu oluşturan HTML'deki kapanış etiketi düzeltildi; uygulamanın JavaScript kaynağını sayfa içeriği olarak göstermesi önlendi.
-- Android test ve üretim derlemeleri için ayrı `test` ve `production` varyantları.
+- Android yükleme paketi `APPartman.apk` adıyla üretilir; uygulama etiketi `APPartman`dır.
+- Popup raporu oluşturan HTML'deki kapanış etiketi düzeltildi; JavaScript kaynağının sayfa içeriği olarak görünmesi önlendi.
+- Android test ve üretim derlemeleri için ayrı `internal` ve `production` varyantları.
 
 ## Dosya ve yedekleme
 
@@ -20,8 +26,8 @@
 
 ## Taşıma notu
 
-16.2.6'dan yeni uygulamaya veri aktarımı için eski sürümden JSON yedeği alın ve 2.0.0 içinden geri yükleyin. Bu teslimde eski uygulama kimliği ve imza sertifikası bilinmediğinden doğrudan uygulama güncellemesi garantisi verilmez.
+16.2.6'dan yeni uygulamaya veri aktarımı için eski sürümden JSON yedeği alın ve 2.0.0 içinden geri yükleyin. Örnek test yedeği mevcut kayıtların yerine geçer; denemeden önce kendi verilerinizi ayrıca yedekleyin. Bu teslimde eski uygulama kimliği ve imza sertifikası bilinmediğinden doğrudan uygulama güncellemesi garantisi verilmez.
 
 ## Doğrulama
 
-Kaynak incelemesi yapıldı; Android derlemesi, iOS derlemesi ve gerçek cihaz testleri bu teslim ortamında çalıştırılmadı. Sonuçlar [test planında](TEST_PLANI.md) “Bekliyor” olarak işaretlidir.
+Yeni simge/Hakkında düzeltmeleri için Android CI derlemesi başlatıldı. Cihaz testi, iOS derlemesi ve imzalı dağıtım APK'sı yapılmış sayılmaz; son CI sonucu ve test durumu [test planında](TEST_PLANI.md) tutulur.

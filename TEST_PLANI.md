@@ -1,12 +1,15 @@
 # Test planı ve doğrulama durumu
 
-Android test varyantı GitHub Actions üzerinde başarıyla derlendi ve APK artefaktı yüklendi. Bu, cihaz üzerinde kurulum veya davranış testi yapıldığı anlamına gelmez; “Bekliyor” maddeleri başarı olarak yorumlanmamalıdır.
+## Yeni düzeltme sonrası CI
 
-## CI derleme sonucu
-
-- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48272597747).
-- Üretilen artefakt: `APPartman-2.0.0-test-APK`; içinde `APPartman.apk` (yaklaşık 4,4 MiB, 30 gün saklama).
-- iOS, imzalı üretim APK'sı ve gerçek cihaz testleri: Henüz çalıştırılmadı.
+- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48276687925).
+- Artefakt: `APPartman-2.0.0-test-APK` (içinde `APPartman.apk`, 4,4 MiB; 30 gün saklanır).
+- CI derlemesi, cihaz kurulumu veya gerçek işlev testi anlamına gelmez.
+- [ ] Telefona kurulumda launcher simgesinin kullanıcı tarafından sağlanan bina simgesi olduğunu doğrula.
+- [ ] Hakkında ekranında “Fatih Türkeri tarafından” metninin bulunduğunu doğrula.
+- [ ] Örnek test yedeğini içe aktar; 8 daire, tahsilatlar, gelir/giderler, projeler ve otomatik plan kayıtlarını kontrol et.
+- [ ] Uygulama tarihine göre Aralık 2026 otomatik borç kartlarının oluştuğunu ve tekrar açılışta yinelenmediğini doğrula.
+- iOS, imzalı üretim APK'sı ve gerçek cihaz testleri: Henüz yapılmadı.
 
 ## Yerel dosyalar ve geçiş
 

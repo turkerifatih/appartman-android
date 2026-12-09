@@ -10,7 +10,12 @@ Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `s
 - Test APK kimliği: `com.appartman.mobile.test` (`2.0.0-test`)
 - Telefonda görünen uygulama adı: `APPartman`
 - APK dosya adı: `APPartman.apk`
-- Android simgesi `assets/appartman-icon.png` dosyasından alınır; siyah köşe alanları transparandır.
+- Android simgesi `assets/appartman-icon.png` kaynağına doğrudan bağlı özel drawable'dır; siyah köşe alanları transparandır.
+- Hakkında ekranında “Fatih Türkeri tarafından” bilgisi yer alır.
+
+## Örnek test yedeği
+
+`ORNEK-TEST-YEDEGI.json`, 8 sentetik daire; tahsilat, gelir/gider, borç, otomatik aidat ve iki otomatik ek ödeme planı; karar ve projeler içerir. Gerçek kişi veya apartman verisi içermez. Yedekten yüklemek mevcut uygulama kayıtlarının yerine geçer; önce kendi kayıtlarınızı yedekleyin.
 
 ## Geliştirme
 
@@ -23,7 +28,7 @@ cd android
 ./gradlew :app:assembleInternalDebug
 ```
 
-Windows PowerShell'de son komut `.\gradlew.bat :app:assembleInternalDebug` olur.
+Windows PowerShell'de son komut ` .\gradlew.bat :app:assembleInternalDebug` olur.
 
 Üretim web paketini hazırlamak için `npm run build:production`, test menüsünü içeren paket için `npm run build:test` kullanılır. iOS platformu macOS ve Xcode gerektirir:
 
@@ -58,4 +63,4 @@ npm run prepare:ios
 - [Test planı ve doğrulama durumu](TEST_PLANI.md)
 - [GitHub Actions iş akışları](.github/workflows)
 
-Bu teslimde Android/iOS cihaz testi ve imzalı APK üretimi çalıştırılmadı. Bu nedenle uygulama henüz cihazda doğrulanmış veya dağıtıma hazır olarak işaretlenmemiştir.
+Android test APK'sı CI üzerinde başarıyla oluşturuldu; bu, gerçek cihaz testi yapıldığı anlamına gelmez. iOS derlemesi ve imzalı üretim APK'sı henüz yapılmadı.
