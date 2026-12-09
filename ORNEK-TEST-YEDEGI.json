@@ -1,0 +1,480 @@
+{
+  "format": "apartman-yonetimi-backup",
+  "version": 4,
+  "createdAt": "2026-12-09T09:58:44.918Z",
+  "appName": "Appartman",
+  "data": {
+    "apt": {
+      "schema": 14,
+      "building": {
+        "name": "ÖRNEK · Güneş Apartmanı",
+        "address": "Deneme Mahallesi, Örnek Sokak No: 1"
+      },
+      "units": [
+        {
+          "id": "demo-unit-1",
+          "no": "1",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261600000,
+          "ownerResponsible": true,
+          "name": "Örnek Malik 1",
+          "tenant": "",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 1",
+              "tenant": ""
+            }
+          ]
+        },
+        {
+          "id": "demo-unit-2",
+          "no": "2",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261601000,
+          "ownerResponsible": false,
+          "name": "Örnek Malik 2",
+          "tenant": "Örnek Kiracı 2",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 2",
+              "tenant": "Örnek Kiracı 2"
+            }
+          ]
+        },
+        {
+          "id": "demo-unit-3",
+          "no": "3",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261602000,
+          "ownerResponsible": true,
+          "name": "Örnek Malik 3",
+          "tenant": "",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 3",
+              "tenant": ""
+            }
+          ]
+        },
+        {
+          "id": "demo-unit-4",
+          "no": "4",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261603000,
+          "ownerResponsible": false,
+          "name": "Örnek Malik 4",
+          "tenant": "Örnek Kiracı 4",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 4",
+              "tenant": "Örnek Kiracı 4"
+            }
+          ]
+        },
+        {
+          "id": "demo-unit-5",
+          "no": "5",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261604000,
+          "ownerResponsible": true,
+          "name": "Örnek Malik 5",
+          "tenant": "",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 5",
+              "tenant": ""
+            }
+          ]
+        },
+        {
+          "id": "demo-unit-6",
+          "no": "6",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261605000,
+          "ownerResponsible": false,
+          "name": "Örnek Malik 6",
+          "tenant": "Örnek Kiracı 6",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 6",
+              "tenant": "Örnek Kiracı 6"
+            }
+          ]
+        },
+        {
+          "id": "demo-unit-7",
+          "no": "7",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261606000,
+          "ownerResponsible": true,
+          "name": "Örnek Malik 7",
+          "tenant": "",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 7",
+              "tenant": ""
+            }
+          ]
+        },
+        {
+          "id": "demo-unit-8",
+          "no": "8",
+          "since": "2026-01",
+          "exempt": false,
+          "exemptPeriods": [],
+          "addedAt": 1767261607000,
+          "ownerResponsible": false,
+          "name": "Örnek Malik 8",
+          "tenant": "Örnek Kiracı 8",
+          "hist": [
+            {
+              "from": "0000-00-00",
+              "name": "Örnek Malik 8",
+              "tenant": "Örnek Kiracı 8"
+            }
+          ]
+        }
+      ],
+      "pays": [
+        {
+          "id": "demo-pay-1",
+          "t": 1791201600000,
+          "u": "demo-unit-1",
+          "acc": "Genel Gider",
+          "a": 1500,
+          "d": "2026-10-05"
+        },
+        {
+          "id": "demo-pay-2",
+          "t": 1793880000000,
+          "u": "demo-unit-1",
+          "acc": "Genel Gider",
+          "a": 1500,
+          "d": "2026-11-05"
+        },
+        {
+          "id": "demo-pay-3",
+          "t": 1794484800000,
+          "u": "demo-unit-2",
+          "acc": "Genel Gider",
+          "a": 750,
+          "d": "2026-11-12"
+        },
+        {
+          "id": "demo-pay-4",
+          "t": 1791633600000,
+          "u": "demo-unit-3",
+          "acc": "Genel Gider",
+          "a": 3000,
+          "d": "2026-10-10"
+        },
+        {
+          "id": "demo-pay-5",
+          "t": 1796299200000,
+          "u": "demo-unit-5",
+          "acc": "Genel Gider",
+          "a": 1500,
+          "d": "2026-12-03"
+        }
+      ],
+      "tx": [
+        {
+          "id": "demo-tx-open",
+          "t": 1767258000000,
+          "type": "gelir",
+          "movementType": "openingBalance",
+          "cat": "Açılış Bakiyesi",
+          "who": "",
+          "desc": "Örnek açılış bakiyesi",
+          "a": 25000,
+          "d": "2026-01-01",
+          "openingBalance": true
+        },
+        {
+          "id": "demo-tx-in-1",
+          "t": 1791201600000,
+          "type": "gelir",
+          "cat": "Diğer Gelir",
+          "who": "Banka faizi",
+          "desc": "Örnek banka faizi",
+          "a": 320,
+          "d": "2026-10-05"
+        },
+        {
+          "id": "demo-tx-out-1",
+          "t": 1791979200000,
+          "type": "gider",
+          "cat": "Elektrik",
+          "who": "Örnek Elektrik A.Ş.",
+          "desc": "Ortak alan elektrik faturası",
+          "a": 1860,
+          "d": "2026-10-14"
+        },
+        {
+          "id": "demo-tx-out-2",
+          "t": 1794139200000,
+          "type": "gider",
+          "cat": "Temizlik",
+          "who": "Örnek Temizlik Hizmeti",
+          "desc": "Kasım ortak alan temizliği",
+          "a": 2400,
+          "d": "2026-11-08"
+        },
+        {
+          "id": "demo-tx-out-3",
+          "t": 1796212800000,
+          "type": "gider",
+          "cat": "Bakım-Onarım",
+          "who": "Örnek Asansör Servisi",
+          "desc": "Periyodik bakım örneği",
+          "a": 1250,
+          "d": "2026-12-02"
+        }
+      ],
+      "debts": [
+        {
+          "id": "demo-debt-0-0",
+          "unitId": "demo-unit-1",
+          "acc": "Demirbaş",
+          "name": "Asansör Yenileme",
+          "person": "Örnek Malik 1",
+          "from": "2026-11",
+          "to": "2026-11",
+          "amt": 850,
+          "exemptUnits": [],
+          "exempt": false,
+          "kind": "plan-generated",
+          "planId": "demo-plan-elevator",
+          "planKey": "demo-plan-elevator:demo-unit-1:2026-11",
+          "createdAt": 1793523660000,
+          "noLateFee": false
+        },
+        {
+          "id": "demo-debt-0-1",
+          "unitId": "demo-unit-2",
+          "acc": "Demirbaş",
+          "name": "Asansör Yenileme",
+          "person": "Örnek Malik 2",
+          "from": "2026-11",
+          "to": "2026-11",
+          "amt": 850,
+          "exemptUnits": [],
+          "exempt": false,
+          "kind": "plan-generated",
+          "planId": "demo-plan-elevator",
+          "planKey": "demo-plan-elevator:demo-unit-2:2026-11",
+          "createdAt": 1793523660000,
+          "noLateFee": false
+        },
+        {
+          "id": "demo-debt-0-2",
+          "unitId": "demo-unit-3",
+          "acc": "Demirbaş",
+          "name": "Asansör Yenileme",
+          "person": "Örnek Malik 3",
+          "from": "2026-11",
+          "to": "2026-11",
+          "amt": 850,
+          "exemptUnits": [],
+          "exempt": false,
+          "kind": "plan-generated",
+          "planId": "demo-plan-elevator",
+          "planKey": "demo-plan-elevator:demo-unit-3:2026-11",
+          "createdAt": 1793523660000,
+          "noLateFee": false
+        },
+        {
+          "id": "demo-debt-1-0",
+          "unitId": "demo-unit-1",
+          "acc": "Ek Ödeme",
+          "name": "Güvenlik Kamerası",
+          "person": "Örnek Malik 1",
+          "from": "2026-11",
+          "to": "2026-11",
+          "amt": 425,
+          "exemptUnits": [],
+          "exempt": false,
+          "kind": "plan-generated",
+          "planId": "demo-plan-camera",
+          "planKey": "demo-plan-camera:demo-unit-1:2026-11",
+          "createdAt": 1793523660000,
+          "noLateFee": false
+        },
+        {
+          "id": "demo-debt-1-1",
+          "unitId": "demo-unit-2",
+          "acc": "Ek Ödeme",
+          "name": "Güvenlik Kamerası",
+          "person": "Örnek Malik 2",
+          "from": "2026-11",
+          "to": "2026-11",
+          "amt": 425,
+          "exemptUnits": [],
+          "exempt": false,
+          "kind": "plan-generated",
+          "planId": "demo-plan-camera",
+          "planKey": "demo-plan-camera:demo-unit-2:2026-11",
+          "createdAt": 1793523660000,
+          "noLateFee": false
+        },
+        {
+          "id": "demo-debt-1-2",
+          "unitId": "demo-unit-3",
+          "acc": "Ek Ödeme",
+          "name": "Güvenlik Kamerası",
+          "person": "Örnek Malik 3",
+          "from": "2026-11",
+          "to": "2026-11",
+          "amt": 425,
+          "exemptUnits": [],
+          "exempt": false,
+          "kind": "plan-generated",
+          "planId": "demo-plan-camera",
+          "planKey": "demo-plan-camera:demo-unit-3:2026-11",
+          "createdAt": 1793523660000,
+          "noLateFee": false
+        }
+      ],
+      "debtEdits": [],
+      "debtPlans": [
+        {
+          "id": "demo-plan-elevator",
+          "acc": "Demirbaş",
+          "name": "Asansör Yenileme",
+          "from": "2026-11",
+          "to": "",
+          "amt": 850,
+          "unitIds": [
+            "demo-unit-1",
+            "demo-unit-2",
+            "demo-unit-3",
+            "demo-unit-4"
+          ],
+          "payer": "Malik",
+          "exemptUnits": [],
+          "active": true,
+          "generatedThrough": {
+            "demo-unit-1": "2026-11",
+            "demo-unit-2": "2026-11",
+            "demo-unit-3": "2026-11",
+            "demo-unit-4": "2026-11"
+          },
+          "deletedPeriods": {},
+          "history": [],
+          "createdAt": 1793523600000
+        },
+        {
+          "id": "demo-plan-camera",
+          "acc": "Ek Ödeme",
+          "name": "Güvenlik Kamerası",
+          "from": "2026-11",
+          "to": "",
+          "amt": 425,
+          "unitIds": [
+            "demo-unit-1",
+            "demo-unit-2",
+            "demo-unit-3",
+            "demo-unit-4"
+          ],
+          "payer": "Malik",
+          "exemptUnits": [],
+          "active": true,
+          "generatedThrough": {
+            "demo-unit-1": "2026-11",
+            "demo-unit-2": "2026-11",
+            "demo-unit-3": "2026-11",
+            "demo-unit-4": "2026-11"
+          },
+          "deletedPeriods": {},
+          "history": [],
+          "createdAt": 1793523600000
+        }
+      ],
+      "plans": [
+        {
+          "id": "demo-monthly-dues",
+          "acc": "Genel Gider",
+          "from": "2026-01",
+          "to": "",
+          "amt": 1500
+        }
+      ],
+      "decisions": [
+        {
+          "id": "demo-decision-1",
+          "no": "KRD-2026-001",
+          "kind": "Yönetim Kurulu",
+          "date": "2026-10-12",
+          "title": "Ortak alan aydınlatmalarının yenilenmesi (örnek)",
+          "docs": [],
+          "createdAt": 1791799200000
+        }
+      ],
+      "audit": [],
+      "lateFeePosts": [],
+      "refunds": [],
+      "docSeq": {},
+      "cfg": {
+        "theme": "Koyu",
+        "ac": "Mavi",
+        "buildingName": "ÖRNEK · Güneş Apartmanı",
+        "buildingAddress": "Deneme Mahallesi, Örnek Sokak No: 1",
+        "managerName": "Örnek Yönetici",
+        "duesAccrualDay": 1,
+        "duesDueDay": 15,
+        "lateFeeEnabled": true,
+        "lateFeeRate": 2,
+        "openingBalanceSet": true,
+        "firstWelcomeCompleted": true,
+        "openingBalanceAmount": 25000,
+        "openingBalanceTxId": "demo-tx-open",
+        "autoBackup": false,
+        "autoDebtEnabled": true
+      }
+    },
+    "projects": [
+      {
+        "id": "demo-project-1",
+        "title": "Ortak alan LED dönüşümü (örnek)",
+        "description": "Fiyat araştırması sürüyor; test verisidir.",
+        "done": false,
+        "createdAt": 1793696400000,
+        "updatedAt": 1793696400000
+      },
+      {
+        "id": "demo-project-2",
+        "title": "Hidrofor bakımı (örnek)",
+        "description": "Tamamlandı örnek proje kaydı.",
+        "done": true,
+        "createdAt": 1788253200000,
+        "updatedAt": 1789462800000
+      }
+    ],
+    "documentSequences": {}
+  },
+  "integrity": {
+    "algorithm": "fnv2-integrity",
+    "value": "fnv2-8b7aa69fb8290743"
+  }
+}

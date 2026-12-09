@@ -40,4 +40,3 @@ Android test varyantı GitHub Actions üzerinde başarıyla derlendi ve APK arte
 - [ ] Android imzalı release APK'nın sertifika SHA-256 parmak izi kaydedilsin.
 - [ ] Eski uygulamanın paket kimliği ve imzasıyla güncelleme uyumu kontrol edilsin.
 - [ ] iOS imzalama, arşiv ve gerçek cihaz kurulumu yapılmadan iOS dağıtıma hazır işaretlenmesin.
-
