@@ -24,6 +24,7 @@ if (platform === 'android') {
   fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'), path.join(appRoot, 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'));
   fs.mkdirSync(path.join(appRoot, 'src/main/res/values'), { recursive: true });
   fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/styles.xml'), path.join(appRoot, 'src/main/res/values/styles.xml'));
+  fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/strings.xml'), path.join(appRoot, 'src/main/res/values/strings.xml'));
   // Use a project-specific drawable name so Capacitor's generated launcher
   // mipmaps/adaptive icon cannot override the supplied APPartman artwork.
   const launcherIcons = path.join(appRoot, 'src/main/res/drawable-nodpi');

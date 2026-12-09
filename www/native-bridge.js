@@ -8,7 +8,18 @@ const Native = isAndroid ? registerPlugin('AppartmanNative') : null;
 if (Native) window.AppartmanNative = Native;
 const ATTACHMENT_DIR = 'appartman/documents';
 const safeFileName = (value) => String(value || 'belge').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 120);
+const BACKUP_FOLDER_KEY = '__appartman_backup_tree__';
+const getBackupFolder = () => {
+  try {
+    const value = JSON.parse(localStorage.getItem(BACKUP_FOLDER_KEY) || 'null');
+    if (value && typeof value === 'object') return value;
+    // Earlier builds stored only the tree URI; native code can still resolve/create APPartman.
+    const legacy = localStorage.getItem(BACKUP_FOLDER_KEY);
+    return legacy ? { treeUri: legacy } : null;
+  } catch (_) { const legacy = localStorage.getItem(BACKUP_FOLDER_KEY); return legacy ? { treeUri: legacy } : null; }
+};
 const receiptPathFor = (row) => `${ATTACHMENT_DIR}/${safeFileName(`${row.id || row.docNo || 'receipt'}-${row.receiptImageName || row.docNo || 'makbuz.png'}`)}`;
+const attachmentPathFor = (row) => `${ATTACHMENT_DIR}/${safeFileName(`${row.docNo || row.id || 'belge'}-${row.name || row.fileName || 'ek'}`)}`;
 const isValidReceiptPath = (value) => typeof value === 'string' && value.startsWith(`${ATTACHMENT_DIR}/`) && /^[A-Za-z0-9._/-]+$/.test(value) && !value.split('/').some((part) => !part || part === '.' || part === '..');
 const readDataUrl = async (path) => {
   const { data } = await Filesystem.readFile({ path, directory: Directory.Data });
@@ -17,13 +28,13 @@ const readDataUrl = async (path) => {
 
 const AppartmanBackup = {
   async saveBackup(json, fileName) {
-    if (isAndroid) return Native.saveBackup({ json, fileName });
+    if (isAndroid) return Native.saveBackup({ json, fileName, ...(getBackupFolder() || {}) });
     const path = `APPartman/Yedekler/${safeFileName(fileName)}`;
     await Filesystem.writeFile({ path, data: json, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
     return { name: fileName };
   },
   async listBackups() {
-    if (isAndroid) { const result = await Native.listBackups(); return result.files || []; }
+    if (isAndroid) { const result = await Native.listBackups(getBackupFolder() || {}); return result.files || []; }
     try {
       const result = await Filesystem.readdir({ path: 'APPartman/Yedekler', directory: Directory.Documents });
       return (result.files || []).filter((f) => f.type === 'file' && f.name.endsWith('.json')).map((f) => ({ name: f.name, modified: 0 }));
@@ -33,14 +44,16 @@ const AppartmanBackup = {
     }
   },
   async readBackup(fileName) {
-    if (isAndroid) { const result = await Native.readBackup({ fileName }); return result.json; }
+    if (isAndroid) { const result = await Native.readBackup({ fileName, ...(getBackupFolder() || {}) }); return result.json; }
     const result = await Filesystem.readFile({ path: `APPartman/Yedekler/${safeFileName(fileName)}`, directory: Directory.Documents, encoding: Encoding.UTF8 });
     return result.data;
   },
   async saveReceipt(dataUrl, fileName) {
     if (isAndroid) {
       const mimeType = String(dataUrl).match(/^data:([^;,]+)/)?.[1] || 'application/octet-stream';
-      const result = await Native.publishToDownloads({ data: dataUrl, fileName, mimeType });
+      let folder = getBackupFolder();
+      if (!folder?.treeUri) folder = await this.chooseBackupFolder();
+      await Native.publishFileToChosenFolder({ ...folder, data: dataUrl, fileName, mimeType });
       return 'OK';
     }
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
@@ -57,22 +70,33 @@ const AppartmanBackup = {
       await Share.share({ title: fileName, url: uri, dialogTitle: 'Yedeği paylaş veya Dosyalar’a kaydet' });
       return { uri };
     }
-    const chosen = localStorage.getItem('__appartman_backup_tree__');
-    if (chosen) return Native.exportBackupToChosenFolder({ treeUri: chosen, json, fileName });
-    const data = `data:application/json;base64,${btoa(unescape(encodeURIComponent(json)))}`;
-    return Native.publishToDownloads({ data, fileName, mimeType: 'application/json' });
+    let chosen = getBackupFolder();
+    if (!chosen?.treeUri) chosen = await this.chooseBackupFolder();
+    return Native.exportBackupToChosenFolder({ ...chosen, json, fileName });
   },
   async chooseBackupFolder() {
     if (!isAndroid) throw new Error('iOS’ta Dosyalar uygulamasını paylaşım ekranından kullanın.');
     const result = await Native.chooseBackupFolder();
-    localStorage.setItem('__appartman_backup_tree__', result.treeUri);
+    localStorage.setItem(BACKUP_FOLDER_KEY, JSON.stringify(result));
+    await this.mirrorAppBackups();
+    await window.__APPartmanPublishDocuments?.(window.__APPartmanGetState?.());
     return result;
+  },
+  async mirrorAppBackups() {
+    if (!isAndroid) return;
+    const folder = getBackupFolder();
+    if (!folder?.treeUri) return;
+    const listed = await Native.listBackups(folder);
+    for (const item of listed.files || []) {
+      const read = await Native.readBackup({ ...folder, fileName: item.name });
+      await Native.exportBackupToChosenFolder({ ...folder, json: read.json, fileName: item.name });
+    }
   },
   async exportBackupToChosenFolder(json, fileName) {
     if (!isAndroid) throw new Error('iOS’ta yedeği Dosyalar uygulamasına kaydetmek için paylaşım ekranını kullanın.');
-    const treeUri = localStorage.getItem('__appartman_backup_tree__');
-    if (!treeUri) throw new Error('Önce kullanıcı tarafından bir hedef klasör seçin.');
-    return Native.exportBackupToChosenFolder({ treeUri, json, fileName });
+    const folder = getBackupFolder();
+    if (!folder?.treeUri) throw new Error('Önce Telefon/APPartman hedef klasörünü seçin.');
+    return Native.exportBackupToChosenFolder({ ...folder, json, fileName });
   }
 };
 if (Capacitor.isNativePlatform()) window.AppartmanBackup = AppartmanBackup;
@@ -91,13 +115,21 @@ window.__APPartmanExternalizeDocuments = (state) => {
     const rows = [];
     walkRecords(state, (row) => {
       if (!row.receiptImageRef && typeof row.receiptImageData === 'string' && row.receiptImageData.startsWith('data:')) {
-        rows.push({ row, path: receiptPathFor(row) });
+        rows.push({ row, path: receiptPathFor(row), key: 'receiptImageData', refKey: 'receiptImageRef', name: row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png` });
+      } else if (!row.ref && typeof row.data === 'string' && row.data.startsWith('data:') && (row.name || row.fileName)) {
+        rows.push({ row, path: attachmentPathFor(row), key: 'data', refKey: 'ref', name: `${row.docNo ? `${row.docNo}-` : ''}${row.name || row.fileName}` });
       }
     });
-    for (const { row, path } of rows) {
-      const base64 = row.receiptImageData.replace(/^data:[^,]*;base64,/, '');
+    for (const { row, path, key, refKey, name } of rows) {
+      const dataUrl = row[key];
+      const base64 = dataUrl.replace(/^data:[^,]*;base64,/, '');
       await Filesystem.writeFile({ path, data: base64, directory: Directory.Data, recursive: true });
-      row.receiptImageRef = path;
+      row[refKey] = path;
+      const folder = isAndroid ? getBackupFolder() : null;
+      if (folder?.treeUri) {
+        const mimeType = String(dataUrl).match(/^data:([^;,]+)/)?.[1] || row.mime || 'application/octet-stream';
+        await Native.publishFileToChosenFolder({ ...folder, data: dataUrl, fileName: safeFileName(name), mimeType });
+      }
     }
     if (!rows.length) return;
     const durable = JSON.parse(localStorage.getItem('apt') || 'null');
@@ -107,6 +139,7 @@ window.__APPartmanExternalizeDocuments = (state) => {
         row.receiptImageRef = receiptPathFor(row);
         delete row.receiptImageData;
       }
+      if (typeof row.data === 'string' && row.data.startsWith('data:') && row.ref) delete row.data;
     });
     localStorage.setItem('apt', JSON.stringify(durable));
   }).catch((error) => {
@@ -119,6 +152,7 @@ window.__APPartmanExternalizeDocuments = (state) => {
 window.__APPartmanSerializeState = (state) => {
   const durable = JSON.parse(JSON.stringify(state));
   walkRecords(durable, (row) => { if (isValidReceiptPath(row.receiptImageRef)) delete row.receiptImageData; });
+  walkRecords(durable, (row) => { if (isValidReceiptPath(row.ref)) delete row.data; });
   return JSON.stringify(durable);
 };
 
@@ -132,6 +166,13 @@ async function hydrateDocuments() {
       tasks.push((async () => {
         if (!isValidReceiptPath(row.receiptImageRef)) throw new Error('Belge dosya referansı geçersiz.');
         row.receiptImageData = await readDataUrl(row.receiptImageRef);
+        changed = true;
+      })());
+    }
+    if (!row.data && typeof row.ref === 'string') {
+      tasks.push((async () => {
+        if (!isValidReceiptPath(row.ref)) throw new Error('Ek belge dosya referansı geçersiz.');
+        row.data = await readDataUrl(row.ref);
         changed = true;
       })());
     }
@@ -157,11 +198,27 @@ if (isAndroid) {
 
 window.chooseAppBackupFolder = async () => {
   try {
-    await window.AppartmanBackup.chooseBackupFolder();
-    window.showBackupMessage?.('Yedek hedef klasörü seçildi. Sonraki yedek bu klasöre kaydedilecek.', 'success');
+    await window.__APPartmanReady;
+    const folder = await window.AppartmanBackup.chooseBackupFolder();
+    window.showBackupMessage?.(`${folder.displayPath || 'Telefon/APPartman'} hedefi seçildi. Yedekler ve oluşturulan makbuzlar burada saklanacak.`, 'success');
   } catch (error) {
     window.showBackupMessage?.(error?.message || 'Hedef klasör seçilemedi.', 'error');
   }
+};
+
+window.__APPartmanPublishDocuments = async (state) => {
+  if (!isAndroid || !state) return;
+  const folder = getBackupFolder();
+  if (!folder?.treeUri) return;
+  const tasks = [];
+  walkRecords(state, (row) => {
+    const data = row.receiptImageData || row.data;
+    if (typeof data !== 'string' || !data.startsWith('data:')) return;
+    const name = row.receiptImageName || `${row.docNo ? `${row.docNo}-` : ''}${row.name || row.fileName || row.docNo || row.id || 'belge'}`;
+    const mimeType = String(data).match(/^data:([^;,]+)/)?.[1] || row.mime || 'application/octet-stream';
+    tasks.push(Native.publishFileToChosenFolder({ ...folder, data, fileName: safeFileName(name), mimeType }));
+  });
+  await Promise.all(tasks);
 };
 
 if (!isAndroid) {

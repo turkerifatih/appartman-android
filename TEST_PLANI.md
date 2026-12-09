@@ -9,6 +9,11 @@
 - [ ] Hakkında ekranında “Fatih Türkeri tarafından” metninin bulunduğunu doğrula.
 - [ ] Örnek test yedeğini içe aktar; 8 daire, tahsilatlar, gelir/giderler, projeler ve otomatik plan kayıtlarını kontrol et.
 - [ ] Uygulama tarihine göre Aralık 2026 otomatik borç kartlarının oluştuğunu ve tekrar açılışta yinelenmediğini doğrula.
+- [ ] İlk yedeklemede SAF hedef seçicinin açıldığını, Telefon kökünde APPartman klasörü oluşturduğunu ve JSON dosyasının Dosyalar uygulamasında göründüğünü doğrula.
+- [ ] SAF klasörü seçildiğinde oluşturulan otomatik yedeklerin ve makbuz/karar belgelerinin ortak klasöre kopyalandığını doğrula.
+- [ ] Yedekleme listesinde uygulama ve SAF kopyalarının göründüğünü; listede olmayan JSON için cihaz dosya seçicinin açıldığını doğrula.
+- [ ] Uygulama verilerinin uygulama özel alanında, dışa aktarılan kopyaların SAF klasöründe kaldığını doğrula.
+- [ ] Launcher etiketinin `APP` ve `artman` olarak iki ortalı satırda göründüğünü doğrula.
 - iOS, imzalı üretim APK'sı ve gerçek cihaz testleri: Henüz yapılmadı.
 
 ## Yerel dosyalar ve geçiş
@@ -24,7 +29,7 @@
 - [ ] APK manifestinde `MANAGE_EXTERNAL_STORAGE` ve “Tüm dosyalara erişim” izni olmadığını doğrula.
 - [ ] Otomatik ve güvenlik yedeği başarı/hata senaryolarında kullanıcı bildirimi alındığını doğrula.
 - [ ] Yedek uygulama alanına yazılsın; uygulama içinden listelensin, okunsun ve geri yüklensin.
-- [ ] MediaStore ile `Downloads/APPartman` içine JSON ve PNG yazılsın; Android 10+ cihazlarda izin diyaloğu olmadan çalıştığını doğrula.
+- [ ] SAF ile seçilen Telefon/APPartman klasörüne JSON ve PNG yazılsın; yeniden açılışta klasör izninin kullanılabildiğini doğrula.
 - [ ] SAF klasör seçimi, kalıcı URI izni ve hedefe yedek yazımı test edilsin; izin iptalinde hata bildirilsin.
 - [ ] Depolama dolu, hedef salt okunur ve yedek bozuk senaryoları denenip mevcut kayıtların korunduğu doğrulansın.
 - [ ] Release varyantında Testler menüsünün olmadığı, test APK'sında test menüsü ve sistem kontrollerinin bulunduğu doğrulansın.

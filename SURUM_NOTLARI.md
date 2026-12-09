@@ -5,6 +5,9 @@
 - Android launcher simgesi artık manifestte doğrudan `assets/appartman-icon.png` görselinden üretilen, Capacitor varsayılanlarından bağımsız `appartman_launcher` kaynağını kullanıyor. Görselin siyah köşe alanları transparandır.
 - Hakkında ekranındaki “Fatih Türkeri tarafından” geliştirici bilgisi geri eklendi.
 - Yedek içe aktarma denemeleri için örnek veri yedeği eklendi. Tüm adlar, daireler ve hareketler sentetiktir; örnek binanın adı “ÖRNEK · Güneş Apartmanı”dır.
+- Örnek yedekteki hatalı birim tarih alanı düzeltildi; eski hatalı zaman damgaları açılışta ay biçimine taşınıyor.
+- Android yedekleme SAF ile seçilen Telefon/APPartman klasörüne yazılıyor ve listeleniyor; başka konumdaki JSON dosyası sistem dosya seçiciden yüklenebiliyor.
+- Geri yükleme öncesi güvenlik yedeği tamamlanana kadar geri yükleme bekliyor. Launcher etiketi `APP` ve `artman` olmak üzere iki satır gösteriliyor.
 
 ## Yeni proje
 
@@ -19,7 +22,7 @@
 - Makbuz görselleri uygulama verisinden Capacitor Filesystem'e taşınır; kayıtlar dosya referansını saklar.
 - Eski görselleri taşırken dosya yazımı doğrulanmadan depolamadaki içerik silinmez.
 - Otomatik ve güvenlik yedeği hataları artık kullanıcıya görünür hata bildirimi verir.
-- Android yedekleme köprüsü `MainActivity` içinde kaydedilir; uygulama içi saklama, MediaStore İndirilenler ve seçili klasöre SAF yazımı eklenir.
+- Android yedekleme köprüsü `MainActivity` içinde kaydedilir; özel kurtarma kopyası ile seçili Telefon/APPartman klasörüne SAF yazımı eklenir.
 - iOS Documents ve paylaşım akışı Capacitor Filesystem/Share eklentileriyle sağlanır.
 - Geri tuşu `__appBack` ve `AppartmanHandleBack` üzerinden tek akışa yönelir; açık katman/sayfa önce kapanır, ana sayfada çift basış çıkış ister.
 - Üretim derlemesinde Testler girişi kapalı, test derlemesinde açık kalır.

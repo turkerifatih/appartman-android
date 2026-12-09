@@ -1,7 +1,7 @@
 {
   "format": "apartman-yonetimi-backup",
   "version": 4,
-  "createdAt": "2026-12-09T09:58:44.918Z",
+  "createdAt": "2026-12-09T10:56:15.057Z",
   "appName": "Appartman",
   "data": {
     "apt": {
@@ -17,7 +17,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261600000,
+          "addedAt": "2026-01",
           "ownerResponsible": true,
           "name": "Örnek Malik 1",
           "tenant": "",
@@ -35,7 +35,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261601000,
+          "addedAt": "2026-01",
           "ownerResponsible": false,
           "name": "Örnek Malik 2",
           "tenant": "Örnek Kiracı 2",
@@ -53,7 +53,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261602000,
+          "addedAt": "2026-01",
           "ownerResponsible": true,
           "name": "Örnek Malik 3",
           "tenant": "",
@@ -71,7 +71,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261603000,
+          "addedAt": "2026-01",
           "ownerResponsible": false,
           "name": "Örnek Malik 4",
           "tenant": "Örnek Kiracı 4",
@@ -89,7 +89,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261604000,
+          "addedAt": "2026-01",
           "ownerResponsible": true,
           "name": "Örnek Malik 5",
           "tenant": "",
@@ -107,7 +107,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261605000,
+          "addedAt": "2026-01",
           "ownerResponsible": false,
           "name": "Örnek Malik 6",
           "tenant": "Örnek Kiracı 6",
@@ -125,7 +125,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261606000,
+          "addedAt": "2026-01",
           "ownerResponsible": true,
           "name": "Örnek Malik 7",
           "tenant": "",
@@ -143,7 +143,7 @@
           "since": "2026-01",
           "exempt": false,
           "exemptPeriods": [],
-          "addedAt": 1767261607000,
+          "addedAt": "2026-01",
           "ownerResponsible": false,
           "name": "Örnek Malik 8",
           "tenant": "Örnek Kiracı 8",
@@ -475,6 +475,6 @@
   },
   "integrity": {
     "algorithm": "fnv2-integrity",
-    "value": "fnv2-8b7aa69fb8290743"
+    "value": "fnv2-59f6c2f7c1836d87"
   }
 }

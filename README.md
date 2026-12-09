@@ -11,6 +11,7 @@ Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `s
 - Telefonda görünen uygulama adı: `APPartman`
 - APK dosya adı: `APPartman.apk`
 - Android simgesi `assets/appartman-icon.png` kaynağına doğrudan bağlı özel drawable'dır; siyah köşe alanları transparandır.
+- Launcher etiketi iki ortalı satırda `APP` / `artman` olarak görünür; yükleyicide uygulama adı `APPartman` kalır.
 - Hakkında ekranında “Fatih Türkeri tarafından” bilgisi yer alır.
 
 ## Örnek test yedeği
@@ -44,7 +45,7 @@ npm run prepare:ios
 - Makbuz görselleri Capacitor Filesystem'in uygulama veri alanına yazılır. Kalıcı uygulama kaydında görsel içeriği yerine göreli dosya adı/referansı tutulur.
 - İlk açılışta eski `receiptImageData` alanları dosyaya yazılır. Dosya yazımı başarılı olduktan sonra yalnızca referans yerel kayda bırakılır. Yazım başarısızsa eski içerik korunur ve uyarı gösterilir.
 - Önceki 16.2.6 uygulamasından taşımak için eski uygulamada **Yedekle / Yedekten Al → Şimdi Yedek Oluştur** ile JSON yedeği çıkarın; 2.0.0'da **Yedekten Geri Yükle** ile seçin. Bu, paket kimliği veya WebView depolama kökeni farklı olsa da kayıtları aktarır. Eski HTML'nin otomatik olarak başka uygulamanın özel alanını okuması mümkün değildir.
-- Android yedekleri uygulamanın özel alanında tutulur. Ortak İndirilenler'e dışa aktarma MediaStore ile; seçilen klasöre yazma kullanıcı seçimiyle Storage Access Framework üzerinden yapılır. Genel “Tüm dosyalara erişim” izni istenmez.
+- Android yedeklerin uygulama içi güvenlik kopyasını tutar ve kullanıcı seçtiğinde `Telefon/APPartman` klasörüne SAF üzerinden dışa aktarır. Geri yükleme listesi bu klasördeki yedekleri de gösterir; başka bir konumdaki JSON dosyası sistem dosya seçiciden alınabilir. Makbuz ve karar ekleri uygulama alanında saklanır; yedek klasörü seçilince taşınabilir kopyaları aynı hedefe aktarılır. Genel “Tüm dosyalara erişim” izni istenmez.
 - iOS yedekleri Documents alanına yazılır ve sistem paylaşım ekranıyla Dosyalar'a kaydedilebilir/paylaşılabilir.
 
 ## Derleme seçenekleri

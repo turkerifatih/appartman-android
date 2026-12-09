@@ -47,17 +47,23 @@ class AppartmanNativePlugin : Plugin() {
             FileOutputStream(temp).use { it.write(json.toByteArray(Charsets.UTF_8)); it.fd.sync() }
             if (target.exists() && !target.delete()) throw IllegalStateException("Eski yedek değiştirilemedi.")
             if (!temp.renameTo(target)) throw IllegalStateException("Yedek dosyası tamamlanamadı.")
-            call.resolve(JSObject().put("name", name).put("modified", target.lastModified()))
+            val location = selectedLocation(call)
+            if (location != null) writeShared(location.first, location.second, name, "application/json", json.toByteArray(Charsets.UTF_8))
+            call.resolve(JSObject().put("name", name).put("modified", target.lastModified()).put("publicSaved", location != null))
         } catch (e: Exception) { call.reject("Yedek kaydedilemedi: ${e.message}", e) }
     }
 
     @PluginMethod
     fun listBackups(call: PluginCall) {
-        val rows = backupDir.listFiles()?.filter { it.isFile && it.name.endsWith(".json") }
-            ?.sortedByDescending { it.lastModified() } ?: emptyList()
-        val result = JSArray()
-        rows.forEach { result.put(JSObject().put("name", it.name).put("modified", it.lastModified() / 1000)) }
-        call.resolve(JSObject().put("files", result))
+        try {
+            val result = JSArray()
+            val rows = linkedMapOf<String, Long>()
+            backupDir.listFiles()?.filter { it.isFile && it.name.endsWith(".json") }?.forEach { rows[it.name] = it.lastModified() / 1000 }
+            val location = selectedLocation(call)
+            if (location != null) listShared(location.first, location.second).forEach { (name, modified) -> rows[name] = modified }
+            rows.entries.sortedByDescending { it.value }.forEach { (name, modified) -> result.put(JSObject().put("name", name).put("modified", modified)) }
+            call.resolve(JSObject().put("files", result))
+        } catch (e: Exception) { call.reject("Telefon/APPartman klasörü okunamadı: ${e.message}", e) }
     }
 
     @PluginMethod
@@ -65,8 +71,11 @@ class AppartmanNativePlugin : Plugin() {
         try {
             val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Dosya adı eksik."))
             val file = File(backupDir, name)
-            if (!file.isFile) throw IllegalArgumentException("Yedek bulunamadı.")
-            call.resolve(JSObject().put("json", file.readText(Charsets.UTF_8)))
+            val json = if (file.isFile) file.readText(Charsets.UTF_8) else {
+                val location = selectedLocation(call) ?: throw IllegalArgumentException("Yedek bulunamadı. Telefon/APPartman klasörünü seçin.")
+                readShared(location.first, location.second, name)
+            }
+            call.resolve(JSObject().put("json", json))
         } catch (e: Exception) { call.reject("Yedek okunamadı: ${e.message}", e) }
     }
 
@@ -95,6 +104,8 @@ class AppartmanNativePlugin : Plugin() {
     @PluginMethod
     fun chooseBackupFolder(call: PluginCall) {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        if (Build.VERSION.SDK_INT >= 26) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+            DocumentsContract.buildRootUri("com.android.externalstorage.documents", "primary"))
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         startActivityForResult(call, intent, "backupFolderResult")
     }
@@ -107,22 +118,106 @@ class AppartmanNativePlugin : Plugin() {
         try {
             val flags = result.data?.flags ?: 0
             context.contentResolver.takePersistableUriPermission(uri, flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
-            call.resolve(JSObject().put("treeUri", uri.toString()))
+            val folderId = ensureAppFolder(uri)
+            call.resolve(JSObject().put("treeUri", uri.toString()).put("folderId", folderId)
+                .put("displayPath", if (DocumentsContract.getTreeDocumentId(uri).startsWith("primary:")) "Telefon/APPartman" else "Seçilen konum/APPartman"))
         } catch (e: Exception) { call.reject("Seçilen klasör izni saklanamadı: ${e.message}", e) }
     }
 
     @PluginMethod
     fun exportBackupToChosenFolder(call: PluginCall) {
         try {
-            val tree = Uri.parse(call.getString("treeUri") ?: throw IllegalArgumentException("Önce hedef klasör seçin."))
             val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Dosya adı eksik."))
             val json = call.getString("json") ?: throw IllegalArgumentException("Yedek içeriği boş.")
-            val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val doc = DocumentsContract.createDocument(context.contentResolver, parent, "application/json", name)
-                ?: throw IllegalStateException("Seçilen klasörde dosya oluşturulamadı.")
-            context.contentResolver.openOutputStream(doc, "w")!!.bufferedWriter(Charsets.UTF_8).use { it.write(json) }
-            call.resolve(JSObject().put("uri", doc.toString()).put("name", name))
+            val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/APPartman hedef klasörünü seçin.")
+            val uri = writeShared(location.first, location.second, name, "application/json", json.toByteArray(Charsets.UTF_8))
+            call.resolve(JSObject().put("uri", uri.toString()).put("name", name))
         } catch (e: Exception) { call.reject("Seçilen klasöre yedek yazılamadı: ${e.message}", e) }
+    }
+
+    @PluginMethod
+    fun publishFileToChosenFolder(call: PluginCall) {
+        try {
+            val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Dosya adı eksik."))
+            val mime = call.getString("mimeType") ?: "application/octet-stream"
+            val encoded = call.getString("data") ?: throw IllegalArgumentException("Dosya içeriği boş.")
+            val bytes = android.util.Base64.decode(encoded.substringAfter(",", encoded), android.util.Base64.DEFAULT)
+            val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/APPartman hedef klasörünü seçin.")
+            val uri = writeShared(location.first, location.second, name, mime, bytes)
+            call.resolve(JSObject().put("uri", uri.toString()).put("name", name))
+        } catch (e: Exception) { call.reject("Dosya Telefon/APPartman klasörüne kaydedilemedi: ${e.message}", e) }
+    }
+
+    private fun selectedLocation(call: PluginCall): Pair<Uri, String>? {
+        val tree = call.getString("treeUri")?.takeIf { it.isNotBlank() } ?: return null
+        val uri = Uri.parse(tree)
+        val folderId = call.getString("folderId")?.takeIf { it.isNotBlank() } ?: ensureAppFolder(uri)
+        return uri to folderId
+    }
+
+    private fun ensureAppFolder(tree: Uri): String {
+        val selectedId = DocumentsContract.getTreeDocumentId(tree)
+        val selectedUri = DocumentsContract.buildDocumentUriUsingTree(tree, selectedId)
+        val selectedName = displayName(selectedUri)
+        if (selectedName.equals("APPartman", ignoreCase = true)) return selectedId
+        val existing = findChild(tree, selectedId, "APPartman", DocumentsContract.Document.MIME_TYPE_DIR)
+        if (existing != null) return existing
+        val created = DocumentsContract.createDocument(context.contentResolver, selectedUri, DocumentsContract.Document.MIME_TYPE_DIR, "APPartman")
+            ?: throw IllegalStateException("APPartman klasörü seçilen konumda oluşturulamadı.")
+        return DocumentsContract.getDocumentId(created)
+    }
+
+    private fun displayName(uri: Uri): String = context.contentResolver.query(uri,
+        arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) cursor.getString(0) ?: "" else ""
+    } ?: ""
+
+    private fun findChild(tree: Uri, parentId: String, name: String, mime: String? = null): String? {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId)
+        return context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val mimeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            while (cursor.moveToNext()) if (cursor.getString(nameCol) == name && (mime == null || cursor.getString(mimeCol) == mime)) return@use cursor.getString(idCol)
+            null
+        }
+    }
+
+    private fun listShared(tree: Uri, folderId: String): List<Pair<String, Long>> {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, folderId)
+        val rows = mutableListOf<Pair<String, Long>>()
+        context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { cursor ->
+            val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val mimeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            val modifiedCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(nameCol) ?: continue
+                if (cursor.getString(mimeCol) == "application/json" && name.endsWith(".json"))
+                    rows += name to (if (modifiedCol >= 0 && !cursor.isNull(modifiedCol)) cursor.getLong(modifiedCol) / 1000 else 0L)
+            }
+        }
+        return rows
+    }
+
+    private fun readShared(tree: Uri, folderId: String, name: String): String {
+        val id = findChild(tree, folderId, name) ?: throw IllegalArgumentException("Telefon/APPartman içinde bu yedek bulunamadı.")
+        val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
+        return context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            ?: throw IllegalStateException("Yedek dosyası okunamadı.")
+    }
+
+    private fun writeShared(tree: Uri, folderId: String, name: String, mime: String, bytes: ByteArray): Uri {
+        findChild(tree, folderId, name)?.let { existing -> DocumentsContract.deleteDocument(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, existing)) }
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, folderId)
+        val uri = DocumentsContract.createDocument(context.contentResolver, parent, mime, name)
+            ?: throw IllegalStateException("Telefon/APPartman içinde dosya oluşturulamadı.")
+        try { context.contentResolver.openOutputStream(uri, "w")?.use { it.write(bytes) }
+            ?: throw IllegalStateException("Dosya akışı açılamadı.") }
+        catch (e: Exception) { DocumentsContract.deleteDocument(context.contentResolver, uri); throw e }
+        return uri
     }
 
     private fun safeName(value: String): String {
