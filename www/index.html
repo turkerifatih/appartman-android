@@ -750,13 +750,13 @@ select::-ms-expand{display:none}
 
 /* TEST 10.7.3.10 — tarih seçiciler, ayarlar yerleşimi ve gider formu */
 :root{color-scheme:dark}
-input[type="date"],input[type="text" data-month-picker="1" readonly inputmode="none"],input[type="datetime-local"]{
+input[type="date"],input[type="text"][data-month-picker="1"][readonly][inputmode="none"],input[type="datetime-local"]{
  color-scheme:dark!important;accent-color:#b7a4dc!important;
  background-color:#142238!important;color:#edf3fb!important;
  border:1px solid #40536d!important;border-radius:12px!important;
 }
 input[type="date"]::-webkit-calendar-picker-indicator,
-input[type="text" data-month-picker="1" readonly inputmode="none"]::-webkit-calendar-picker-indicator{filter:invert(.88) sepia(.12) saturate(.55);opacity:.9}
+input[type="text"][data-month-picker="1"][readonly][inputmode="none"]::-webkit-calendar-picker-indicator{filter:invert(.88) sepia(.12) saturate(.55);opacity:.9}
 .settings-page{gap:7px!important;padding:8px 14px 12px!important}
 .settings-page>h1{font-size:20px!important;margin:0!important}
 .settings-page .settings-intro{font-size:11px!important;line-height:1.25!important;margin:0 0 2px!important}
