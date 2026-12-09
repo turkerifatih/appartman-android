@@ -1,62 +1,14 @@
-plugins {
-    id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
-}
-
-android {
-    namespace 'com.appartman.mobile'
-    compileSdk rootProject.ext.compileSdkVersion
-    buildFeatures { buildConfig true }
-
-    defaultConfig {
-        applicationId 'com.appartman.mobile'
-        minSdk rootProject.ext.minSdkVersion
-        targetSdk rootProject.ext.targetSdkVersion
-        versionCode 20100
-        versionName '2.0.1'
-    }
-
-    flavorDimensions += 'edition'
-    productFlavors {
-        internal {
-            dimension 'edition'
-            applicationIdSuffix '.test'
-            versionNameSuffix '-test'
-            buildConfigField 'boolean', 'INCLUDE_TEST_MENU', 'true'
-        }
-        production {
-            dimension 'edition'
-            buildConfigField 'boolean', 'INCLUDE_TEST_MENU', 'false'
-        }
-    }
-
-    signingConfigs {
-        release {
-            def keyPath = System.getenv('ANDROID_KEYSTORE_PATH')
-            if (keyPath) {
-                storeFile file(keyPath)
-                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
-            }
-        }
-    }
-
-    buildTypes {
-        debug { }
-        release {
-            minifyEnabled false
-            signingConfig signingConfigs.release
-        }
+buildscript {
+    ext.kotlin_version = '2.2.0'
+    repositories { google(); mavenCentral() }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
 
-dependencies {
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
-    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
-    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
-    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
-    implementation project(':capacitor-android')
-}
+apply from: 'variables.gradle'
 
-apply from: 'capacitor.build.gradle'
+allprojects { repositories { google(); mavenCentral() } }
+
+tasks.register('clean', Delete) { delete rootProject.buildDir }
