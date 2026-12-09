@@ -2,9 +2,9 @@
 
 ## Yeni düzeltme sonrası CI
 
-Kaynakta bu planın altındaki kullanıcı test düzeltmeleri hazırlanmıştır ancak bu güncelleme için APK henüz derlenmemiştir. Aşağıdaki Actions bağlantısı daha önceki kaynağın derlemesidir.
+Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyla derlendi. Telefon üzerinde işlev testi henüz yapılmadı.
 
-- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48288651668).
+- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48310967324).
 - Artefakt: `APPartman-2.0.0-test-APK` (içinde `APPartman.apk`, 4,4 MiB; 30 gün saklanır).
 - CI derlemesi, cihaz kurulumu veya gerçek işlev testi anlamına gelmez.
 - [ ] Telefona kurulumda launcher simgesinin kullanıcı tarafından sağlanan bina simgesi olduğunu doğrula.
@@ -12,6 +12,14 @@ Kaynakta bu planın altındaki kullanıcı test düzeltmeleri hazırlanmıştır
 - [ ] Örnek test yedeğini içe aktar; 8 daire, tahsilatlar, gelir/giderler, projeler ve otomatik plan kayıtlarını kontrol et.
 - [ ] Önceki hatalı örnek yedek verisi uygulamada duruyorsa yeni sürüm açılışında ana sayfanın içerikle görüntülendiğini doğrula.
 - [ ] Uygulama tarihine göre Aralık 2026 otomatik borç kartlarının oluştuğunu ve tekrar açılışta yinelenmediğini doğrula.
+- [ ] Plan Düzenle’de aynı otomatik planın daire kartlarını ayrı ayrı işaretleyip seçimin kart bazında kaldığını doğrula.
+- [ ] Plan Düzenle, Plan Arşivi, Borç Düzenle ve Borçlandırma Arşivi tür filtrelerinde `Ek Ödeme - ...` / `Demirbaş - ...` seçeneklerinin ana türün yanında listelendiğini; her alt türün ayrı süzüldüğünü doğrula.
+- [ ] Borç Düzenle ekranında yıl, ay, tür ve daire filtrelerinin birlikte çalıştığını doğrula.
+- [ ] Ana ekranda, Borçlandırma menüsünde ve alt sayfalarda geri sırasını kontrol et; ana ekranda iki geri basışında çıkışı doğrula.
+- [ ] Hesap Hareketleri > Döküm al seçili filtreye göre rapor görseli açsın; kaydetme ve paylaşma seçenekleri çalışsın.
+- [ ] Hesap Özeti, Hesap Ekstresi, makbuz ve Dosyalar bölümündeki PDF/görsellerin paylaşım ekranını açtığını ve seçilen klasörde göründüğünü doğrula.
+- [ ] Üretilen makbuz QR kodunu başka bir telefonla okut; APPartman belge numarası, tarih ve tutar metninin okunduğunu doğrula.
+- [ ] Hesaplanmış gecikme tazminatı varken genel tutar tahsilatı kaydet; ödeme önce anaparaya, artan tutar tazminata mahsup olsun ve gereksiz bakiye oluşmasın.
 - [ ] İlk yedeklemede SAF hedef seçicinin açıldığını, Telefon kökünde APPartman klasörü oluşturduğunu ve JSON dosyasının Dosyalar uygulamasında göründüğünü doğrula.
 - [ ] SAF klasörü seçildiğinde oluşturulan otomatik yedeklerin ve makbuz/karar belgelerinin ortak klasöre kopyalandığını doğrula.
 - [ ] Yedekleme listesinde uygulama ve SAF kopyalarının göründüğünü; listede olmayan JSON için cihaz dosya seçicinin açıldığını doğrula.
