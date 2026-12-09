@@ -139,7 +139,10 @@ window.__APPartmanExternalizeDocuments = (state) => {
         row.receiptImageRef = receiptPathFor(row);
         delete row.receiptImageData;
       }
-      if (typeof row.data === 'string' && row.data.startsWith('data:') && row.ref) delete row.data;
+      if (typeof row.data === 'string' && row.data.startsWith('data:')) {
+        row.ref = row.ref || attachmentPathFor(row);
+        delete row.data;
+      }
     });
     localStorage.setItem('apt', JSON.stringify(durable));
   }).catch((error) => {
