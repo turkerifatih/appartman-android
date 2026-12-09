@@ -20,7 +20,7 @@ if (platform === 'android') {
   }
   fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/AndroidManifest.xml'), path.join(appRoot, 'src/main/AndroidManifest.xml'));
   fs.mkdirSync(path.join(appRoot, 'src/main/java/com/appartman/mobile'), { recursive: true });
-  fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/java/com/appartman/mobile/MainActivity.kt'), path.join(appRoot, 'src/main/java/com/appartman/mobile/MainActivity.kt'));
+  fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/java/com/appartman/mobile/MainActivity.java'), path.join(appRoot, 'src/main/java/com/appartman/mobile/MainActivity.java'));
   fs.copyFileSync(path.join(templateRoot, 'app', 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'), path.join(appRoot, 'src/main/java/com/appartman/mobile/AppartmanNativePlugin.kt'));
   fs.mkdirSync(path.join(appRoot, 'src/main/res/values'), { recursive: true });
   fs.copyFileSync(path.join(templateRoot, 'app/src/main/res/values/styles.xml'), path.join(appRoot, 'src/main/res/values/styles.xml'));
