@@ -1,5 +1,15 @@
 # Appartman 2.0.0 — sürüm notları
 
+## Son kullanıcı testlerinden sonraki kaynak düzeltmeleri
+
+- Borç türü filtreleri alt türleri aynı satırda `Demirbaş - Asansör Yenileme` biçiminde ve ayrı seçenekler olarak listeler.
+- Borç Düzenle ekranına yıl filtresi eklendi.
+- Plan Düzenle seçimleri artık aynı planın daire kartlarını topluca işaretlemez.
+- Android geri akışı alt menülerde önce üst katmana döner; ana ekranda çift geri ile çıkış uyarısı verir.
+- Örnek test yedeğine 4. dairenin Kasım plan kartları, adlandırılmış tahsilat ve muafiyet örneği eklendi.
+
+Bu kaynak düzeltmeleri henüz yeni APK'ya derlenmedi. Önceki Actions APK'sı bu değişiklikleri içermez.
+
 ## Bu güncelleme
 
 - Android launcher simgesi artık manifestte doğrudan `assets/appartman-icon.png` görselinden üretilen, Capacitor varsayılanlarından bağımsız `appartman_launcher` kaynağını kullanıyor. Görselin siyah köşe alanları transparandır.
@@ -34,3 +44,4 @@
 ## Doğrulama
 
 Android test APK'sı son yedekleme ve örnek veri düzeltmeleriyle CI üzerinde başarıyla derlendi. Cihaz testi, iOS derlemesi ve imzalı dağıtım APK'sı yapılmış sayılmaz; ayrıntılar [test planında](TEST_PLANI.md) tutulur.
+
