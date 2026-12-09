@@ -4,8 +4,8 @@ Android test varyantı GitHub Actions üzerinde başarıyla derlendi ve APK arte
 
 ## CI derleme sonucu
 
-- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48266780870).
-- Üretilen artefakt: `Appartman-2.0.0-test-APK` (yaklaşık 4,0 MiB; 30 gün saklama).
+- Android test APK derlemesi: Başarılı — [GitHub Actions çalışması](https://github.com/turkerifatih/appartman-android/actions/runs/48272597747).
+- Üretilen artefakt: `APPartman-2.0.0-test-APK`; içinde `APPartman.apk` (yaklaşık 4,0 MiB, 30 gün saklama).
 - iOS, imzalı üretim APK'sı ve gerçek cihaz testleri: Henüz çalıştırılmadı.
 
 ## Yerel dosyalar ve geçiş
