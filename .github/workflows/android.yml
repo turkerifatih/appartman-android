@@ -71,7 +71,16 @@ jobs:
           fi
           exit "$build_status"
       - name: Prepare Capacitor Android project
-        run: npm run prepare:android
+        run: |
+          set +e
+          npm run prepare:android > prepare-native.log 2>&1
+          prepare_status=$?
+          cat prepare-native.log
+          if [ "$prepare_status" -ne 0 ]; then
+            detail="$(tail -n 20 prepare-native.log | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g; s/\r/%0D/g')"
+            echo "::error title=Android project preparation detail::$detail"
+          fi
+          exit "$prepare_status"
       - name: Load release signing key
         if: env.BUILD_VARIANT == 'production'
         env:
