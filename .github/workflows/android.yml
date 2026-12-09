@@ -48,10 +48,28 @@ jobs:
           exit "$npm_status"
       - name: Build test web bundle
         if: env.BUILD_VARIANT == 'test'
-        run: npm run build:test
+        run: |
+          set +e
+          npm run build:test > web-build.log 2>&1
+          build_status=$?
+          cat web-build.log
+          if [ "$build_status" -ne 0 ]; then
+            detail="$(tail -n 20 web-build.log | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g; s/\r/%0D/g')"
+            echo "::error title=test web build detail::$detail"
+          fi
+          exit "$build_status"
       - name: Build production web bundle
         if: env.BUILD_VARIANT == 'production'
-        run: npm run build:production
+        run: |
+          set +e
+          npm run build:production > web-production-build.log 2>&1
+          build_status=$?
+          cat web-production-build.log
+          if [ "$build_status" -ne 0 ]; then
+            detail="$(tail -n 20 web-production-build.log | tr '\n' ' ' | sed 's/%/%25/g; s/::/%3A%3A/g; s/\r/%0D/g')"
+            echo "::error title=production web build detail::$detail"
+          fi
+          exit "$build_status"
       - name: Prepare Capacitor Android project
         run: npm run prepare:android
       - name: Load release signing key
