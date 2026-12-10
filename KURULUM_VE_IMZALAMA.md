@@ -36,4 +36,4 @@ Gerçek parolaları komut geçmişinde bırakmamak için güvenli bir secret man
 
 ## iOS
 
-iOS için macOS, Xcode, Apple Developer hesabı, Apple Distribution sertifikası ve provisioning profile gerekir. İmzalama materyali yalnızca Xcode/CI secret store içinde tutulmalı; depoya eklenmemelidir. `CFBundleShortVersionString` `2.0.3`, `CFBundleVersion` `20300` olmalıdır. Files uygulamasında görünür Documents içeriği için kurulum betiği `UIFileSharingEnabled` ve `LSSupportsOpeningDocumentsInPlace` anahtarlarını ekler.
+iOS için macOS, Xcode, Apple Developer hesabı, Apple Distribution sertifikası ve provisioning profile gerekir. İmzalama materyali yalnızca Xcode/CI secret store içinde tutulmalı; depoya eklenmemelidir. `CFBundleShortVersionString` `2.0.4`, `CFBundleVersion` `20400` olmalıdır. Files uygulamasında görünür Documents içeriği için kurulum betiği `UIFileSharingEnabled` ve `LSSupportsOpeningDocumentsInPlace` anahtarlarını ekler.

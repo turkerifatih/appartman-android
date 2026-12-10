@@ -71,7 +71,7 @@ if (platform === 'android') {
   const projectFile = path.join(platformRoot, 'App', 'App.xcodeproj', 'project.pbxproj');
   if (fs.existsSync(projectFile)) {
     let text = fs.readFileSync(projectFile, 'utf8').replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = com.appartman.mobile;');
-    text = text.replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.0.3;').replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, 'CURRENT_PROJECT_VERSION = 20300;');
+    text = text.replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.0.4;').replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, 'CURRENT_PROJECT_VERSION = 20400;');
     fs.writeFileSync(projectFile, text);
   }
 }

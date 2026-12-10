@@ -62,6 +62,10 @@ const AppartmanBackup = {
     }
     return 'OK';
   },
+  async savePdfAndOpen(dataUrl, fileName, title = fileName) {
+    if (!isAndroid || !Native?.savePdfAndOpen) throw new Error('Android PDF dışa aktarma özelliği kullanılamıyor.');
+    return Native.savePdfAndOpen({ data: String(dataUrl), fileName: safeFileName(fileName), title: String(title || fileName), ...(getBackupFolder() || {}) });
+  },
   async shareDataUrl(dataUrl, fileName, title = fileName) {
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
     await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Cache, recursive: true });

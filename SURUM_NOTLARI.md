@@ -108,3 +108,12 @@ Android test APK'sı son yedekleme ve örnek veri düzeltmeleriyle CI üzerinde 
 - `source-original/APPartman_TEST_16_2_6.html` kararlı kaynak kopyası değiştirilmemiştir.
 
 Bu paket kaynak adayıdır. Gerçek cihazda ilk açılış, dosya izni, makbuz QR hizası ve yedekleme ekranı kontrol edilmeden 2.0.3 kararlı sürüm ilan edilmemelidir.
+
+
+# APPartman 2.0.4 — PDF ve karşılama düzenlemesi
+- Android `versionName` `2.0.4`, `versionCode` `20400` olarak güncellendi.
+- İlk açılış Yapı ve Yönetici Bilgileri penceresi eski kompakt yüksekliğine döndürüldü; dikey ortalandı. Dosya izin penceresinin boyutu korunmuştur.
+- Makbuz QR kodu 176 birim boyuta indirildi ve kendi alanında kenar boşluklarıyla ortalandı.
+- Hesap Hareketleri > Döküm Al ve Bağımsız Bölümler > PDF aynı PDF dışa aktarma işlevini kullanır.
+- Android yerel PDF üretimi A4 dikey sayfa düzeninde çok sayfalı çıktı oluşturur; seçili Telefon/APPartman klasörüne kaydeder ve FileProvider üzerinden PDF uygulaması seçim ekranını açar.
+- PDF uygulamasının otomatik açılması cihazdaki uygulamalara ve Android varsayılanlarına bağlıdır. Bu nedenle gerçek cihazda doğrulanmalıdır.

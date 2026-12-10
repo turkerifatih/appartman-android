@@ -2,6 +2,11 @@ package com.appartman.mobile
 
 import android.content.ContentValues
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -14,6 +19,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import androidx.core.content.FileProvider
 import org.json.JSONArray
 import java.io.File
 import java.io.FileOutputStream
@@ -109,6 +115,83 @@ class AppartmanNativePlugin : Plugin() {
             catch (e: Exception) { resolver.delete(uri, null, null); throw e }
             call.resolve(JSObject().put("uri", uri.toString()).put("name", name))
         } catch (e: Exception) { call.reject("Dosya İndirilenler'e kaydedilemedi: ${e.message}", e) }
+    }
+
+    @PluginMethod
+    fun savePdfAndOpen(call: PluginCall) {
+        var bitmap: android.graphics.Bitmap? = null
+        try {
+            val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("PDF dosya adı eksik."))
+            require(name.lowercase(Locale.ROOT).endsWith(".pdf")) { "Dosya adı .pdf ile bitmelidir." }
+            val encoded = call.getString("data") ?: throw IllegalArgumentException("Belge görseli boş.")
+            val raw = android.util.Base64.decode(encoded.substringAfter(",", encoded), android.util.Base64.DEFAULT)
+            bitmap = BitmapFactory.decodeByteArray(raw, 0, raw.size) ?: throw IllegalArgumentException("Belge görseli okunamadı.")
+
+            // A4 portrait PDF; tall statements are split across pages without cropping.
+            val pageWidth = 595
+            val pageHeight = 842
+            val margin = 20f
+            val contentWidth = pageWidth - margin * 2
+            val contentHeight = pageHeight - margin * 2
+            val scale = contentWidth / bitmap.width.toFloat()
+            val sourcePageHeight = (contentHeight / scale).toInt().coerceAtLeast(1)
+            val pageCount = kotlin.math.ceil(bitmap.height.toDouble() / sourcePageHeight).toInt().coerceAtLeast(1)
+            val pdf = PdfDocument()
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            for (index in 0 until pageCount) {
+                val top = index * sourcePageHeight
+                val bottom = (top + sourcePageHeight).coerceAtMost(bitmap.height)
+                val source = Rect(0, top, bitmap.width, bottom)
+                val destBottom = margin + (bottom - top) * scale
+                val destination = RectF(margin, margin, pageWidth - margin, destBottom)
+                val info = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, index + 1).create()
+                val page = pdf.startPage(info)
+                page.canvas.drawColor(android.graphics.Color.WHITE)
+                page.canvas.drawBitmap(bitmap, source, destination, paint)
+                pdf.finishPage(page)
+            }
+            val output = java.io.ByteArrayOutputStream()
+            pdf.writeTo(output)
+            pdf.close()
+            val bytes = output.toByteArray()
+
+            val location = selectedLocation(call)
+            val savedUri = if (location != null) {
+                writeShared(location.first, location.second, name, "application/pdf", bytes)
+            } else {
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                    if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/APPartman")
+                }
+                val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI else MediaStore.Files.getContentUri("external")
+                val uri = context.contentResolver.insert(collection, values) ?: throw IllegalStateException("PDF depolama alanı oluşturulamadı.")
+                try { context.contentResolver.openOutputStream(uri, "w")!!.use { it.write(bytes) } }
+                catch (e: Exception) { context.contentResolver.delete(uri, null, null); throw e }
+                uri
+            }
+
+            // Use a FileProvider cache URI for reliable read permission to external PDF viewers.
+            val openFile = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
+            openFile.writeBytes(bytes)
+            val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", openFile)
+            val view = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(contentUri, "application/pdf")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            try {
+                // ACTION_VIEW opens the user's default PDF reader directly; Android shows
+                // its resolver only when no default reader is configured.
+                activity?.startActivity(view) ?: context.startActivity(view)
+                call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name).put("opened", true).put("pages", pageCount))
+            } catch (_: android.content.ActivityNotFoundException) {
+                call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name).put("opened", false).put("pages", pageCount))
+            }
+        } catch (e: Exception) {
+            call.reject("PDF kaydedilemedi veya açılamadı: ${e.message}", e)
+        } finally {
+            bitmap?.recycle()
+        }
     }
 
     @PluginMethod

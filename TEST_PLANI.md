@@ -130,7 +130,7 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 Not: Temiz kurulumda ilk açılış ekranının klasik Hoş Geldiniz ekranı olduğu ayrıca kontrol edilmeli. Kararlı HTML dosyası test için de düzenlenmemelidir.
 
 
-## APPartman 2.0.3 — son görsel düzenleme doğrulaması
+## APPartman 2.0.3 — önceki görsel düzenleme doğrulaması
 
 1. Temiz kurulumda uygulama açılır; klasik “Hoş geldiniz / Yapı ve Yönetici Bilgilerini Gir” penceresi görünür. “Daha sonra” seçimi uygulamayı kullanmayı engellemez.
 2. Dosya işlemi yapılana kadar dosya erişim penceresi açılmaz. Makbuz/ekstre/yedek/belge işlemi başlatıldığında izin penceresi açılır.
@@ -141,3 +141,16 @@ Not: Temiz kurulumda ilk açılış ekranının klasik Hoş Geldiniz ekranı old
 7. İlk açılış penceresi ve dosya izni penceresinin logo genişliği, kart eni ve genel görsel dili korunur.
 
 Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android cihaz görünümünün yerine geçmez.
+
+
+## APPartman 2.0.4 — PDF ve karşılama doğrulaması
+- [ ] İlk açılış Yapı ve Yönetici Bilgileri penceresi eski kompakt boyutunda ve ekran ortasında.
+- [ ] Dosya izni penceresi boyutu ve çalışan izin akışı değişmedi.
+- [ ] Makbuz QR kodu kendi beyaz alanında ortalı; dört kenarda birkaç piksel boşluk var.
+- [ ] Hesap Hareketleri > Döküm Al, PNG değil PDF oluşturuyor.
+- [ ] PDF Telefon/APPartman klasörüne kaydoluyor.
+- [ ] Android varsayılan PDF uygulaması doğrudan açılıyor; varsayılan yoksa Android uygulama seçicisi geliyor.
+- [ ] Bağımsız Bölümler > PDF aynı işlevi ve aynı buton tasarımını kullanıyor.
+- [ ] Çok uzun raporlar A4 sayfalara bölünüyor; son satır kesilmiyor.
+- [ ] Türkçe karakterler, para tutarları ve tarih biçimleri doğru.
+- [ ] Eski mali kayıtlar ve yedekleme/geri yükleme davranışı etkilenmedi.

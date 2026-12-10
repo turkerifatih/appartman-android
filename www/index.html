@@ -39,6 +39,7 @@ body{height:100dvh;min-height:0;display:flex;flex-direction:column;padding:0;bac
 .gg-filter select option{background:#1e2b40;color:#fff}
 .gg-pdf{min-width:0;border:1px solid #34445b;border-radius:11px;background:linear-gradient(145deg,#344963,#26384f);color:#f5f7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:clamp(8px,2.4vw,11px);font-weight:700;white-space:nowrap}
 .gg-pdf svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.unit-pdf-action{min-width:0;min-height:48px;align-self:stretch}
 .gg-list{background:linear-gradient(145deg,#223147,#1c293d);border:1px solid #2d3e55;border-radius:22px;padding:3px 14px;box-shadow:0 7px 20px #0002}
 .gg-row{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 0;border-bottom:1px solid #35445a;cursor:pointer}
 .gg-row:last-child{border-bottom:0}
@@ -100,6 +101,7 @@ body{height:100dvh;min-height:0;display:flex;flex-direction:column;padding:0;bac
 .units-head h1{font-size:clamp(20px,5vw,26px);margin:0;letter-spacing:-.4px}
 .units-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
 .units-actions .b{min-width:0;min-height:39px;height:39px;padding:0 5px;border:1px solid #40536d;border-radius:12px;background:#344963;color:#f5f7fb;font-size:clamp(10px,2.8vw,13px);font-weight:700;white-space:nowrap;box-shadow:0 3px 8px #0002}.units-actions .b.o{background:#344963;border-color:#40536d;color:#f5f7fb}
+.units-actions .unit-pdf-action{min-width:0;width:100%;height:48px;min-height:48px;padding:4px 2px;border:1px solid #34445b;border-radius:11px;background:linear-gradient(145deg,#344963,#26384f);color:#f5f7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(8px,2.4vw,11px);font-weight:700;white-space:nowrap;box-shadow:none}
 .units-list{display:flex;flex-direction:column;gap:7px}
 .unit-card{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) minmax(92px,auto);align-items:center;gap:10px;text-align:left;padding:9px 10px;background:linear-gradient(145deg,#223147,#1c293d);border:1px solid #34465e;border-radius:15px;color:#f5f7fb;box-shadow:0 4px 12px #0002;cursor:pointer}
 .unit-card:active{transform:scale(.994)}
@@ -1793,6 +1795,10 @@ input[type="text"][data-month-picker="1"][readonly][inputmode="none"]::-webkit-c
 .welcome-card:has(#welcomeCancel){height:auto;min-height:min(560px,calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));justify-content:center;padding-top:24px;padding-bottom:24px;gap:0}
 .welcome-card:has(#welcomeCancel) .welcome-status{margin:5px 0 0!important;min-height:0}
 .welcome-card[aria-labelledby="welcomeTitle"]>p{color:#c8d3e1!important}
+/* 2.0.4: İlk karşılama kartı eski kompakt yüksekliğine döner ve ekranın ortasında kalır. */
+.welcome-card[aria-labelledby="welcomeTitle"]{height:auto;min-height:0;max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));justify-content:center;padding:22px 20px 20px;gap:0}
+.welcome-card[aria-labelledby="welcomeTitle"] .welcome-logo{max-height:100px;margin-bottom:10px}
+.welcome-card[aria-labelledby="welcomeTitle"]>p{margin-bottom:14px}
 .welcome-permission-intro{color:#e0e7f1!important}
 .welcome-permission-list{color:#e0e7f1!important}
 @media(max-width:380px){.welcome-card{padding:18px 16px 15px}.welcome-logo{max-height:92px}.welcome-card h2{font-size:17px}}
@@ -4349,6 +4355,26 @@ async function showUnitReportImage(svg,fileName,title){
  }catch(e){appAlert(e.message||'Belge hazırlanamadı.');}
  finally{wait.remove();}
 }
+async function showUnitReportPdf(svg,fileName,title){
+ if(!await requireAndroidFileAccess())return;
+ let url=null;const wait=document.createElement('div');wait.id='unitReportBuildLoader';wait.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(3,9,22,.78);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center';wait.innerHTML='<div style="background:#1d2b40;border:1px solid #536783;border-radius:18px;padding:22px;max-width:300px;width:100%"><div style="width:34px;height:34px;border:4px solid #71839e;border-top-color:#d8b3ed;border-radius:50%;margin:0 auto 13px;animation:receiptSpin .8s linear infinite"></div><b>PDF hazırlanıyor</b><div style="font-size:13px;opacity:.8;margin-top:7px">Belge kaydediliyor ve PDF uygulaması açılıyor…</div></div>';document.body.appendChild(wait);
+ try{
+  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});url=URL.createObjectURL(blob);const img=new Image();img.src=url;
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Belge görseli hazırlanamadı.'));});
+  const scale=1,canvas=document.createElement('canvas');canvas.width=1000*scale;canvas.height=Math.ceil(img.height*scale);
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Belge dönüştürme alanı oluşturulamadı.');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
+  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!png)throw new Error('Belge PDF için hazırlanamadı.');
+  const dataUrl=await receiptBlobToDataUrl(png),pdfName=String(fileName||'APPartman_Belge').replace(/\.(png|jpe?g|webp|pdf)$/i,'')+'.pdf';
+  if(window.AppartmanBackup?.savePdfAndOpen){
+   const result=await window.AppartmanBackup.savePdfAndOpen(dataUrl,pdfName,title);
+   if(result?.opened===false)appAlert(`${pdfName} APPartman klasörüne kaydedildi. Ancak cihazda PDF açabilecek bir uygulama bulunamadı.`);
+   else appToast(`${pdfName} APPartman klasörüne kaydedildi.`);
+  }else{
+   throw new Error('PDF kaydetme ve PDF uygulamasında açma özelliği bu Android sürümünde kullanılamıyor.');
+  }
+ }catch(e){appAlert(e.message||'PDF hazırlanamadı.');}
+ finally{URL.revokeObjectURL?.(url);wait.remove();}
+}
 function reportSvgStart(height,title){
  const logo=UNIT_REPORT_LOGO,words=String(buildingName()||'Apartman Yönetimi').trim().split(/\s+/),line1=words.length>2?words.slice(0,-1).join(' '):words[0],line2=words.length>2?words.slice(-1).join(' '):words.slice(1).join(' ');
  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="${height}" viewBox="0 0 1000 ${height}"><rect x="10" y="10" width="980" height="${height-20}" rx="25" fill="#fff" stroke="#74108d" stroke-width="3"/><image x="48" y="28" width="150" height="118" preserveAspectRatio="xMidYMid meet" href="${logo}" xlink:href="${logo}"/><text x="590" y="77" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="800" fill="#101f3b">${esc(line1).toLocaleUpperCase('tr-TR')}</text><text x="590" y="119" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="800" fill="#101f3b">${esc(line2).toLocaleUpperCase('tr-TR')}</text><path d="M42 166H958" stroke="#85139a" stroke-width="5"/><rect x="42" y="190" width="916" height="78" rx="15" fill="#071b3b"/><text x="500" y="239" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="800" fill="#fff">${title}</text>`;
@@ -4406,21 +4432,12 @@ function unitStatementPrint(id){
 }
 
 function unitsPrint(){
- const rows=sortU().map(u=>{const h=who(u),x=unitAmounts(u);return `<tr><td>${esc(u.no||'—')}</td><td>${esc(h.name||'—')}</td><td>${esc(h.tenant||'—')}</td><td>${TL(x.credit)}</td><td>${TL(x.debt)}</td></tr>`}).join('');
- const w=window.open('','_blank');if(!w){appAlert('PDF oluşturulamadı. Lütfen tekrar deneyin.');return}
- w.document.write(`<!doctype html><html lang="tr"><meta charset="utf-8"><title>Bağımsız Bölümler</title><style>body{font:13px Arial;padding:22px;color:#182235}h1{font-size:21px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}td:nth-child(n+4),th:nth-child(n+4){text-align:right}
-/* TEST 13.0 – Ana sayfa: boş alt alanı kaldır, içerik alanını dengeli doldur. */
-#app:has(> .app){display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important}
-#app:has(> .app) > .app{flex:1 1 auto!important;height:100%!important;min-height:0!important;width:100%!important;
- grid-template-rows:minmax(116px,1fr) minmax(0,2fr) minmax(0,2fr)!important;
- gap:clamp(8px,1.35vh,14px)!important;padding:10px clamp(14px,4vw,30px)!important;
- align-content:stretch!important}
-#app:has(> .app) > .app .balance{min-height:0!important}
-#app:has(> .app) > .app .actions{min-height:0!important}
-#app:has(> .app) > .app .wide-actions{min-height:0!important}
-
-</style><h1>${esc(buildingName())} · Bağımsız Bölümler</h1><table><thead><tr><th>Daire</th><th>Malik</th><th>Kiracı</th><th>Bakiye</th><th>Borç</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></html>`);
- w.document.close();
+ const rows=sortU().map(u=>{const h=who(u),x=unitAmounts(u);return {no:u.no||'—',owner:h.name||'—',tenant:h.tenant||'—',credit:TL(x.credit),debt:TL(x.debt)}});
+ const rowH=58,top=310,height=top+Math.max(rows.length,1)*rowH+180;let svg=reportSvgStart(height,'BAĞIMSIZ BÖLÜMLER DÖKÜMÜ');
+ svg+=`<text x="70" y="220" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#536078">${esc(buildingName())} · Bağımsız Bölümler</text><rect x="48" y="260" width="904" height="50" rx="10" fill="#e9def5"/><text x="70" y="292" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">DAİRE</text><text x="190" y="292" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">MALİK</text><text x="440" y="292" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">KİRACI</text><text x="720" y="292" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#16845b">BAKİYE</text><text x="925" y="292" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#a52c3b">BORÇ</text>`;
+ rows.forEach((r,i)=>{const y=top+i*rowH+34;svg+=`<path d="M58 ${y+18}H942" stroke="#d9d6e5" stroke-width="1.3"/><text x="70" y="${y}" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#17243e">${esc(r.no)}</text><text x="190" y="${y}" font-family="Arial,sans-serif" font-size="17" fill="#17243e">${esc(r.owner.slice(0,27))}</text><text x="440" y="${y}" font-family="Arial,sans-serif" font-size="17" fill="#17243e">${esc(r.tenant.slice(0,27))}</text><text x="720" y="${y}" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#16845b">${esc(r.credit)}</text><text x="925" y="${y}" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#a52c3b">${esc(r.debt)}</text>`;});
+ svg+=`<path d="M42 ${height-85}H958" stroke="#85139a" stroke-width="4"/><text x="500" y="${height-48}" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-style="italic" fill="#101f3b">Bu döküm APPartman uygulaması üzerinden güncel kayıtlarla oluşturulmuştur.</text></svg>`;
+ showUnitReportPdf(svg,'Bagimsiz_Bolumler_Dokumu.pdf','Bağımsız Bölümler Dökümü');
 }
 function vDaire(){
  return `<div class="units-page">
@@ -4428,7 +4445,7 @@ function vDaire(){
   <div class="units-actions">
    <button class="b" onclick="unitForm()">Daire Ekle</button>
    <button class="b o" onclick="bulk()">Toplu Ekle</button>
-   <button class="b o" onclick="unitsPrint()">PDF</button>
+   <button class="gg-pdf unit-pdf-action" onclick="unitsPrint()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M9 14h8M9 17h6"/></svg><span>PDF</span></button>
   </div>
   <div class="units-list">${sortU().map(u=>{
    const h=who(u),x=unitAmounts(u);
@@ -4530,7 +4547,7 @@ function printGG(){
  rows.forEach((x,i)=>{const y=top+i*rowH,detail=[x.who,x.desc].filter(Boolean).join(' · ')||'—',amount=ggAmount(x),color=x.type==='gider'?'#b52c42':'#16845b';svg+=`<path d="M58 ${y+rowH-1}H942" stroke="#d9d6e5" stroke-width="1.5"/><text x="70" y="${y+26}" font-family="Arial,sans-serif" font-size="17" fill="#536078">${esc(ggDate(x.d))}</text><text x="205" y="${y+24}" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#17243e">${esc(x.cat||'Diğer')}${x.openingBalance?' · Açılış bakiyesi':''}</text><text x="205" y="${y+48}" font-family="Arial,sans-serif" font-size="15" fill="#536078">${esc(detail.slice(0,110))}</text><text x="920" y="${y+34}" text-anchor="end" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="${color}">${esc(amount)}</text>`});
  const totalIn=sum(rows.filter(x=>x.type==='gelir'&&!x.openingBalance).map(x=>num(x.a))),totalOut=sum(rows.filter(x=>x.type==='gider').map(x=>num(x.a))),y=top+Math.max(rows.length,1)*rowH+20;
  svg+=`<rect x="48" y="${y}" width="904" height="100" rx="12" fill="#e9def5"/><text x="72" y="${y+38}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#16845b">TOPLAM GELİR: ${TL(totalIn)}</text><text x="72" y="${y+74}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#b52c42">TOPLAM GİDER: ${TL(totalOut)}</text><text x="920" y="${y+58}" text-anchor="end" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#101f3b">NET: ${TL(totalIn-totalOut)}</text>`;
- showUnitReportImage(svg,'Hesap_Hareketleri_Dokum.png','Hesap Hareketleri Dökümü');
+ showUnitReportPdf(svg,'Hesap_Hareketleri_Dokum.pdf','Hesap Hareketleri Dökümü');
 }let reportPeriod='month';
 function reportPrefix(){
  if(reportPeriod==='all')return '';
@@ -5634,7 +5651,7 @@ async function receiptImageData(record,kind,docNo){
  const heading=auto?'TAHSİLAT MAKBUZU':expense?'GİDER MAKBUZU':'GELİR MAKBUZU';
  const qrPayload=['APPartman','BELGE',docNo,'TUR',kind,'TARIH',String(record.d||td()),'TUTAR',Number(record.a||0).toFixed(2),'PARA_BIRIMI','TRY'].join('|');
  let qrSvg='';
- try{qrSvg=receiptQrSvg(qrPayload,16,852,184);}catch(e){console.error('Çevrimdışı QR üretilemedi:',e);}
+ try{qrSvg=receiptQrSvg(qrPayload,20,856,176);}catch(e){console.error('Çevrimdışı QR üretilemedi:',e);}
  const esc=receiptEsc;
  const wrap=(value,max=36)=>{const words=String(value==null?'—':value).split(/\s+/);const lines=[];let line='';for(const word of words){if((line+' '+word).trim().length>max&&line){lines.push(line);line=word;}else line=(line+' '+word).trim();}if(line)lines.push(line);return lines.slice(0,2);};
  const multiline=(value,x,y,max=36,size=24,bold=true,anchor='start')=>wrap(value,max).map((line,i)=>`<text x="${x}" y="${y+i*27}" text-anchor="${anchor}" font-family="Arial, 'Noto Sans', sans-serif" font-size="${size}" font-weight="${bold?700:400}" fill="#101f3b">${esc(line)}</text>`).join('');
