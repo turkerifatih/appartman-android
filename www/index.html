@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head>
-<!-- APPartman TEST 16.2.6 --><!-- Dosyalar ikonları: Hesap Hareketleri ile eşleştirildi; Karar Defteri sarı vektör ikon. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b1426"><title>Appartman 2.0.2</title>
+<!-- APPartman TEST 16.2.6 --><!-- Dosyalar ikonları: Hesap Hareketleri ile eşleştirildi; Karar Defteri sarı vektör ikon. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b1426"><title>Appartman 2.0.3</title>
 <style id="appartman-styles-test-13-9-15">
 
 :root{--bg:#0b1426;--panel:#1e2b40;--panel2:#202e44;--line:#314158;--white:#f5f7fb;--muted:#aeb9ca;--green:#28c84a;--red:#e82e3e;}
@@ -1789,6 +1789,10 @@ input[type="text"][data-month-picker="1"][readonly][inputmode="none"]::-webkit-c
 .welcome-card .welcome-primary:disabled{opacity:.65;cursor:wait}
 .welcome-card .welcome-primary{width:100%;min-height:46px;border:1px solid #8a75b9;border-radius:13px;background:linear-gradient(145deg,#7656a0,#523878);color:#fff;font-size:14px;font-weight:750}
 .welcome-card .welcome-later{display:block;margin:9px auto 0;padding:7px 12px;border:0;background:transparent;color:#9eacc0;font-size:12px}
+/* İzin penceresinde üst ve alt boşlukları dengeli tut; kartı dikeyde ortala. */
+.welcome-card:has(#welcomeCancel){height:auto;min-height:min(560px,calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-height:calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));justify-content:center;padding-top:24px;padding-bottom:24px;gap:0}
+.welcome-card:has(#welcomeCancel) .welcome-status{margin:5px 0 0!important;min-height:0}
+.welcome-card[aria-labelledby="welcomeTitle"]>p{color:#c8d3e1!important}
 .welcome-permission-intro{color:#e0e7f1!important}
 .welcome-permission-list{color:#e0e7f1!important}
 @media(max-width:380px){.welcome-card{padding:18px 16px 15px}.welcome-logo{max-height:92px}.welcome-card h2{font-size:17px}}
@@ -5630,7 +5634,7 @@ async function receiptImageData(record,kind,docNo){
  const heading=auto?'TAHSİLAT MAKBUZU':expense?'GİDER MAKBUZU':'GELİR MAKBUZU';
  const qrPayload=['APPartman','BELGE',docNo,'TUR',kind,'TARIH',String(record.d||td()),'TUTAR',Number(record.a||0).toFixed(2),'PARA_BIRIMI','TRY'].join('|');
  let qrSvg='';
- try{qrSvg=receiptQrSvg(qrPayload,12,852,190);}catch(e){console.error('Çevrimdışı QR üretilemedi:',e);}
+ try{qrSvg=receiptQrSvg(qrPayload,16,852,184);}catch(e){console.error('Çevrimdışı QR üretilemedi:',e);}
  const esc=receiptEsc;
  const wrap=(value,max=36)=>{const words=String(value==null?'—':value).split(/\s+/);const lines=[];let line='';for(const word of words){if((line+' '+word).trim().length>max&&line){lines.push(line);line=word;}else line=(line+' '+word).trim();}if(line)lines.push(line);return lines.slice(0,2);};
  const multiline=(value,x,y,max=36,size=24,bold=true,anchor='start')=>wrap(value,max).map((line,i)=>`<text x="${x}" y="${y+i*27}" text-anchor="${anchor}" font-family="Arial, 'Noto Sans', sans-serif" font-size="${size}" font-weight="${bold?700:400}" fill="#101f3b">${esc(line)}</text>`).join('');
@@ -6379,6 +6383,8 @@ function R(){
  $('#nv').innerHTML=NAV.map(([id,label])=>`<button class="nav ${((id==='ozet'&&tab==='ozet')||(id==='rapor'&&tab==='rapor')||(id==='dosya'&&tab==='dosya'))?'active':''}" onclick="${id==='menu'?'openDrawer()':id==='rapor'?'openReports()':`tab='${id}';sel=null;R();$('#app').scrollTop=0`}">${id==='menu'?'<svg viewBox="0 0 48 48"><circle class="circle" cx="24" cy="24" r="20"/><path class="hamb" d="M14 17h20M14 24h20M14 31h20" stroke-width="3"/></svg>':id==='ozet'?'<svg viewBox="0 0 48 48"><path d="M5 22 24 6l19 16M10 20v23h11V29h7v14h10V20"/></svg>':id==='dosya'?'<svg viewBox="0 0 48 48"><path d="M5 14h15l4 5h19v22H5zM5 14V9h14l5 5"/></svg>':'<svg viewBox="0 0 48 48"><path d="M6 6v36h36"/><path d="M15 34v-9M24 34V14M33 34v-14"/></svg>'}<span>${label}</span></button>`).join('');
 }
 R();
+// İlk açılışta klasik yapı/yönetici karşılama penceresini ana ekran hazır olduktan sonra göster.
+if(!window.__appFirstWelcomeScheduled){window.__appFirstWelcomeScheduled=true;setTimeout(()=>{try{showFirstWelcome();}catch(e){console.error('İlk açılış penceresi gösterilemedi:',e);}},280);}
 window.goToAidatCizelgesi=function(){
  tab='cizelge';sel=null;ca='Genel Gider';cy=new Date().getFullYear();
  lastRenderedTab='';R();
@@ -6922,4 +6928,20 @@ runAutomaticDuesAtBoundary();window.addEventListener('focus',runAutomaticDuesAtB
 #app .cz-sticky-head .cz-account-tab .cz-account-main{flex:0 0 auto!important}
 #app .cz-sticky-head .cz-account-tab .cz-subtag{flex:0 1 auto!important;max-width:42vw!important;min-width:0!important;margin:0!important}
 #app .cz-sticky-head .cz-account-tab .cz-remove-btn{flex:0 0 auto!important;margin-left:auto!important}
+
+/* APPartman 2.0.3 – yedekleme ekranında okunabilirliği hafifçe artır. */
+.backup-intro h2{font-size:17px!important;line-height:1.22!important}
+.backup-intro p{font-size:11px!important;line-height:1.35!important}
+.backup-stats strong{font-size:17px!important}
+.backup-stats span{font-size:9px!important;line-height:1.2!important}
+.backup-card h3,.backup-reset-head h3{font-size:14px!important;line-height:1.25!important}
+.backup-card p,.backup-reset-head p{font-size:11px!important;line-height:1.35!important}
+.backup-card small{font-size:10px!important;line-height:1.3!important}
+.backup-primary,.backup-secondary{font-size:12px!important;line-height:1.25!important}
+.backup-reset-warning{font-size:11px!important;line-height:1.4!important}
+.backup-reset-button{font-size:12px!important}
+@media(max-width:380px){
+ .backup-intro p{font-size:10.5px!important}
+ .backup-card p,.backup-reset-head p{font-size:10.5px!important}
+}
 </style>

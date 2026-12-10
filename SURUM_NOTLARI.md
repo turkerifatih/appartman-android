@@ -94,3 +94,17 @@ Android test APK'sı son yedekleme ve örnek veri düzeltmeleriyle CI üzerinde 
 - Makbuz/görsel paylaşımı Android cache alanından yapılmaya devam eder; FileProvider yapılandırması artık proje hazırlama adımında doğrulanır.
 - İlk açılış ekranındaki `APPartman` kopyalama düğmesi Android yerel pano API'sini kullanır; web panosu ve seçerek kopyalama geri dönüşleri korunur.
 - Android sürüm adı 2.0.1, versionCode 20100 olarak korunmuştur. Bu paket test amaçlıdır; gerçek cihaz doğrulaması gerektirir.
+
+
+# APPartman 2.0.3 — son görsel düzenleme paketi
+
+- İlk açılışta mevcut klasik “Hoş geldiniz” yapı/yönetici bilgilendirme penceresi, ana ekran ilk kez çizildikten sonra zamanlanarak gösterilir. Pencere, dosya erişim izni akışından bağımsızdır.
+- Dosya erişim penceresi yalnızca korumalı dosya işlemi istendiğinde açılmaya devam eder; izin akışının kapsamı ve “Vazgeç” davranışı değiştirilmemiştir.
+- İzin penceresinde kartın dikey yerleşimi ortalanıp üst/alt boşluklar dengelenmiştir; “Vazgeç” altındaki gereksiz boşluk azaltılmıştır. Logo, kart eni ve renk dili korunmuştur.
+- İlk Hoş Geldiniz penceresindeki açıklama metni biraz koyulaştırılmıştır.
+- Makbuz QR kodu 190 birimden 184 birime indirilmiş, x konumu çerçeve içine alınmıştır; QR alanının beyaz zemini ve çerçevesi korunmuştur.
+- Yedekleme ekranındaki başlık, açıklama, istatistik, kart ve işlem düğmesi yazıları küçük artışlarla büyütülmüştür; mevcut kart düzeni ve renkleri korunmuştur.
+- Android `versionName` `2.0.3`, `versionCode` `20300` olarak güncellenmiştir. Vite çalışma zamanı sürüm bilgisi, iOS hazırlama betiği ve GitHub Actions artefakt adı da aynı sürüme eşitlenmiştir.
+- `source-original/APPartman_TEST_16_2_6.html` kararlı kaynak kopyası değiştirilmemiştir.
+
+Bu paket kaynak adayıdır. Gerçek cihazda ilk açılış, dosya izni, makbuz QR hizası ve yedekleme ekranı kontrol edilmeden 2.0.3 kararlı sürüm ilan edilmemelidir.

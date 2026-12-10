@@ -128,3 +128,16 @@ Yeni kullanıcı test düzeltmelerinin test APK'sı GitHub Actions'ta başarıyl
 8. Gider ve karar defterine dosya ekleme: izin yoksa önce izin penceresi, izin verilirse dosya eklenmeli.
 
 Not: Temiz kurulumda ilk açılış ekranının klasik Hoş Geldiniz ekranı olduğu ayrıca kontrol edilmeli. Kararlı HTML dosyası test için de düzenlenmemelidir.
+
+
+## APPartman 2.0.3 — son görsel düzenleme doğrulaması
+
+1. Temiz kurulumda uygulama açılır; klasik “Hoş geldiniz / Yapı ve Yönetici Bilgilerini Gir” penceresi görünür. “Daha sonra” seçimi uygulamayı kullanmayı engellemez.
+2. Dosya işlemi yapılana kadar dosya erişim penceresi açılmaz. Makbuz/ekstre/yedek/belge işlemi başlatıldığında izin penceresi açılır.
+3. İzin penceresinin kartı dikey ortalıdır; “Vazgeç” altındaki boşluk üst boşlukla dengelidir. Vazgeç yalnızca o dosya işlemini iptal eder.
+4. İzin verildiğinde APPartman klasör erişimi saklanır ve dosya işlemi sürer.
+5. Tahsilat makbuzu QR kutusu makbuz çerçevesi içinde, az miktarda küçültülmüş ve hizalı görünür.
+6. Yedekleme ekranında metinler önceki sürüme göre hafifçe büyümüştür; dar ekranlarda taşma veya üst üste binme olmaz.
+7. İlk açılış penceresi ve dosya izni penceresinin logo genişliği, kart eni ve genel görsel dili korunur.
+
+Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android cihaz görünümünün yerine geçmez.

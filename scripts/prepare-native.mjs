@@ -71,7 +71,7 @@ if (platform === 'android') {
   const projectFile = path.join(platformRoot, 'App', 'App.xcodeproj', 'project.pbxproj');
   if (fs.existsSync(projectFile)) {
     let text = fs.readFileSync(projectFile, 'utf8').replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, 'PRODUCT_BUNDLE_IDENTIFIER = com.appartman.mobile;');
-    text = text.replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.0.2;').replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, 'CURRENT_PROJECT_VERSION = 20200;');
+    text = text.replace(/MARKETING_VERSION = [^;]+;/g, 'MARKETING_VERSION = 2.0.3;').replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, 'CURRENT_PROJECT_VERSION = 20300;');
     fs.writeFileSync(projectFile, text);
   }
 }
@@ -79,11 +79,14 @@ if (platform === 'android') {
 execFileSync(npx, ['cap', 'sync', platform], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 if (platform === 'android') {
   const appRoot = path.join(root, 'android', 'app');
-  // Reassert the module-level Gradle variables after Capacitor sync as well.
-  const moduleVariables = path.join(appRoot, 'variables.gradle');
-  if (!fs.existsSync(moduleVariables)) {
-    fs.copyFileSync(path.join(templateRoot, 'variables.gradle'), moduleVariables);
-  }
+  // Capacitor sync can normalize generated Gradle files. Reapply the
+  // project-owned templates afterwards so flavors and build variants remain
+  // deterministic in clean CI builds.
+  fs.copyFileSync(path.join(templateRoot, 'build.gradle'), path.join(platformRoot, 'build.gradle'));
+  fs.copyFileSync(path.join(templateRoot, 'app', 'build.gradle'), path.join(appRoot, 'build.gradle'));
+  fs.copyFileSync(path.join(templateRoot, 'variables.gradle'), path.join(platformRoot, 'variables.gradle'));
+  fs.copyFileSync(path.join(templateRoot, 'variables.gradle'), path.join(appRoot, 'variables.gradle'));
+  fs.copyFileSync(path.join(templateRoot, 'gradle.properties'), path.join(platformRoot, 'gradle.properties'));
   const pathsFile = path.join(appRoot, 'src/main/res/xml/file_paths.xml');
   const manifestFile = path.join(appRoot, 'src/main/AndroidManifest.xml');
   if (!fs.existsSync(pathsFile)) throw new Error('Android paylaşım ayarı eksik: res/xml/file_paths.xml oluşturulamadı.');
