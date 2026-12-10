@@ -33,3 +33,15 @@
 - İndirilen artifact SHA-256: `2102973d9495109ff10f5775a2bbeebd7fc31a3469b58960044e1a0aa7bc73e`.
 - APK arşivinde Android manifesti ve DEX dosyaları bulundu. Cihaz üzerinde SAF ile gerçek dosya seçimi/PDF görünümü testi yapılmadı.
 - Run #107 APK SHA-256: 4e81acb5c85ff4219a5ab2769b868dc4116937ae030f4ca678e36fe32241276b.
+
+## 2026-12-10 – Kullanıcı saha düzeltmeleri (2.1.0)
+
+- Raporlar üst kartları istenen sıraya alındı: sol üst Kasa, sağ üst Alacaklar bakiyesi, sol alt Tahsil edilen gelir, sağ alt Kaydedilen gider.
+- Kasa hesabı tek yardımcı fonksiyonda birleştirildi: açılış bakiyesi + tüm gelir/tahsilatlar − tüm giderler. Rapor dönemi filtresi kasa toplamını değiştirmez.
+- Hesap Hareketleri PDF alt sağ toplamı NET yerine KASA olarak düzenlendi; tüm kayıtların güncel kasa bakiyesi gösterilir.
+- Tahsilat ve Gelir makbuzlarında bina adresi tek adres kaynağından alınır. Önceden üretilmiş eski şablonlu makbuzlar ilk görüntülemede aynı belge numarası korunarak yeni adres şablonuyla yenilenir. Gider makbuzu şablonu değiştirilmedi.
+- Paylaşım ekranından vazgeçildiğinde veya Android paylaşım sağlayıcısı Share canceled / AbortError döndürdüğünde “Paylaşım iptal edilmiştir.” bilgilendirmesi gösterilir.
+- Gider detayı belge/dosya eylemleri iki eşit sütunda hizalanır: belge yükleme/görüntüleme solda, makbuz oluşturma/görüntüleme sağda.
+- source-original/APPartman-2.1.0.html kararlı kaynak kopyası korunmuş, yalnızca Android derlemesinde kullanılan www/index.html güncellenmiştir.
+- Finansal kayıtların veri yapısı, tahsilat/gider kaydetme ve makbuz numaralandırma akışları değiştirilmemiştir.
+- Otomatik Android derleme ve statik doğrulama sonucu, GitHub Actions çalışması tamamlandığında aşağıya eklenecektir.
