@@ -4368,23 +4368,18 @@ async function showUnitReportImage(svg,fileName,title){
 }
 async function showUnitReportPdf(svg,fileName,title){
  if(!await requireAndroidFileAccess())return;
- let url=null;const wait=document.createElement('div');wait.id='unitReportBuildLoader';wait.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(3,9,22,.78);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center';wait.innerHTML='<div style="background:#1d2b40;border:1px solid #536783;border-radius:18px;padding:22px;max-width:300px;width:100%"><div style="width:34px;height:34px;border:4px solid #71839e;border-top-color:#d8b3ed;border-radius:50%;margin:0 auto 13px;animation:receiptSpin .8s linear infinite"></div><b>PDF hazırlanıyor</b><div style="font-size:13px;opacity:.8;margin-top:7px">Belge kaydediliyor ve PDF uygulaması açılıyor…</div></div>';document.body.appendChild(wait);
+ const wait=document.createElement('div');wait.id='unitReportBuildLoader';wait.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(3,9,22,.78);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center';wait.innerHTML='<div style="background:#1d2b40;border:1px solid #536783;border-radius:18px;padding:22px;max-width:300px;width:100%"><div style="width:34px;height:34px;border:4px solid #71839e;border-top-color:#d8b3ed;border-radius:50%;margin:0 auto 13px;animation:receiptSpin .8s linear infinite"></div><b>PDF hazırlanıyor</b><div style="font-size:13px;opacity:.8;margin-top:7px">Belge yerel PDF olarak kaydediliyor ve açılıyor…</div></div>';document.body.appendChild(wait);
  try{
-  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});url=URL.createObjectURL(blob);const img=new Image();
-  await new Promise((resolve,reject)=>{let retried=false;img.onload=resolve;img.onerror=()=>{if(!retried){retried=true;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}else reject(new Error('Belge görseli hazırlanamadı.'));};img.src=url;});
-  const scale=Math.min(1,24000/Math.max(img.height,1)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.ceil(1000*scale));canvas.height=Math.max(1,Math.ceil(img.height*scale));
-  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Belge dönüştürme alanı oluşturulamadı.');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
-  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!png)throw new Error('Belge PDF için hazırlanamadı.');
-  const dataUrl=await receiptBlobToDataUrl(png),pdfName=String(fileName||'APPartman_Belge').replace(/\.(png|jpe?g|webp|pdf)$/i,'')+'.pdf';
-  if(window.AppartmanBackup?.savePdfAndOpen){
-   const result=await window.AppartmanBackup.savePdfAndOpen(dataUrl,pdfName,title);
+  const pdfName=String(fileName||'APPartman_Belge').replace(/\.(png|jpe?g|webp|pdf)$/i,'')+'.pdf';
+  if(window.AppartmanBackup?.saveSvgPdfAndOpen){
+   const result=await window.AppartmanBackup.saveSvgPdfAndOpen(String(svg),pdfName,title);
    if(result?.opened===false)appAlert(`${pdfName} APPartman klasörüne kaydedildi. Ancak cihazda PDF açabilecek bir uygulama bulunamadı.`);
    else appToast(`${pdfName} APPartman klasörüne kaydedildi.`);
   }else{
-   throw new Error('PDF kaydetme ve PDF uygulamasında açma özelliği bu Android sürümünde kullanılamıyor.');
+   throw new Error('Android doğrudan PDF üretimi kullanılamıyor.');
   }
  }catch(e){appAlert(e.message||'PDF hazırlanamadı.');}
- finally{URL.revokeObjectURL?.(url);wait.remove();}
+ finally{wait.remove();}
 }
 function reportSvgStart(height,title){
  const logo=UNIT_REPORT_LOGO,words=String(buildingName()||'Apartman Yönetimi').trim().split(/\s+/),line1=words.length>2?words.slice(0,-1).join(' '):words[0],line2=words.length>2?words.slice(-1).join(' '):words.slice(1).join(' ');
@@ -5397,6 +5392,12 @@ function fileTxRows(){
  return tx.filter(x=>!fileSearch||[x.docNo,x.cat,x.who,x.desc,x.d,x.acc].join(' ').toLocaleLowerCase('tr').includes(fileSearch.toLocaleLowerCase('tr')))
   .map(x=>({kind:'tx',date:x.d||'',stamp:Number(x.t||x.createdAt)||0,item:x}));
 }
+function fileDocStatusBadges(real){
+ let badges='';
+ if(real?.docData)badges+='<span class="file-doc-status">✓ Belge yüklendi</span>';
+ if(real?.docGenerated)badges+='<span class="file-doc-status">✓ Makbuz hazır</span>';
+ return badges;
+}
 function fileRecordCard(x){
  if(x.openingBalance){
   const real=S.tx.find(y=>y.id===x.id)||x;
@@ -5405,11 +5406,11 @@ function fileRecordCard(x){
  }
  const isIncome=x.type==='gelir';
  const real=S.tx.find(y=>y.id===x.id)||S.pays.find(y=>y.id===x.id);
- const hasDoc=!!(real&&(real.docData||real.docGenerated));
+ const statusBadges=fileDocStatusBadges(real);
  const kind=x.auto?'Tahsilat':(isIncome?'Gelir':'Gider');
  return `<article class="gg-row file-record" onclick="fileRecordDetail('${x.id}','${isIncome?'gelir':'gider'}')">${ggIcon(kind,isIncome?'gelir':'gider',kind==='Tahsilat',false)}
   <div class="gg-info" style="flex:1;min-width:0">
-   <div class="gg-name">${esc(x.cat||'Diğer')}${hasDoc?'<span class="file-doc-status">✓ Belge hazır</span>':''}</div>
+    <div class="gg-name">${esc(x.cat||'Diğer')}${statusBadges}</div>
    <div class="file-amount ${isIncome?'income':'expense'}">${isIncome?'+':'−'}${TL(x.a)}</div>
    <div class="gg-person">${esc([x.who,x.desc].filter(Boolean).join(' · ')||'Açıklama yok')}</div>
    <div class="gg-date">${fileDate(x.d)} · ${kind}${x.docNo?` · ${esc(x.docNo)}`:''}</div>
@@ -5587,28 +5588,40 @@ function openDataDoc(id,index){
  ov.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:white;padding:6px 2px 12px"><b>${esc(f.docNo||f.name||'Karar belgesi')}</b><div style="display:flex;gap:7px"><button id="decisionDocShare" style="padding:9px 12px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Paylaş</button><button id="decisionDocClose" style="padding:9px 15px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Kapat</button></div></div><iframe title="Karar belgesi" src="${f.data}" style="flex:1;width:100%;border:0;border-radius:10px;background:white"></iframe>`;
  document.body.appendChild(ov);ov.querySelector('#decisionDocClose').onclick=()=>ov.remove();ov.querySelector('#decisionDocShare').onclick=()=>{const name=f.name||f.fileName||'karar-belgesi.pdf';window.AppartmanBackup?.shareDataUrl?window.AppartmanBackup.shareDataUrl(f.data,name,name).catch(e=>appAlert('Belge paylaşılamadı: '+(e.message||'Tekrar deneyin.'))):openInAppDocument(f.data,name);};
 }
+function expenseDetailActions(id,real){
+ const hasUploaded=!!real?.docData,hasReceipt=!!real?.docGenerated;
+ const documentAction=hasUploaded
+  ? `<button class="b" type="button" onclick="txOpenDoc(S.tx.find(y=>y.id==='${id}'))">Belge görüntüle</button>`
+  : `<div class="expense-doc-upload"><label class="file-pick" for="fileExpenseInput">＋ Dosya seç</label><input id="fileExpenseInput" type="file" accept="application/pdf,image/*"><div class="file-picked-note" id="expenseFileName">Henüz dosya seçilmedi</div></div>`;
+ const receiptAction=hasReceipt
+  ? `<button class="b" type="button" onclick="generateFileDocument('${id}',false,true)">Makbuzu görüntüle</button>`
+  : `<button class="b" type="button" onclick="confirmExpenseReceipt('${id}')">Makbuz oluştur</button>`;
+ return documentAction+receiptAction;
+}
+function bindExpenseFilePicker(real){
+ if(real?.docData)return;
+ const input=document.getElementById('fileExpenseInput');
+ if(input)input.onchange=()=>{const file=input.files&&input.files[0];if(file){const note=document.getElementById('expenseFileName');if(note)note.textContent=file.name;txAttachLater(real,file);}};
+}
 function fileRecordDetail(id,type){
  const x=allTx().find(y=>y.id===id);if(!x)return;
  const real=S.tx.find(y=>y.id===id)||S.pays.find(y=>y.id===id);
  if(x.openingBalance||type==='opening'){
   const r=real||x,hasReceipt=!!r.docGenerated;
   const canEdit=!hasReceipt&&!hasAccountMovement();
-  $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sheet file-detail-sheet"><h3>Açılış Bakiyesi · ${TL(r.a)}</h3><div class="file-detail-line"><span>İşlem türü</span><b>Açılış Bakiyesi</b></div><div class="file-detail-line"><span>Statü</span><b>Başlangıç bakiyesi · Gelir değildir</b></div><div class="file-detail-line"><span>Tutar</span><b>${TL(r.a)}</b></div><div class="file-detail-line"><span>Tarih</span><b>${fileDate(r.d)}</b></div><div class="file-detail-line"><span>Makbuz</span><b>${hasReceipt?'Oluşturuldu':'Henüz oluşturulmadı'}</b></div><div class="file-detail-actions opening-balance-actions">${canEdit?'<button class="b opening-edit" type="button" onclick="cl();openOpeningBalance()">Düzenle</button>':''}<button class="b o" type="button" onclick="cl()">Kapat</button><button class="b" type="button" onclick="generateFileDocument('${r.id}',false,true)">${hasReceipt?'Makbuzu görüntüle':'Makbuz oluştur'}</button></div></div>`;
+   $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sheet file-detail-sheet" data-file-id="${id}"><h3>Açılış Bakiyesi · ${TL(r.a)}</h3><div class="file-detail-line"><span>İşlem türü</span><b>Açılış Bakiyesi</b></div><div class="file-detail-line"><span>Statü</span><b>Başlangıç bakiyesi · Gelir değildir</b></div><div class="file-detail-line"><span>Tutar</span><b>${TL(r.a)}</b></div><div class="file-detail-line"><span>Tarih</span><b>${fileDate(r.d)}</b></div><div class="file-detail-line"><span>Makbuz</span><b>${hasReceipt?'Oluşturuldu':'Henüz oluşturulmadı'}</b></div><div class="file-detail-actions opening-balance-actions">${canEdit?'<button class="b opening-edit" type="button" onclick="cl();openOpeningBalance()">Düzenle</button>':''}<button class="b o" type="button" onclick="cl()">Kapat</button><button class="b" type="button" onclick="generateFileDocument('${r.id}',false,true)">${hasReceipt?'Makbuzu görüntüle':'Makbuz oluştur'}</button></div></div>`;
   return;
  }
  const isExpense=x.type==='gider';
- const hasUploaded=!!(real&&real.docData);
+  const hasUploaded=!!(real&&real.docData),hasReceipt=!!(real&&real.docGenerated);
  const title=type==='gelir'?(x.auto?'Tahsilat':'Gelir'):'Gider';
  let actions='';
  if(isExpense){
-  actions=(hasUploaded
-   ? `<button class="b" onclick="txOpenDoc(S.tx.find(y=>y.id==='${id}'))">Belge görüntüle</button>`
-   : `<div class="expense-doc-upload"><label class="file-pick" for="fileExpenseInput">＋ Dosya seç</label><input id="fileExpenseInput" type="file" accept="application/pdf,image/*"><div class="file-picked-note" id="expenseFileName">Henüz dosya seçilmedi</div></div>`)
-   + (real?.docGenerated?`<button class="b" type="button" onclick="generateFileDocument('${id}',false,true)">Makbuzu görüntüle</button>`:`<button class="b" type="button" onclick="confirmExpenseReceipt('${id}')">Makbuz oluştur</button>`);
+   actions=expenseDetailActions(id,real);
  }else{ 
-  actions=`<button class="b" onclick="generateFileDocument('${id}',${x.auto?'true':'false'},true)">${hasUploaded||real?.docGenerated?'Makbuzu görüntüle':'Makbuz oluştur'}</button>`;
+   actions=`<button class="b" type="button" onclick="generateFileDocument('${id}',${x.auto?'true':'false'},true)">${hasReceipt?'Makbuzu görüntüle':'Makbuz oluştur'}</button>`;
  }
- $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sheet file-detail-sheet">
+  $('#sh').innerHTML=`<div class="bk" onclick="cl()"></div><div class="sheet file-detail-sheet" data-file-id="${id}">
   <h3>${esc(x.cat||title)} · ${TL(x.a)}</h3>
   <div class="file-detail-line"><span>İşlem türü</span><b>${title}</b></div>
   <div class="file-detail-line"><span>Tarih</span><b>${fileDate(x.d)}</b></div>
@@ -5618,10 +5631,7 @@ function fileRecordDetail(id,type){
   ${x.docNo&&(hasUploaded||!real?.docGenerated)?`<div class="file-detail-line"><span>Belge numarası</span><b>${esc(x.docNo)}</b></div>`:''}${real?.receiptDocNo||(real?.docGenerated&&!hasUploaded&&real?.docNo)?`<div class="file-detail-line"><span>Makbuz numarası</span><b>${esc(real.receiptDocNo||real.docNo)}</b></div>`:''}
   <div class="file-detail-actions ${isExpense?'expense-detail-actions':''}">${isExpense?`${actions}<button class="b o expense-close" onclick="cl()">Kapat</button>`:`${actions}<button class="b o" onclick="cl()">Kapat</button>`}</div>
  </div>`;
- if(isExpense&&!hasUploaded){
-  const input=$('#fileExpenseInput');
-  input.onchange=()=>{const f=input.files&&input.files[0];if(f){$('#expenseFileName').textContent=f.name;txAttachLater(real,f)}};
- }
+  if(isExpense)bindExpenseFilePicker(real);
 }
 function confirmExpenseReceipt(id){
  const x=allTx().find(y=>y.id===id);if(!x||x.type!=='gider')return;
@@ -5744,17 +5754,13 @@ async function generateFileDocument(id,isAuto,previewOnly){
 }
 
 function refreshGeneratedDocumentUI(id,isAuto){
- const detail=document.querySelector('#sh .file-detail-actions');
- const detailRows=[...document.querySelectorAll('#sh .file-detail-sheet .file-detail-line')];const noRow=detailRows.find(r=>/belge numarası/i.test(r.querySelector('span')?.textContent||''));const detailNo=noRow?.querySelector('b');if(detailNo){const rr=S.tx.find(y=>String(y.id)===String(id))||S.pays.find(y=>String(y.id)===String(id));if(rr&&rr.docNo)detailNo.textContent=rr.docNo;}
- if(detail){
-  const buttons=[...detail.querySelectorAll('button')];
-  const target=buttons.find(b=>/makbuz oluştur|makbuz üret/i.test(b.textContent));
-  if(target){target.textContent='Makbuzu görüntüle';target.onclick=()=>generateFileDocument(id,!!isAuto,true);}
- }
+ const real=S.tx.find(y=>String(y.id)===String(id))||S.pays.find(y=>String(y.id)===String(id));
+ const openDetail=[...document.querySelectorAll('#sh .file-detail-sheet')].find(el=>el.dataset.fileId===String(id));
+ if(openDetail&&real)fileRecordDetail(id,real.openingBalance?'opening':real.type||(isAuto?'gelir':'gider'));
  const card=[...document.querySelectorAll('.file-record')].find(el=>el.getAttribute('onclick')?.includes(String(id)));
  if(card){
   const name=card.querySelector('.gg-name');
-  if(name&&!name.querySelector('.file-doc-status'))name.insertAdjacentHTML('beforeend','<span class="file-doc-status">✓ Belge hazır</span>');
+  if(name){name.querySelectorAll('.file-doc-status').forEach(tag=>tag.remove());name.insertAdjacentHTML('beforeend',fileDocStatusBadges(real));}
  }
 }
 async function generateFileDocumentConfirmed(id,isAuto,previewOnly){

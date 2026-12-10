@@ -74,6 +74,10 @@ const AppartmanBackup = {
     if (!isAndroid || !Native?.savePdfAndOpen) throw new Error('Android PDF dışa aktarma özelliği kullanılamıyor.');
     return Native.savePdfAndOpen({ data: String(dataUrl), fileName: safeFileName(fileName), title: String(title || fileName), ...(getBackupFolder() || {}) });
   },
+  async saveSvgPdfAndOpen(svg, fileName, title = fileName) {
+    if (!isAndroid || !Native?.saveSvgPdfAndOpen) throw new Error('Android doğrudan PDF üretimi kullanılamıyor.');
+    return Native.saveSvgPdfAndOpen({ svg: String(svg), fileName: safeFileName(fileName), title: String(title || fileName), ...(getBackupFolder() || {}) });
+  },
   async openDocumentAndView(dataUrl, fileName, title = fileName, mimeType = '') {
     if (!isAndroid || !Native?.openDocumentAndView) throw new Error('Android yerel belge görüntüleme özelliği kullanılamıyor.');
     return Native.openDocumentAndView({ data: String(dataUrl), fileName: safeFileName(fileName), title: String(title || fileName), mimeType, ...(getBackupFolder() || {}) });

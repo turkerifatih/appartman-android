@@ -1,13 +1,13 @@
-# APPartman 2.0.5
+# APPartman 2.0.6
 
 Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `source-original/APPartman_TEST_16_2_6.html` altında aynen saklanır; uygulama kopyası `www/index.html` dosyasındadır.
 
 ## Sürüm
 
-- Uygulama sürümü: `2.0.5`
-- Android `versionCode`: `20500`
+- Uygulama sürümü: `2.0.6`
+- Android `versionCode`: `20600`
 - Android uygulama kimliği: `com.appartman.mobile`
-- Test APK kimliği: `com.appartman.mobile.test` (`2.0.5-test`)
+- Test APK kimliği: `com.appartman.mobile.test` (`2.0.6-test`)
 - Telefonda görünen uygulama adı: `APPartman`
 - APK dosya adı: `APPartman.apk`
 - Android simgesi `assets/appartman-icon.png` kaynağına doğrudan bağlı özel drawable'dır; siyah köşe alanları transparandır.
@@ -17,6 +17,12 @@ Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `s
 ## Örnek test yedeği
 
 `ORNEK-TEST-YEDEGI.json`, 8 sentetik daire; tahsilat, gelir/gider, borç, otomatik aidat ve iki otomatik ek ödeme planı; karar ve projeler içerir. Gerçek kişi veya apartman verisi içermez. Yedekten yüklemek mevcut uygulama kayıtlarının yerine geçer; önce kendi kayıtlarınızı yedekleyin.
+
+## 2.0.6 değişiklikleri
+
+- İki döküm düğmesi aynı SVG tasarımını Android WebView yazdırma adaptörüyle doğrudan PDF'ye dönüştürür; görsel ara dosya oluşturmaz.
+- SAF izin akışı yalnızca mevcut APPartman klasörünü kullanır; seçilen APPartman içine ikinci klasör oluşturmaz.
+- Gider kartları belge yüklenmesi ve makbuz üretilmesini ayrı rozetlerle gösterir; detay eylemleri her işlemden sonra bağımsız yenilenir.
 
 ## 2.0.5 değişiklikleri
 
@@ -74,7 +80,7 @@ npm run prepare:ios
 - [Kullanıcı testleri düzeltme analizi](DUZELTME_ANALIZI.md)
 - [GitHub Actions iş akışları](.github/workflows)
 
-2.0.5 kaynak değişiklikleri ve doğrulama sonuçları [2.0.5 test teslimi](APPartman-2.0.5-TEST-TESLIMI.md) içinde tutulur. Gerçek cihaz testleri ayrıca yapılmalıdır.
+2.0.6 kaynak değişiklikleri ve doğrulama sonuçları [2.0.6 test teslimi](APPartman-2.0.6-TEST-TESLIMI.md) içinde tutulur. Gerçek cihaz testleri ayrıca yapılmalıdır.
 
 
 ## 2.0.1 – Dördüncü düzeltme paketi

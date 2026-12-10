@@ -1,3 +1,12 @@
+# APPartman 2.0.6 — Yerel PDF ve gider eylemleri
+
+- Hesap Hareketleri PDF'si artık rapor SVG'sini görsele çevirmeden Android PDF yazdırma adaptörüyle üretir.
+- Dosya izninde hedef APPartman seçilir; uygulama seçilen klasörün içine otomatik bir alt klasör oluşturmaz.
+- Gider dosya kartlarında belge ve makbuz rozetleri ayrı, detay düğmeleri bağımsız durumla yenilenir.
+- Android sürümü 2.0.6 / versionCode 20600 olarak güncellendi.
+- Ayrıntı ve doğrulama [2.0.6 test tesliminde](APPartman-2.0.6-TEST-TESLIMI.md) tutulur.
+
+---
 # APPartman 2.0.2 — Paket 5 test düzeltmeleri
 
 - Dosya erişimi artık uygulama açılışında zorunlu istenmez; ilk yedekleme/geri yükleme, sıfırlama, makbuz, hesap özeti/ekstre/döküm veya belge ekleme/paylaşma işleminde açıklamalı izin penceresi açılır.

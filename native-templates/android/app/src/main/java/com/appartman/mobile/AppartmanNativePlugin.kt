@@ -9,9 +9,17 @@ import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Environment
+import android.os.ParcelFileDescriptor
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
 import android.provider.MediaStore
 import android.provider.DocumentsContract
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -155,37 +163,132 @@ class AppartmanNativePlugin : Plugin() {
             pdf.close()
             val bytes = output.toByteArray()
 
-            val location = selectedLocation(call)
-            val savedUri = if (location != null) {
-                writeShared(location.first, location.second, name, "application/pdf", bytes)
-            } else {
-                val values = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-                    put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                    if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/APPartman")
-                }
-                val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI else MediaStore.Files.getContentUri("external")
-                val uri = context.contentResolver.insert(collection, values) ?: throw IllegalStateException("PDF depolama alanı oluşturulamadı.")
-                try { context.contentResolver.openOutputStream(uri, "w")!!.use { it.write(bytes) } }
-                catch (e: Exception) { context.contentResolver.delete(uri, null, null); throw e }
-                uri
-            }
-
-            // Use a FileProvider cache URI for reliable read permission to external PDF viewers.
-            val openFile = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
-            openFile.writeBytes(bytes)
-            val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", openFile)
-            try {
-                openWithLocalViewer(contentUri, "application/pdf")
-                call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name).put("opened", true).put("pages", pageCount))
-            } catch (_: android.content.ActivityNotFoundException) {
-                call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name).put("opened", false).put("pages", pageCount))
-            }
+            val savedUri = persistPdf(name, bytes, call)
+            val opened = openPdfBytes(name, bytes)
+            call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name).put("opened", opened).put("pages", pageCount))
         } catch (e: Exception) {
             call.reject("PDF kaydedilemedi veya açılamadı: ${e.message}", e)
         } finally {
             bitmap?.recycle()
         }
+    }
+
+    /** Render the report SVG directly to a vector PDF through Android WebView's print adapter. */
+    @PluginMethod
+    fun saveSvgPdfAndOpen(call: PluginCall) {
+        val name = try {
+            safeName(call.getString("fileName") ?: throw IllegalArgumentException("PDF dosya adı eksik.")).also {
+                require(it.lowercase(Locale.ROOT).endsWith(".pdf")) { "Dosya adı .pdf ile bitmelidir." }
+            }
+        } catch (e: Exception) { call.reject("PDF adı geçersiz: ${e.message}", e); return }
+        val svg = call.getString("svg")?.takeIf { it.trimStart().startsWith("<svg", ignoreCase = true) }
+            ?: run { call.reject("PDF rapor içeriği boş veya geçersiz."); return }
+        val host = activity
+        if (host == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            call.reject("Bu Android sürümünde doğrudan PDF üretimi desteklenmiyor.")
+            return
+        }
+        host.runOnUiThread {
+            val webView = WebView(host)
+            val printHost = android.widget.FrameLayout(host)
+            printHost.alpha = 0f
+            printHost.isClickable = false
+            printHost.isFocusable = false
+            printHost.addView(webView, android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+            val screenWidth = host.resources.displayMetrics.widthPixels.toFloat()
+            printHost.translationX = screenWidth + 2f
+            host.addContentView(printHost, android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+            val temp = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
+            var finished = false
+            fun cleanup() {
+                (printHost.parent as? android.view.ViewGroup)?.removeView(printHost)
+                webView.stopLoading()
+                webView.destroy()
+                temp.delete()
+            }
+            fun fail(message: String, error: Throwable? = null) {
+                if (finished) return
+                finished = true
+                cleanup()
+                call.reject(message, error)
+            }
+            webView.settings.javaScriptEnabled = false
+            webView.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String?) {
+                    if (finished) return
+                    view.postDelayed({
+                        try {
+                            val adapter = view.createPrintDocumentAdapter(name.removeSuffix(".pdf"))
+                            val attributes = PrintAttributes.Builder()
+                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                .setResolution(PrintAttributes.Resolution("appartman_pdf", "APPartman PDF", 300, 300))
+                                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                .build()
+                            val descriptor = ParcelFileDescriptor.open(temp,
+                                ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE or ParcelFileDescriptor.MODE_READ_WRITE)
+                            adapter.onLayout(null, attributes, CancellationSignal(), object : PrintDocumentAdapter.LayoutResultCallback() {
+                                override fun onLayoutFinished(info: PrintDocumentInfo, changed: Boolean) {
+                                    adapter.onWrite(arrayOf(android.print.PageRange.ALL_PAGES), descriptor, CancellationSignal(), object : PrintDocumentAdapter.WriteResultCallback() {
+                                        override fun onWriteFinished(pages: Array<out android.print.PageRange>) {
+                                            try {
+                                                descriptor.close()
+                                                val bytes = temp.readBytes()
+                                                require(bytes.isNotEmpty()) { "Android PDF yazdırma çıktısı boş." }
+                                                val savedUri = persistPdf(name, bytes, call)
+                                                val opened = openPdfBytes(name, bytes)
+                                                finished = true
+                                                cleanup()
+                                                call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name)
+                                                    .put("opened", opened).put("pages", pages.size))
+                                            } catch (e: Exception) { try { descriptor.close() } catch (_: Exception) {}; fail("PDF kaydedilemedi veya açılamadı: ${e.message}", e) }
+                                        }
+                                        override fun onWriteFailed(error: CharSequence?) {
+                                            try { descriptor.close() } catch (_: Exception) {}
+                                            fail("Android PDF yazdırması başarısız oldu: ${error ?: "bilinmeyen hata"}")
+                                        }
+                                    })
+                                }
+                                override fun onLayoutFailed(error: CharSequence?) {
+                                    try { descriptor.close() } catch (_: Exception) {}
+                                    fail("PDF sayfa düzeni hazırlanamadı: ${error ?: "bilinmeyen hata"}")
+                                }
+                            }, Bundle())
+                        } catch (e: Exception) { fail("PDF oluşturulamadı: ${e.message}", e) }
+                    }, 250)
+                }
+            }
+            val html = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;width:100%;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}svg{display:block;width:100%;height:auto}</style></head><body>$svg</body></html>"""
+            webView.loadDataWithBaseURL("https://localhost/", html, "text/html", "UTF-8", null)
+        }
+    }
+
+    private fun persistPdf(name: String, bytes: ByteArray, call: PluginCall): Uri {
+        val location = selectedLocation(call)
+        if (location != null) return writeShared(location.first, location.second, name, "application/pdf", bytes)
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+            if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/APPartman")
+        }
+        val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI else MediaStore.Files.getContentUri("external")
+        val uri = context.contentResolver.insert(collection, values) ?: throw IllegalStateException("PDF depolama alanı oluşturulamadı.")
+        try { context.contentResolver.openOutputStream(uri, "w")!!.use { it.write(bytes) } }
+        catch (e: Exception) { context.contentResolver.delete(uri, null, null); throw e }
+        return uri
+    }
+
+    private fun openPdfBytes(name: String, bytes: ByteArray): Boolean {
+        val openFile = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
+        openFile.writeBytes(bytes)
+        val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", openFile)
+        return try { openWithLocalViewer(contentUri, "application/pdf"); true }
+        catch (_: android.content.ActivityNotFoundException) { false }
     }
 
     @PluginMethod
@@ -270,7 +373,7 @@ class AppartmanNativePlugin : Plugin() {
         try {
             val flags = result.data?.flags ?: 0
             context.contentResolver.takePersistableUriPermission(uri, flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
-            val folderId = ensureAppFolder(uri)
+            val folderId = resolveAppFolder(uri)
             call.resolve(JSObject().put("treeUri", uri.toString()).put("folderId", folderId)
                 .put("displayPath", if (DocumentsContract.getTreeDocumentId(uri).startsWith("primary:")) "Telefon/APPartman" else "Seçilen konum/APPartman"))
         } catch (e: Exception) { call.reject("Seçilen klasör izni saklanamadı: ${e.message}", e) }
@@ -303,24 +406,18 @@ class AppartmanNativePlugin : Plugin() {
     private fun selectedLocation(call: PluginCall): Pair<Uri, String>? {
         val tree = call.getString("treeUri")?.takeIf { it.isNotBlank() } ?: return null
         val uri = Uri.parse(tree)
-        val folderId = call.getString("folderId")?.takeIf { it.isNotBlank() } ?: ensureAppFolder(uri)
+        val folderId = call.getString("folderId")?.takeIf { it.isNotBlank() } ?: resolveAppFolder(uri)
         return uri to folderId
     }
 
-    private fun ensureAppFolder(tree: Uri): String {
+    private fun resolveAppFolder(tree: Uri): String {
         val selectedId = DocumentsContract.getTreeDocumentId(tree)
-        val selectedUri = DocumentsContract.buildDocumentUriUsingTree(tree, selectedId)
-        val selectedName = displayName(selectedUri)
+        val selectedName = displayName(DocumentsContract.buildDocumentUriUsingTree(tree, selectedId))
         val selectedPath = selectedId.substringAfter(':', selectedId).trimEnd('/')
-        // Some document providers return an empty display name for a selected tree root.
-        // The document ID still carries the primary storage path; recognize APPartman there
-        // so selecting Telefon/APPartman never creates Telefon/APPartman/APPartman.
         if (selectedName.equals("APPartman", ignoreCase = true) || selectedPath.substringAfterLast('/').equals("APPartman", ignoreCase = true)) return selectedId
         val existing = findChild(tree, selectedId, "APPartman", DocumentsContract.Document.MIME_TYPE_DIR)
         if (existing != null) return existing
-        val created = DocumentsContract.createDocument(context.contentResolver, selectedUri, DocumentsContract.Document.MIME_TYPE_DIR, "APPartman")
-            ?: throw IllegalStateException("APPartman klasörü seçilen konumda oluşturulamadı.")
-        return DocumentsContract.getDocumentId(created)
+        throw IllegalArgumentException("İzin vermek için oluşturduğunuz APPartman klasörünü seçin. Seçilen klasörün içine yeni klasör oluşturulmadı.")
     }
 
     private fun displayName(uri: Uri): String = context.contentResolver.query(uri,
