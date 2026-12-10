@@ -1,13 +1,13 @@
-# APPartman 2.1.0
+# APPartman 2.1.1
 
 Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `source-original/APPartman-2.1.0.html` altında aynen saklanır; uygulama kopyası `www/index.html` dosyasındadır.
 
 ## Sürüm
 
-- Uygulama sürümü: `2.1.0`
-- Android `versionCode`: `21000`
+- Uygulama sürümü: `2.1.1`
+- Android `versionCode`: `21100`
 - Android uygulama kimliği: `com.appartman.mobile`
-- Test APK kimliği: `com.appartman.mobile.test` (`2.1.0-test`)
+- Test APK kimliği: `com.appartman.mobile.test` (`2.1.1-test`)
 - Telefonda görünen uygulama adı: `APPartman`
 - APK dosya adı: `APPartman.apk`
 - Android simgesi `assets/appartman-icon.png` kaynağına doğrudan bağlı özel drawable'dır; siyah köşe alanları transparandır.
