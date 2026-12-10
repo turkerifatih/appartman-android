@@ -12,7 +12,7 @@
 
 ## Korunan alanlar
 
-- `source-original/APPartman_TEST_16_2_6.html` değiştirilmemiştir.
+- `source-original/APPartman-2.1.0.html` değiştirilmemiştir.
 - Borç üretme, tahsilat, gecikme cezası ve bakiye iadesi hesaplarına müdahale edilmemiştir.
 - Android uygulama kimliği `com.appartman.mobile.test` korunmuştur.
 

@@ -13,7 +13,7 @@ Bu paket, kullanıcının son onayladığı beş görsel düzenlemeyi içerir.
 - versionName: 2.0.3
 - versionCode: 20300
 - Test varyantı: 2.0.3-test
-- Kararlı HTML: `source-original/APPartman_TEST_16_2_6.html` değiştirilmedi.
+- Kararlı HTML: `source-original/APPartman-2.1.0.html` değiştirilmedi.
 
 ## Derleme
 ZIP içeriğini mevcut `appartman-android` deposunun köküne yükleyip `main` dalına gönderin. GitHub Actions artefaktı `APPartman-2.0.3-test-APK` adıyla oluşmalıdır.

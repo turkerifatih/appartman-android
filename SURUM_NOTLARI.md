@@ -1,10 +1,10 @@
-# APPartman 2.0.6 — Yerel PDF ve gider eylemleri
+# APPartman 2.1.0 — Yerel PDF ve gider eylemleri
 
-- Hesap Hareketleri PDF'si artık rapor SVG'sini görsele çevirmeden Android PdfDocument sayfalarına doğrudan çizerek üretir.
+- Hesap Hareketleri PDF'si tekrar başlıksız, sabit tarih/işlem/açıklama/tutar sütunlarıyla Bağımsız Bölümler dökümüne göre düzenlenir; iki döküm de ortak SVG→PDF yolunu kullanır.
 - Dosya izninde hedef APPartman seçilir; uygulama seçilen klasörün içine otomatik bir alt klasör oluşturmaz.
-- Gider dosya kartlarında belge ve makbuz rozetleri ayrı, detay düğmeleri bağımsız durumla yenilenir.
-- Android sürümü 2.0.6 / versionCode 20600 olarak güncellendi.
-- Ayrıntı ve doğrulama [2.0.6 test tesliminde](APPartman-2.0.6-TEST-TESLIMI.md) tutulur.
+- Gider belge seçimi öncesinde klasör izni kontrol edilir; yükleme uygulama arşivine ve APPartman klasörüne tamamlanmadan numara veya buton durumu değişmez. Belge ve makbuz işlemleri birbirinden bağımsız kalır.
+- Android sürümü 2.1.0 / versionCode 21000 olarak güncellendi.
+- Ayrıntı ve doğrulama [2.1.0 test tesliminde](APPartman-2.1.0-TEST-TESLIMI.md) tutulur.
 
 ---
 # APPartman 2.0.2 — Paket 5 test düzeltmeleri
@@ -19,7 +19,7 @@
 - Önceki paketteki FileProvider/cache paylaşım düzeltmesi korundu.
 - Android versionName `2.0.2`, versionCode `20200` olarak güncellendi.
 
-Bu paket kaynak kodu ve statik kontroller açısından hazırlanmıştır. Android APK derlemesi GitHub Actions üzerinde, gerçek cihaz davranışları ise yeni APK ile ayrıca doğrulanmalıdır. `source-original/APPartman_TEST_16_2_6.html` kararlı kaynak kopyası değiştirilmemiştir.
+Bu paket kaynak kodu ve statik kontroller açısından hazırlanmıştır. Android APK derlemesi GitHub Actions üzerinde, gerçek cihaz davranışları ise yeni APK ile ayrıca doğrulanmalıdır. `source-original/APPartman-2.1.0.html` kararlı kaynak kopyası değiştirilmemiştir.
 
 ---
 
@@ -114,7 +114,7 @@ Android test APK'sı son yedekleme ve örnek veri düzeltmeleriyle CI üzerinde 
 - Makbuz QR kodu 190 birimden 184 birime indirilmiş, x konumu çerçeve içine alınmıştır; QR alanının beyaz zemini ve çerçevesi korunmuştur.
 - Yedekleme ekranındaki başlık, açıklama, istatistik, kart ve işlem düğmesi yazıları küçük artışlarla büyütülmüştür; mevcut kart düzeni ve renkleri korunmuştur.
 - Android `versionName` `2.0.3`, `versionCode` `20300` olarak güncellenmiştir. Vite çalışma zamanı sürüm bilgisi, iOS hazırlama betiği ve GitHub Actions artefakt adı da aynı sürüme eşitlenmiştir.
-- `source-original/APPartman_TEST_16_2_6.html` kararlı kaynak kopyası değiştirilmemiştir.
+- `source-original/APPartman-2.1.0.html` kararlı kaynak kopyası değiştirilmemiştir.
 
 Bu paket kaynak adayıdır. Gerçek cihazda ilk açılış, dosya izni, makbuz QR hizası ve yedekleme ekranı kontrol edilmeden 2.0.3 kararlı sürüm ilan edilmemelidir.
 

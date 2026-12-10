@@ -8,7 +8,7 @@
 - Yedekleme ekranından klasör seçme düğmesi ve ilk kullanım açıklaması kaldırıldı.
 - Aynı klasör seçme işlevi Testler ekranında korundu.
 - Android `versionName`: `2.0.1`; `versionCode`: `20100`.
-- `source-original/APPartman_TEST_16_2_6.html` değiştirilmedi.
+- `source-original/APPartman-2.1.0.html` değiştirilmedi.
 
 ## Cihazda test edilecekler
 1. Temiz kurulumda dosya erişimi ekranı ilk açılışta zorunlu görünmeli.

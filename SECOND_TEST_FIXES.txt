@@ -1,7 +1,7 @@
 APPartman Android 2.0.0 – ikinci cihaz test düzeltme paketi
 
 Bu paket 2.0.0 test sürümüdür; kararlı sürüm ilanı değildir.
-Kararlı kaynak: source-original/APPartman_TEST_16_2_6.html (değiştirilmedi)
+Kararlı kaynak: source-original/APPartman-2.1.0.html (değiştirilmedi)
 
 Düzeltmeler:
 1. native-bridge.js artık Vite girişinden yükleniyor. Yerel paylaşım ve SAF yedekleme köprüsü etkinleşmelidir.

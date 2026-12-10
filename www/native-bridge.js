@@ -29,9 +29,9 @@ const documentExtension = (row) => {
 const attachmentFileNameFor = (row) => safeFileName(`${row.docNo || row.id || 'belge'}.${documentExtension(row)}`);
 const attachmentPathFor = (row) => `${ATTACHMENT_DIR}/${attachmentFileNameFor(row)}`;
 const isValidReceiptPath = (value) => typeof value === 'string' && value.startsWith(`${ATTACHMENT_DIR}/`) && /^[A-Za-z0-9._/-]+$/.test(value) && !value.split('/').some((part) => !part || part === '.' || part === '..');
-const readDataUrl = async (path) => {
+const readDataUrl = async (path, mime = 'image/png') => {
   const { data } = await Filesystem.readFile({ path, directory: Directory.Data });
-  return String(data).startsWith('data:') ? String(data) : `data:image/png;base64,${data}`;
+  return String(data).startsWith('data:') ? String(data) : `data:${mime || 'application/octet-stream'};base64,${data}`;
 };
 
 const AppartmanBackup = {
@@ -152,6 +152,8 @@ window.__APPartmanExternalizeDocuments = (state) => {
         rows.push({ row, path: receiptPathFor(row), key: 'receiptImageData', refKey: 'receiptImageRef', name: row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png` });
       } else if (!row.ref && typeof row.data === 'string' && row.data.startsWith('data:') && (row.name || row.fileName)) {
         rows.push({ row, path: attachmentPathFor(row), key: 'data', refKey: 'ref', name: attachmentFileNameFor(row) });
+      } else if (!row.docDataRef && typeof row.docData === 'string' && row.docData.startsWith('data:') && row.docNo) {
+        rows.push({ row, path: `${ATTACHMENT_DIR}/${attachmentFileNameFor({ ...row, name: row.docName || row.docNo })}`, key: 'docData', refKey: 'docDataRef', name: attachmentFileNameFor({ ...row, name: row.docName || row.docNo }) });
       }
     });
     for (const { row, path, key, refKey, name } of rows) {
@@ -177,6 +179,10 @@ window.__APPartmanExternalizeDocuments = (state) => {
         row.ref = row.ref || attachmentPathFor(row);
         delete row.data;
       }
+      if (typeof row.docData === 'string' && row.docData.startsWith('data:')) {
+        row.docDataRef = row.docDataRef || `${ATTACHMENT_DIR}/${attachmentFileNameFor({ ...row, name: row.docName || row.docNo })}`;
+        delete row.docData;
+      }
     });
     localStorage.setItem('apt', JSON.stringify(durable));
   }).catch((error) => {
@@ -190,6 +196,7 @@ window.__APPartmanSerializeState = (state) => {
   const durable = JSON.parse(JSON.stringify(state));
   walkRecords(durable, (row) => { if (isValidReceiptPath(row.receiptImageRef)) delete row.receiptImageData; });
   walkRecords(durable, (row) => { if (isValidReceiptPath(row.ref)) delete row.data; });
+  walkRecords(durable, (row) => { if (isValidReceiptPath(row.docDataRef)) delete row.docData; });
   return JSON.stringify(durable);
 };
 
@@ -210,6 +217,13 @@ async function hydrateDocuments() {
       tasks.push((async () => {
         if (!isValidReceiptPath(row.ref)) throw new Error('Ek belge dosya referansı geçersiz.');
         row.data = await readDataUrl(row.ref);
+        changed = true;
+      })());
+    }
+    if (!row.docData && typeof row.docDataRef === 'string') {
+      tasks.push((async () => {
+        if (!isValidReceiptPath(row.docDataRef)) throw new Error('Gider belge dosya referansı geçersiz.');
+        row.docData = await readDataUrl(row.docDataRef, row.docMime);
         changed = true;
       })());
     }

@@ -57,7 +57,7 @@ Bu paket, yüklenen `APPartman-2.0.0.zip`, `APPartman-2.0.1-test-APK (4).zip` ve
 - Performans kazanımı gerçek Android cihazda kronometreyle ölçülmelidir.
 
 ## Korunan dosyalar
-- `source-original/APPartman_TEST_16_2_6.html` değiştirilmedi.
+- `source-original/APPartman-2.1.0.html` değiştirilmedi.
 - `ORNEK-TEST-YEDEGI.json` değiştirilmedi.
 - Uygulama sürüm adı `2.0.1`, Android `versionCode` `20100` olarak korundu.
 
@@ -85,7 +85,7 @@ Kullanıcı testinde aşağıdaki sorunlar tekrarlandı: Android geri tuşu men�
 - QR okunabilirliği ve makbuz/ekstre üretim süresi: farklı cihazlarda doğrulama ve görüntü ölçümü bekliyor.
 - Yedekleme/paylaşım: köprü importu düzeltildi; Android APK üzerinde gerçek cihaz doğrulaması zorunlu.
 
-Kararlı kaynak `source-original/APPartman_TEST_16_2_6.html` değiştirilmemiştir. Uygulama sürüm kimliği 2.0.0 / versionCode 20000 olarak korunmuştur.
+Kararlı kaynak `source-original/APPartman-2.1.0.html` değiştirilmemiştir. Uygulama sürüm kimliği 2.0.0 / versionCode 20000 olarak korunmuştur.
 
 ## İkinci APK saha testi sonrası ek bulgular
 - Android geri tuşu çoğu adımda çalıştı; ancak gezinme geçmişinin üçüncü geri basışta ileri yönde hareket etmesi gözlendi. Bu nedenle gezinme geçmişi henüz başarılı sayılmıyor; bir sonraki cihaz testinde sayfa dizisiyle yeniden doğrulanmalı.

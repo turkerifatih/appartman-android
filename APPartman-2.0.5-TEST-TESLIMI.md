@@ -28,4 +28,4 @@
 - GitHub Actions `assembleInternalDebug`, APK adlandırma ve artifact yükleme adımları `success` oldu. Gerçek test APK çıktısı proje tesliminin yanında verildi.
 - Fiziksel Android cihazda klasör seçme ve yerel görüntüleyici testleri bu ortamda yapılamadı.
 
-Kararlı `source-original/APPartman_TEST_16_2_6.html` dosyası değiştirilmemiştir. Hoş geldiniz penceresi tasarımı korunmuştur.
+Kararlı `source-original/APPartman-2.1.0.html` dosyası değiştirilmemiştir. Hoş geldiniz penceresi tasarımı korunmuştur.

@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head>
-<!-- APPartman TEST 16.2.6 --><!-- Dosyalar ikonları: Hesap Hareketleri ile eşleştirildi; Karar Defteri sarı vektör ikon. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b1426"><title>Appartman 2.0.3</title>
+<!-- APPartman 2.1.0 --><!-- Dosyalar ikonları: Hesap Hareketleri ile eşleştirildi; Karar Defteri sarı vektör ikon. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b1426"><title>APPartman 2.1.0</title>
 <style id="appartman-styles-test-13-9-15">
 
 :root{--bg:#0b1426;--panel:#1e2b40;--panel2:#202e44;--line:#314158;--white:#f5f7fb;--muted:#aeb9ca;--green:#28c84a;--red:#e82e3e;}
@@ -4126,23 +4126,32 @@ function openInAppDocument(data,title){
 }
 async function txAttachLater(t,file){
  if(!t||!file)return;
- if(!await requireAndroidFileAccess())return;
  if(!(/^application\/pdf$/.test(file.type)||/^image\//.test(file.type))){appAlert('Yalnızca PDF veya görsel dosyası ekleyebilirsiniz.');return}
  if(file.size>1.5*1024*1024){appAlert('Dosya boyutu 1,5 MB sınırını aşıyor. Lütfen daha küçük bir PDF veya görsel seçin.');return}
  const reader=new FileReader();
  reader.onerror=()=>appAlert('Belge okunamadı. Lütfen dosyayı yeniden seçin.');
- reader.onload=()=>{
-    const old={docNo:t.docNo,receiptDocNo:t.receiptDocNo,docName:t.docName,docMime:t.docMime,docSize:t.docSize,docData:t.docData};
+ reader.onload=async()=>{
+  const old={docNo:t.docNo,receiptDocNo:t.receiptDocNo,docName:t.docName,docMime:t.docMime,docSize:t.docSize,docData:t.docData,docDataRef:t.docDataRef};
+  const oldDocSeq=JSON.stringify(S.docSeq||{}),seqKey='appartman_permanent_doc_seq_v1',oldPermanentSeq=localStorage.getItem(seqKey);
+  try{
    const year=(t.d||td()).slice(0,4);
-    if(t.docGenerated&&!t.receiptDocNo&&!t.docData&&t.docNo)t.receiptDocNo=t.docNo;
-    if(!t.docNo||(t.docGenerated&&!old.docData&&!old.receiptDocNo))t.docNo=txDocNo(t.type,year);
+   if(t.docGenerated&&!t.receiptDocNo&&!t.docData&&t.docNo)t.receiptDocNo=t.docNo;
+   if(!t.docNo||(t.docGenerated&&!old.docData&&!old.receiptDocNo))t.docNo=txDocNo(t.type,year);
    t.docName=t.docNo;
    t.docMime=file.type||'application/octet-stream';
    t.docSize=file.size;
    t.docData=reader.result;
-   if(save()===false){Object.assign(t,old);appAlert('Belge kaydedilemedi. Lütfen yeniden deneyin.');return}
+   delete t.docDataRef;
+   if(window.__APPartmanExternalizeDocuments)await window.__APPartmanExternalizeDocuments(S);
+   if(save()===false)throw new Error('Belge uygulama arşivine kaydedilemedi.');
    R();
    fileRecordDetail(t.id,'gider');
+  }catch(error){
+   Object.assign(t,old);
+   S.docSeq=JSON.parse(oldDocSeq);
+   if(oldPermanentSeq===null)localStorage.removeItem(seqKey);else localStorage.setItem(seqKey,oldPermanentSeq);
+   appAlert(`Belge kaydedilemedi; belge numarası ayrılmadı. ${error?.message||'Lütfen yeniden deneyin.'}`);
+  }
  };
  reader.readAsDataURL(file);
 }
@@ -4547,12 +4556,12 @@ function vGG(){
  </div>`;
 }
 function printGG(){
- const {rows}=ggFiltered(),title=`Hesap Hareketleri · ${ggYear}${ggMonth==='all'?'':` · ${MN[+ggMonth-1]}`}`;
- const rowH=64,top=280,height=top+Math.max(rows.length,1)*rowH+190;let svg=reportSvgStart(height,'HESAP HAREKETLERİ DÖKÜMÜ');
- svg+=`<text x="70" y="220" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#536078">${esc(buildingName())} · ${esc(title)}</text><rect x="48" y="245" width="904" height="50" rx="10" fill="#e9def5"/><text x="70" y="277" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#101f3b">TARİH</text><text x="205" y="277" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#101f3b">HAREKET / AÇIKLAMA</text><text x="920" y="277" text-anchor="end" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#101f3b">TUTAR</text>`;
- rows.forEach((x,i)=>{const y=top+i*rowH,detail=[x.who,x.desc].filter(Boolean).join(' · ')||'—',amount=ggAmount(x),color=x.type==='gider'?'#b52c42':'#16845b';svg+=`<path d="M58 ${y+rowH-1}H942" stroke="#d9d6e5" stroke-width="1.5"/><text x="70" y="${y+26}" font-family="Arial,sans-serif" font-size="17" fill="#536078">${esc(ggDate(x.d))}</text><text x="205" y="${y+24}" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#17243e">${esc(x.cat||'Diğer')}${x.openingBalance?' · Açılış bakiyesi':''}</text><text x="205" y="${y+48}" font-family="Arial,sans-serif" font-size="15" fill="#536078">${esc(detail.slice(0,110))}</text><text x="920" y="${y+34}" text-anchor="end" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="${color}">${esc(amount)}</text>`});
- const totalIn=sum(rows.filter(x=>x.type==='gelir'&&!x.openingBalance).map(x=>num(x.a))),totalOut=sum(rows.filter(x=>x.type==='gider').map(x=>num(x.a))),y=top+Math.max(rows.length,1)*rowH+20;
- svg+=`<rect x="48" y="${y}" width="904" height="100" rx="12" fill="#e9def5"/><text x="72" y="${y+38}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#16845b">TOPLAM GELİR: ${TL(totalIn)}</text><text x="72" y="${y+74}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#b52c42">TOPLAM GİDER: ${TL(totalOut)}</text><text x="920" y="${y+58}" text-anchor="end" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#101f3b">NET: ${TL(totalIn-totalOut)}</text>`;
+ const {rows}=ggFiltered();
+ const rowH=58,top=330,height=top+Math.max(rows.length,1)*rowH+180;let svg=reportSvgStart(height,'HESAP HAREKETLERİ DÖKÜMÜ');
+ svg+=`<rect x="48" y="280" width="904" height="50" rx="10" fill="#e9def5"/><text x="70" y="312" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">TARİH</text><text x="220" y="312" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">İŞLEM</text><text x="440" y="312" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">AÇIKLAMA</text><text x="925" y="312" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">TUTAR</text>`;
+ rows.forEach((x,i)=>{const y=top+i*rowH+22,detail=[x.who,x.desc].filter(Boolean).join(' · ')||'—',parts=detail.split(/\s+/),first=parts.slice(0,7).join(' '),second=parts.slice(7,14).join(' '),amount=ggAmount(x),color=x.type==='gider'?'#b52c42':'#16845b';svg+=`<text x="70" y="${y}" font-family="Arial,sans-serif" font-size="16" fill="#536078">${esc(ggDate(x.d))}</text><text x="220" y="${y}" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#17243e">${esc(String(x.cat||'Diğer').slice(0,22))}${x.openingBalance?' · Açılış':''}</text><text x="440" y="${y}" font-family="Arial,sans-serif" font-size="14" fill="#17243e">${esc(first.slice(0,54))}</text>${second?`<text x="440" y="${y+17}" font-family="Arial,sans-serif" font-size="13" fill="#536078">${esc(second.slice(0,54))}</text>`:''}<text x="925" y="${y}" text-anchor="end" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="${color}">${esc(amount)}</text><path d="M58 ${top+(i+1)*rowH-6}H942" stroke="#d9d6e5" stroke-width="1.3"/>`});
+ const totalIn=sum(rows.filter(x=>x.type==='gelir'&&!x.openingBalance).map(x=>num(x.a))),totalOut=sum(rows.filter(x=>x.type==='gider').map(x=>num(x.a))),y=top+Math.max(rows.length,1)*rowH+12;
+ svg+=`<rect x="48" y="${y}" width="904" height="100" rx="12" fill="#e9def5"/><text x="72" y="${y+38}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#16845b">TOPLAM GELİR: ${TL(totalIn)}</text><text x="72" y="${y+74}" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#b52c42">TOPLAM GİDER: ${TL(totalOut)}</text><text x="920" y="${y+58}" text-anchor="end" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#101f3b">NET: ${TL(totalIn-totalOut)}</text><path d="M42 ${height-65}H958" stroke="#85139a" stroke-width="4"/><text x="500" y="${height-34}" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-style="italic" fill="#101f3b">Bu döküm APPartman uygulaması üzerinden güncel kayıtlarla oluşturulmuştur.</text>`;
  showUnitReportPdf(svg,'Hesap_Hareketleri_Dokum.pdf','Hesap Hareketleri Dökümü');
 }let reportPeriod='month';
 function reportPrefix(){
@@ -5592,7 +5601,7 @@ function expenseDetailActions(id,real){
  const hasUploaded=!!real?.docData,hasReceipt=!!real?.docGenerated;
  const documentAction=hasUploaded
   ? `<button class="b" type="button" onclick="txOpenDoc(S.tx.find(y=>y.id==='${id}'))">Belge görüntüle</button>`
-  : `<div class="expense-doc-upload"><label class="file-pick" for="fileExpenseInput">＋ Dosya seç</label><input id="fileExpenseInput" type="file" accept="application/pdf,image/*"><div class="file-picked-note" id="expenseFileName">Henüz dosya seçilmedi</div></div>`;
+  : `<div class="expense-doc-upload"><button class="file-pick" type="button" id="fileExpensePick">＋ Dosya seç</button><input id="fileExpenseInput" type="file" accept="application/pdf,image/*" hidden><div class="file-picked-note" id="expenseFileName">Henüz dosya seçilmedi</div></div>`;
  const receiptAction=hasReceipt
   ? `<button class="b" type="button" onclick="generateFileDocument('${id}',false,true)">Makbuzu görüntüle</button>`
   : `<button class="b" type="button" onclick="confirmExpenseReceipt('${id}')">Makbuz oluştur</button>`;
@@ -5601,7 +5610,12 @@ function expenseDetailActions(id,real){
 function bindExpenseFilePicker(real){
  if(real?.docData)return;
  const input=document.getElementById('fileExpenseInput');
- if(input)input.onchange=()=>{const file=input.files&&input.files[0];if(file){const note=document.getElementById('expenseFileName');if(note)note.textContent=file.name;txAttachLater(real,file);}};
+ const button=document.getElementById('fileExpensePick');
+ if(button&&input)button.onclick=async()=>{
+  try{if(await requireAndroidFileAccess())input.click();}
+  catch(error){appAlert(`Dosya seçimi başlatılamadı. ${error?.message||''}`)}
+ };
+ if(input)input.onchange=()=>{const file=input.files&&input.files[0];input.value='';if(file){const note=document.getElementById('expenseFileName');if(note)note.textContent=file.name;txAttachLater(real,file);}};
 }
 function fileRecordDetail(id,type){
  const x=allTx().find(y=>y.id===id);if(!x)return;
