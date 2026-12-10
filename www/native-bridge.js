@@ -19,7 +19,15 @@ const getBackupFolder = () => {
   } catch (_) { const legacy = localStorage.getItem(BACKUP_FOLDER_KEY); return legacy ? { treeUri: legacy } : null; }
 };
 const receiptPathFor = (row) => `${ATTACHMENT_DIR}/${safeFileName(`${row.id || row.docNo || 'receipt'}-${row.receiptImageName || row.docNo || 'makbuz.png'}`)}`;
-const attachmentPathFor = (row) => `${ATTACHMENT_DIR}/${safeFileName(`${row.docNo || row.id || 'belge'}-${row.name || row.fileName || 'ek'}`)}`;
+const documentExtension = (row) => {
+  const original = String(row.originalName || row.fileName || row.name || '');
+  const fromName = original.match(/\.(pdf|png|jpe?g|webp)$/i)?.[1]?.toLowerCase();
+  if (fromName) return fromName === 'jpeg' ? 'jpg' : fromName;
+  const mime = String(row.mime || row.docMime || '').toLowerCase();
+  return mime === 'application/pdf' ? 'pdf' : mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
+};
+const attachmentFileNameFor = (row) => safeFileName(`${row.docNo || row.id || 'belge'}.${documentExtension(row)}`);
+const attachmentPathFor = (row) => `${ATTACHMENT_DIR}/${attachmentFileNameFor(row)}`;
 const isValidReceiptPath = (value) => typeof value === 'string' && value.startsWith(`${ATTACHMENT_DIR}/`) && /^[A-Za-z0-9._/-]+$/.test(value) && !value.split('/').some((part) => !part || part === '.' || part === '..');
 const readDataUrl = async (path) => {
   const { data } = await Filesystem.readFile({ path, directory: Directory.Data });
@@ -65,6 +73,10 @@ const AppartmanBackup = {
   async savePdfAndOpen(dataUrl, fileName, title = fileName) {
     if (!isAndroid || !Native?.savePdfAndOpen) throw new Error('Android PDF dışa aktarma özelliği kullanılamıyor.');
     return Native.savePdfAndOpen({ data: String(dataUrl), fileName: safeFileName(fileName), title: String(title || fileName), ...(getBackupFolder() || {}) });
+  },
+  async openDocumentAndView(dataUrl, fileName, title = fileName, mimeType = '') {
+    if (!isAndroid || !Native?.openDocumentAndView) throw new Error('Android yerel belge görüntüleme özelliği kullanılamıyor.');
+    return Native.openDocumentAndView({ data: String(dataUrl), fileName: safeFileName(fileName), title: String(title || fileName), mimeType, ...(getBackupFolder() || {}) });
   },
   async shareDataUrl(dataUrl, fileName, title = fileName) {
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
@@ -135,7 +147,7 @@ window.__APPartmanExternalizeDocuments = (state) => {
       if (!row.receiptImageRef && typeof row.receiptImageData === 'string' && row.receiptImageData.startsWith('data:')) {
         rows.push({ row, path: receiptPathFor(row), key: 'receiptImageData', refKey: 'receiptImageRef', name: row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png` });
       } else if (!row.ref && typeof row.data === 'string' && row.data.startsWith('data:') && (row.name || row.fileName)) {
-        rows.push({ row, path: attachmentPathFor(row), key: 'data', refKey: 'ref', name: `${row.docNo ? `${row.docNo}-` : ''}${row.name || row.fileName}` });
+        rows.push({ row, path: attachmentPathFor(row), key: 'data', refKey: 'ref', name: attachmentFileNameFor(row) });
       }
     });
     for (const { row, path, key, refKey, name } of rows) {
@@ -235,7 +247,7 @@ window.__APPartmanPublishDocuments = async (state) => {
   walkRecords(state, (row) => {
     const data = row.receiptImageData || row.data;
     if (typeof data !== 'string' || !data.startsWith('data:')) return;
-    const name = row.receiptImageName || `${row.docNo ? `${row.docNo}-` : ''}${row.name || row.fileName || row.docNo || row.id || 'belge'}`;
+    const name = row.receiptImageName || attachmentFileNameFor(row);
     const mimeType = String(data).match(/^data:([^;,]+)/)?.[1] || row.mime || 'application/octet-stream';
     tasks.push(Native.publishFileToChosenFolder({ ...folder, data, fileName: safeFileName(name), mimeType }));
   });

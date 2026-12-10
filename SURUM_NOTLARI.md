@@ -110,6 +110,18 @@ Android test APK'sı son yedekleme ve örnek veri düzeltmeleriyle CI üzerinde 
 Bu paket kaynak adayıdır. Gerçek cihazda ilk açılış, dosya izni, makbuz QR hizası ve yedekleme ekranı kontrol edilmeden 2.0.3 kararlı sürüm ilan edilmemelidir.
 
 
+# APPartman 2.0.5 — PDF ve belge iş akışı
+- Bağımsız Bölümler PDF eylemi diğer düğmelerle aynı yükseklikte hizalandı; PDF ikonu etiketin yanına taşındı.
+- Bağımsız Bölümler PDF raporundaki tekrarlanan soluk başlık kaldırıldı.
+- Hesap Hareketleri PDF'si mevcut native `PdfDocument` hattında kaydedilir. Yerel görüntüleyici seçimi tarayıcı uygulamalarını dışarıda bırakır.
+- Karar ve gider PDF/görselleri FileProvider URI'si ile Android yerel görüntüleyicisine açılır.
+- Karar belge dosya adları numara + uzantı biçimindedir; belge numarası yinelenmez.
+- Gider numarası belge sonradan eklenirken korunur; numara sırası uzantı türüne göre ayrılmaz.
+- Yeni açılış bakiyesi kaydı bir kez `APT-GLR` gelir makbuzu üretir.
+- Android sürüm adı `2.0.5`, versionCode `20500` olarak güncellendi.
+- Detaylar ve doğrulama sonuçları [2.0.5 test tesliminde](APPartman-2.0.5-TEST-TESLIMI.md) izlenir.
+
+
 # APPartman 2.0.4 — PDF ve karşılama düzenlemesi
 - Android `versionName` `2.0.4`, `versionCode` `20400` olarak güncellendi.
 - İlk açılış Yapı ve Yönetici Bilgileri penceresi eski kompakt yüksekliğine döndürüldü; dikey ortalandı. Dosya izin penceresinin boyutu korunmuştur.

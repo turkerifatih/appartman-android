@@ -1,13 +1,13 @@
-# APPartman 2.0.4
+# APPartman 2.0.5
 
 Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `source-original/APPartman_TEST_16_2_6.html` altında aynen saklanır; uygulama kopyası `www/index.html` dosyasındadır.
 
 ## Sürüm
 
-- Uygulama sürümü: `2.0.4`
-- Android `versionCode`: `20400`
+- Uygulama sürümü: `2.0.5`
+- Android `versionCode`: `20500`
 - Android uygulama kimliği: `com.appartman.mobile`
-- Test APK kimliği: `com.appartman.mobile.test` (`2.0.4-test`)
+- Test APK kimliği: `com.appartman.mobile.test` (`2.0.5-test`)
 - Telefonda görünen uygulama adı: `APPartman`
 - APK dosya adı: `APPartman.apk`
 - Android simgesi `assets/appartman-icon.png` kaynağına doğrudan bağlı özel drawable'dır; siyah köşe alanları transparandır.
@@ -17,6 +17,14 @@ Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `s
 ## Örnek test yedeği
 
 `ORNEK-TEST-YEDEGI.json`, 8 sentetik daire; tahsilat, gelir/gider, borç, otomatik aidat ve iki otomatik ek ödeme planı; karar ve projeler içerir. Gerçek kişi veya apartman verisi içermez. Yedekten yüklemek mevcut uygulama kayıtlarının yerine geçer; önce kendi kayıtlarınızı yedekleyin.
+
+## 2.0.5 değişiklikleri
+
+- Bağımsız Bölümler PDF butonundaki ikon ve metin yatay hizalandı; PDF raporundaki yinelenen bina/bölüm başlığı kaldırıldı.
+- Hesap Hareketleri PDF akışı A4 PDF üretir ve Android'de tarayıcıları eleyerek yerel PDF görüntüleyiciyi açar.
+- Karar ve gider belgeleri Android `FileProvider` URI'siyle PDF/görsel görüntüleyiciye aktarılır. Belge numarası dosya adında bir kez kullanılır.
+- Giderde belge ve makbuz eylemleri bağımsız kalır. Mevcut GDR numarası belge sonradan eklenince korunur.
+- Dosya uzantısı belge numara serisini etkilemez. Yeni açılış bakiyesi kaydında bir kez APT-GLR serisinden gelir makbuzu üretilir.
 
 ## Geliştirme
 
@@ -44,7 +52,7 @@ npm run prepare:ios
 
 - Makbuz görselleri Capacitor Filesystem'in uygulama veri alanına yazılır. Kalıcı uygulama kaydında görsel içeriği yerine göreli dosya adı/referansı tutulur.
 - İlk açılışta eski `receiptImageData` alanları dosyaya yazılır. Dosya yazımı başarılı olduktan sonra yalnızca referans yerel kayda bırakılır. Yazım başarısızsa eski içerik korunur ve uyarı gösterilir.
-- Önceki 16.2.6 uygulamasından taşımak için eski uygulamada **Yedekle / Yedekten Al → Şimdi Yedek Oluştur** ile JSON yedeği çıkarın; 2.0.4'te **Yedekten Geri Yükle** ile seçin. Bu, paket kimliği veya WebView depolama kökeni farklı olsa da kayıtları aktarır. Eski HTML'nin otomatik olarak başka uygulamanın özel alanını okuması mümkün değildir.
+- Önceki 16.2.6 uygulamasından taşımak için eski uygulamada **Yedekle / Yedekten Al → Şimdi Yedek Oluştur** ile JSON yedeği çıkarın; 2.0.5'te **Yedekten Geri Yükle** ile seçin. Bu, paket kimliği veya WebView depolama kökeni farklı olsa da kayıtları aktarır. Eski HTML'nin otomatik olarak başka uygulamanın özel alanını okuması mümkün değildir.
 - Android’de dosya erişimi ilk açılışta istenmez. Kullanıcı ilk kez makbuz, ekstre, yedek veya belge dosyası işlemi başlattığında açıklamalı izin penceresi açılır. Kullanıcı Android dosya seçicisinde `APPartman` klasörünü oluşturup seçer; uygulama kalıcı klasör erişimini saklar. Genel “Tüm dosyalara erişim” izni istenmez. Yedekleme ekranında ayrıca klasör seçme düğmesi bulunmaz; yeniden seçme işlevi yalnızca Testler alanında tutulur.
 - iOS yedekleri Documents alanına yazılır ve sistem paylaşım ekranıyla Dosyalar'a kaydedilebilir/paylaşılabilir.
 - Android hesap hareketleri dökümü ve bağımsız bölümler listesi A4 PDF olarak `Telefon/APPartman` klasörüne kaydedilir; Android varsayılan PDF görüntüleyicisi `ACTION_VIEW` ile açılır (varsayılan seçilmemişse Android uygulama seçicisi gösterilir).
@@ -66,7 +74,7 @@ npm run prepare:ios
 - [Kullanıcı testleri düzeltme analizi](DUZELTME_ANALIZI.md)
 - [GitHub Actions iş akışları](.github/workflows)
 
-Bu 2.0.4 kaynak teslimi için yeni APK henüz oluşturulmadı. GitHub Actions ile test APK'sı derlenmeli ve ilk dosya işleminde ilk açılış karşılama penceresi, dosya izni ve görsel düzenlemeler gerçek Android cihazında doğrulanmalıdır. iOS derlemesi ve imzalı üretim APK'sı ayrıca yapılmalıdır.
+2.0.5 kaynak değişiklikleri ve doğrulama sonuçları [2.0.5 test teslimi](APPartman-2.0.5-TEST-TESLIMI.md) içinde tutulur. Gerçek cihaz testleri ayrıca yapılmalıdır.
 
 
 ## 2.0.1 – Dördüncü düzeltme paketi

@@ -101,7 +101,8 @@ body{height:100dvh;min-height:0;display:flex;flex-direction:column;padding:0;bac
 .units-head h1{font-size:clamp(20px,5vw,26px);margin:0;letter-spacing:-.4px}
 .units-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
 .units-actions .b{min-width:0;min-height:39px;height:39px;padding:0 5px;border:1px solid #40536d;border-radius:12px;background:#344963;color:#f5f7fb;font-size:clamp(10px,2.8vw,13px);font-weight:700;white-space:nowrap;box-shadow:0 3px 8px #0002}.units-actions .b.o{background:#344963;border-color:#40536d;color:#f5f7fb}
-.units-actions .unit-pdf-action{min-width:0;width:100%;height:48px;min-height:48px;padding:4px 2px;border:1px solid #34445b;border-radius:11px;background:linear-gradient(145deg,#344963,#26384f);color:#f5f7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(8px,2.4vw,11px);font-weight:700;white-space:nowrap;box-shadow:none}
+ .units-actions .unit-pdf-action{min-width:0;width:100%;height:39px;min-height:39px;padding:0 5px;border:1px solid #40536d;border-radius:12px;background:linear-gradient(145deg,#344963,#26384f);color:#f5f7fb;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;font-size:clamp(10px,2.8vw,13px);font-weight:700;white-space:nowrap;box-shadow:none}
+ .units-actions .unit-pdf-action svg{width:17px;height:17px;flex:none}
 .units-list{display:flex;flex-direction:column;gap:7px}
 .unit-card{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) minmax(92px,auto);align-items:center;gap:10px;text-align:left;padding:9px 10px;background:linear-gradient(145deg,#223147,#1c293d);border:1px solid #34465e;border-radius:15px;color:#f5f7fb;box-shadow:0 4px 12px #0002;cursor:pointer}
 .unit-card:active{transform:scale(.994)}
@@ -4108,6 +4109,14 @@ function txOpenDoc(t){
  openInAppDocument(t.docData,t.docNo||t.docName||'Gider belgesi');
 }
 function openInAppDocument(data,title){
+ const mime=String(data).match(/^data:([^;,]+)/)?.[1]||'application/pdf';
+ const extension=mime==='application/pdf'?'pdf':mime==='image/jpeg'?'jpg':mime==='image/webp'?'webp':'png';
+ const fileName=`${String(title||'Belge').replace(/\.(pdf|png|jpe?g|webp)$/i,'')}.${extension}`;
+ if(window.AppartmanBackup?.isAndroid&&window.AppartmanBackup?.openDocumentAndView){
+  window.AppartmanBackup.openDocumentAndView(String(data),fileName,String(title||fileName),mime)
+   .catch(e=>appAlert('Belge yerel görüntüleyicide açılamadı: '+(e.message||'Cihazda uygun bir görüntüleyici bulunamadı.')));
+  return;
+ }
  const old=document.getElementById('appDocumentPreview');old?.remove();
  const ov=document.createElement('div');ov.id='appDocumentPreview';
  ov.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(3,9,22,.96);display:flex;flex-direction:column;padding:12px;box-sizing:border-box';
@@ -4124,7 +4133,7 @@ async function txAttachLater(t,file){
  reader.onload=()=>{
    const old={docNo:t.docNo,docName:t.docName,docMime:t.docMime,docSize:t.docSize,docData:t.docData};
    const year=(t.d||td()).slice(0,4);
-   t.docNo=txDocNo(t.type,year);
+   if(!t.docNo)t.docNo=txDocNo(t.type,year);
    t.docName=t.docNo;
    t.docMime=file.type||'application/octet-stream';
    t.docSize=file.size;
@@ -4433,8 +4442,8 @@ function unitStatementPrint(id){
 
 function unitsPrint(){
  const rows=sortU().map(u=>{const h=who(u),x=unitAmounts(u);return {no:u.no||'—',owner:h.name||'—',tenant:h.tenant||'—',credit:TL(x.credit),debt:TL(x.debt)}});
- const rowH=58,top=310,height=top+Math.max(rows.length,1)*rowH+180;let svg=reportSvgStart(height,'BAĞIMSIZ BÖLÜMLER DÖKÜMÜ');
- svg+=`<text x="70" y="220" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#536078">${esc(buildingName())} · Bağımsız Bölümler</text><rect x="48" y="260" width="904" height="50" rx="10" fill="#e9def5"/><text x="70" y="292" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">DAİRE</text><text x="190" y="292" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">MALİK</text><text x="440" y="292" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">KİRACI</text><text x="720" y="292" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#16845b">BAKİYE</text><text x="925" y="292" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#a52c3b">BORÇ</text>`;
+ const rowH=58,top=330,height=top+Math.max(rows.length,1)*rowH+180;let svg=reportSvgStart(height,'BAĞIMSIZ BÖLÜMLER DÖKÜMÜ');
+ svg+=`<rect x="48" y="280" width="904" height="50" rx="10" fill="#e9def5"/><text x="70" y="312" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">DAİRE</text><text x="190" y="312" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">MALİK</text><text x="440" y="312" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#101f3b">KİRACI</text><text x="720" y="312" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#16845b">BAKİYE</text><text x="925" y="312" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#a52c3b">BORÇ</text>`;
  rows.forEach((r,i)=>{const y=top+i*rowH+34;svg+=`<path d="M58 ${y+18}H942" stroke="#d9d6e5" stroke-width="1.3"/><text x="70" y="${y}" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#17243e">${esc(r.no)}</text><text x="190" y="${y}" font-family="Arial,sans-serif" font-size="17" fill="#17243e">${esc(r.owner.slice(0,27))}</text><text x="440" y="${y}" font-family="Arial,sans-serif" font-size="17" fill="#17243e">${esc(r.tenant.slice(0,27))}</text><text x="720" y="${y}" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#16845b">${esc(r.credit)}</text><text x="925" y="${y}" text-anchor="end" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#a52c3b">${esc(r.debt)}</text>`;});
  svg+=`<path d="M42 ${height-85}H958" stroke="#85139a" stroke-width="4"/><text x="500" y="${height-48}" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-style="italic" fill="#101f3b">Bu döküm APPartman uygulaması üzerinden güncel kayıtlarla oluşturulmuştur.</text></svg>`;
  showUnitReportPdf(svg,'Bagimsiz_Bolumler_Dokumu.pdf','Bağımsız Bölümler Dökümü');
@@ -5563,6 +5572,14 @@ function viewDecisionDocs(id){
 }
 function openDataDoc(id,index){
  const d=(S.decisions||[]).find(x=>x.id===id),f=d&&decisionDocs(d)[index];if(!f||!f.data)return;
+ const mime=String(f.data).match(/^data:([^;,]+)/)?.[1]||f.mime||'application/pdf';
+ const extension=mime==='application/pdf'?'pdf':mime==='image/jpeg'?'jpg':mime==='image/webp'?'webp':'png';
+ const fileName=`${String(f.docNo||f.name||'karar-belgesi').replace(/\.(pdf|png|jpe?g|webp)$/i,'')}.${extension}`;
+ if(window.AppartmanBackup?.isAndroid&&window.AppartmanBackup?.openDocumentAndView){
+  window.AppartmanBackup.openDocumentAndView(String(f.data),fileName,String(f.docNo||f.originalName||f.name||'Karar belgesi'),mime)
+   .catch(e=>appAlert('Karar belgesi yerel görüntüleyicide açılamadı: '+(e.message||'Cihazda uygun bir görüntüleyici bulunamadı.')));
+  return;
+ }
  const old=document.getElementById('decisionDocPreview');old?.remove();
  const ov=document.createElement('div');ov.id='decisionDocPreview';ov.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(3,9,22,.96);display:flex;flex-direction:column;padding:12px;box-sizing:border-box';
  ov.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:white;padding:6px 2px 12px"><b>${esc(f.docNo||f.name||'Karar belgesi')}</b><div style="display:flex;gap:7px"><button id="decisionDocShare" style="padding:9px 12px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Paylaş</button><button id="decisionDocClose" style="padding:9px 15px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Kapat</button></div></div><iframe title="Karar belgesi" src="${f.data}" style="flex:1;width:100%;border:0;border-radius:10px;background:white"></iframe>`;
@@ -6040,6 +6057,7 @@ function commitOpeningBalance(amount){
  S.audit=S.audit||[];const auditLength=S.audit.length;logAudit(created?'Açılış bakiyesi kaydedildi':'Açılış bakiyesi güncellendi',TL(amount));
  if(save()===false){S.audit.length=auditLength;if(created)S.tx=S.tx.filter(x=>x!==record);else Object.assign(record,old);appAlert('Açılış bakiyesi kaydedilemedi.');return;}
  cl();renderSettingsPage();appToast(created?'Açılış bakiyesi kaydedildi.':'Açılış bakiyesi güncellendi.');
+ if(created)generateFileDocumentConfirmed(record.id,false,true);
 }
 
 function openBuildingInfoForm(){

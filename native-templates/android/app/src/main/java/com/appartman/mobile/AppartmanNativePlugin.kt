@@ -175,14 +175,8 @@ class AppartmanNativePlugin : Plugin() {
             val openFile = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
             openFile.writeBytes(bytes)
             val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", openFile)
-            val view = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(contentUri, "application/pdf")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
             try {
-                // ACTION_VIEW opens the user's default PDF reader directly; Android shows
-                // its resolver only when no default reader is configured.
-                activity?.startActivity(view) ?: context.startActivity(view)
+                openWithLocalViewer(contentUri, "application/pdf")
                 call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name).put("opened", true).put("pages", pageCount))
             } catch (_: android.content.ActivityNotFoundException) {
                 call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name).put("opened", false).put("pages", pageCount))
@@ -192,6 +186,67 @@ class AppartmanNativePlugin : Plugin() {
         } finally {
             bitmap?.recycle()
         }
+    }
+
+    @PluginMethod
+    fun openDocumentAndView(call: PluginCall) {
+        try {
+            val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Belge dosya adı eksik."))
+            val encoded = call.getString("data") ?: throw IllegalArgumentException("Belge içeriği boş.")
+            val dataMime = Regex("^data:([^;,]+)").find(encoded)?.groupValues?.get(1)
+            val mime = (call.getString("mimeType") ?: dataMime ?: "application/pdf").lowercase(Locale.ROOT)
+            require(mime == "application/pdf" || mime == "image/png" || mime == "image/jpeg" || mime == "image/webp") {
+                "Yalnızca PDF, PNG, JPG veya WebP belgeleri açılabilir."
+            }
+            val bytes = android.util.Base64.decode(encoded.substringAfter(",", encoded), android.util.Base64.DEFAULT)
+            require(bytes.isNotEmpty()) { "Belge dosyası boş." }
+
+            // Persist the document to the already-authorized APPartman folder when available.
+            val location = selectedLocation(call)
+            val savedUri = location?.let { writeShared(it.first, it.second, name, mime, bytes) }
+
+            // External viewers receive a short-lived FileProvider URI, never a browser URL.
+            val openFile = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
+            openFile.writeBytes(bytes)
+            val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", openFile)
+            try {
+                openWithLocalViewer(contentUri, mime)
+                call.resolve(JSObject().put("uri", savedUri?.toString() ?: contentUri.toString()).put("name", name).put("opened", true))
+            } catch (_: android.content.ActivityNotFoundException) {
+                call.reject("Bu cihazda PDF veya görsel dosyalarını açabilecek yerel bir uygulama bulunamadı.")
+            }
+        } catch (e: Exception) {
+            call.reject("Belge yerel görüntüleyicide açılamadı: ${e.message}", e)
+        }
+    }
+
+    private fun openWithLocalViewer(uri: Uri, mime: String) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mime)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val browserPackages = setOf(
+            "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary",
+            "com.sec.android.app.sbrowser", "org.mozilla.firefox", "org.mozilla.firefox_beta",
+            "com.microsoft.emmx", "com.brave.browser", "com.opera.browser", "com.opera.mini.native",
+            "com.vivaldi.browser", "com.duckduckgo.mobile.android", "com.yandex.browser",
+            "com.amazon.cloud9", "com.kiwibrowser.browser"
+        )
+        val viewers = context.packageManager.queryIntentActivities(intent, 0)
+            .map { it.activityInfo.packageName }
+            .filterNot { it in browserPackages }
+            .distinct()
+        if (viewers.isEmpty()) throw android.content.ActivityNotFoundException("Yerel dosya görüntüleyicisi bulunamadı.")
+        if (viewers.size == 1) {
+            intent.setPackage(viewers.first())
+            activity?.startActivity(intent) ?: context.startActivity(intent)
+            return
+        }
+        val explicit = viewers.map { Intent(intent).setPackage(it) }
+        val chooser = Intent.createChooser(explicit.first(), "Dosyayı aç").apply {
+            putExtra(Intent.EXTRA_INITIAL_INTENTS, explicit.drop(1).toTypedArray())
+        }
+        activity?.startActivity(chooser) ?: context.startActivity(chooser)
     }
 
     @PluginMethod

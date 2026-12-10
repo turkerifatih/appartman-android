@@ -154,3 +154,14 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] Çok uzun raporlar A4 sayfalara bölünüyor; son satır kesilmiyor.
 - [ ] Türkçe karakterler, para tutarları ve tarih biçimleri doğru.
 - [ ] Eski mali kayıtlar ve yedekleme/geri yükleme davranışı etkilenmedi.
+
+## APPartman 2.0.5 — PDF, yerel belge görüntüleme ve numaralar
+- [ ] Bağımsız Bölümler PDF butonu diğer eylemlerle aynı hizada; ikon yazının yanında.
+- [ ] Bağımsız Bölümler PDF'sinde yinelenen silik başlık görünmüyor.
+- [ ] Hesap Hareketleri dökümü A4 PDF olarak Telefon/APPartman'a kaydoluyor; Android yerel PDF görüntüleyici açılıyor, tarayıcı açılmıyor.
+- [ ] Karar ve gider PDF/görselleri Android yerel belge görüntüleyicilerinde açılıyor.
+- [ ] Karar numaralı dosya adı tek numara ve doğru uzantı içeriyor; yinelenen dosya adı hatası yok.
+- [ ] Giderde belge ve makbuz eylemleri dört durumun hepsinde bağımsız çalışıyor.
+- [ ] PNG/JPG/PDF gider belgeleri ve makbuzlar aynı APT-GDR sırasını kullanıyor; eski belge numaraları değişmiyor.
+- [ ] Yeni açılış bakiyesi yalnızca bir APT-GLR makbuzu üretiyor; yeniden giriş veya görüntüleme yeni makbuz üretmiyor.
+- [ ] Karşılama, dosya izni pencereleri ve QR görünümü önceki onaylı tasarımlarında kalıyor.
