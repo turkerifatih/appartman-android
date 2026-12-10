@@ -195,23 +195,19 @@ class AppartmanNativePlugin : Plugin() {
             val encoded = call.getString("data") ?: throw IllegalArgumentException("Belge içeriği boş.")
             val dataMime = Regex("^data:([^;,]+)").find(encoded)?.groupValues?.get(1)
             val mime = (call.getString("mimeType") ?: dataMime ?: "application/pdf").lowercase(Locale.ROOT)
-            require(mime == "application/pdf" || mime == "image/png" || mime == "image/jpeg" || mime == "image/webp") {
-                "Yalnızca PDF, PNG, JPG veya WebP belgeleri açılabilir."
+            require(mime == "application/pdf" || mime.startsWith("image/")) {
+                "Yalnızca PDF veya görsel belgeler açılabilir."
             }
             val bytes = android.util.Base64.decode(encoded.substringAfter(",", encoded), android.util.Base64.DEFAULT)
             require(bytes.isNotEmpty()) { "Belge dosyası boş." }
 
-            // Persist the document to the already-authorized APPartman folder when available.
-            val location = selectedLocation(call)
-            val savedUri = location?.let { writeShared(it.first, it.second, name, mime, bytes) }
-
-            // External viewers receive a short-lived FileProvider URI, never a browser URL.
+            // Open the archived app copy through cache. Viewing must not rewrite or relocate it.
             val openFile = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
             openFile.writeBytes(bytes)
             val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", openFile)
             try {
                 openWithLocalViewer(contentUri, mime)
-                call.resolve(JSObject().put("uri", savedUri?.toString() ?: contentUri.toString()).put("name", name).put("opened", true))
+                call.resolve(JSObject().put("uri", contentUri.toString()).put("name", name).put("opened", true))
             } catch (_: android.content.ActivityNotFoundException) {
                 call.reject("Bu cihazda PDF veya görsel dosyalarını açabilecek yerel bir uygulama bulunamadı.")
             }
@@ -237,6 +233,14 @@ class AppartmanNativePlugin : Plugin() {
             .filterNot { it in browserPackages }
             .distinct()
         if (viewers.isEmpty()) throw android.content.ActivityNotFoundException("Yerel dosya görüntüleyicisi bulunamadı.")
+        val preferred = context.packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+        val preferredPackage = preferred?.activityInfo?.packageName
+        val isResolver = preferred?.activityInfo?.name?.contains("ResolverActivity", ignoreCase = true) == true
+        if (!isResolver && preferredPackage != null && preferredPackage in viewers) {
+            intent.setPackage(preferredPackage)
+            activity?.startActivity(intent) ?: context.startActivity(intent)
+            return
+        }
         if (viewers.size == 1) {
             intent.setPackage(viewers.first())
             activity?.startActivity(intent) ?: context.startActivity(intent)
@@ -307,7 +311,11 @@ class AppartmanNativePlugin : Plugin() {
         val selectedId = DocumentsContract.getTreeDocumentId(tree)
         val selectedUri = DocumentsContract.buildDocumentUriUsingTree(tree, selectedId)
         val selectedName = displayName(selectedUri)
-        if (selectedName.equals("APPartman", ignoreCase = true)) return selectedId
+        val selectedPath = selectedId.substringAfter(':', selectedId).trimEnd('/')
+        // Some document providers return an empty display name for a selected tree root.
+        // The document ID still carries the primary storage path; recognize APPartman there
+        // so selecting Telefon/APPartman never creates Telefon/APPartman/APPartman.
+        if (selectedName.equals("APPartman", ignoreCase = true) || selectedPath.substringAfterLast('/').equals("APPartman", ignoreCase = true)) return selectedId
         val existing = findChild(tree, selectedId, "APPartman", DocumentsContract.Document.MIME_TYPE_DIR)
         if (existing != null) return existing
         val created = DocumentsContract.createDocument(context.contentResolver, selectedUri, DocumentsContract.Document.MIME_TYPE_DIR, "APPartman")

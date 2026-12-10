@@ -24,7 +24,7 @@ const documentExtension = (row) => {
   const fromName = original.match(/\.(pdf|png|jpe?g|webp)$/i)?.[1]?.toLowerCase();
   if (fromName) return fromName === 'jpeg' ? 'jpg' : fromName;
   const mime = String(row.mime || row.docMime || '').toLowerCase();
-  return mime === 'application/pdf' ? 'pdf' : mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
+  return mime === 'application/pdf' ? 'pdf' : ({ 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif', 'image/bmp':'bmp', 'image/heic':'heic', 'image/heif':'heif', 'image/avif':'avif' }[mime] || 'img');
 };
 const attachmentFileNameFor = (row) => safeFileName(`${row.docNo || row.id || 'belge'}.${documentExtension(row)}`);
 const attachmentPathFor = (row) => `${ATTACHMENT_DIR}/${attachmentFileNameFor(row)}`;
