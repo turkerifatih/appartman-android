@@ -1,3 +1,14 @@
+# APPartman 2.1.1 — Gider detayı buton yerleşimi
+
+- Gider detayı penceresinde dosya/belge eylemi sol üstte, makbuz oluşturma/görüntüleme eylemi sağ üstte aynı satırda ve eşit yükseklikte gösterilir.
+- Kapat düğmesi bu iki eylemin altında, tam genişlikte tek satırda gösterilir.
+- Dosya seçilmemiş, dosya seçilmiş ve makbuz oluşturulmuş durumlarda aynı yerleşim korunur.
+- Yalnızca görünüm yerleşimi değiştirildi. Dosya seçme, belge açma, makbuz üretme, kayıt, belge/makbuz numaralandırma ve veri işleme fonksiyonları değiştirilmedi.
+- Kararlı kaynak HTML `source-original/APPartman-2.1.0.html` değiştirilmedi; Android uygulama kopyasında yalnızca gider detay eylem yerleşimi güncellendi.
+- Android versionName `2.1.1`, versionCode `21100`.
+
+---
+
 # APPartman 2.1.0 — Yerel PDF ve gider eylemleri
 
 - Hesap Hareketleri PDF'si tekrar başlıksız, sabit tarih/işlem/açıklama/tutar sütunlarıyla Bağımsız Bölümler dökümüne göre düzenlenir; iki döküm de ortak SVG→PDF yolunu kullanır.
