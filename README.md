@@ -20,7 +20,7 @@ Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `s
 
 ## 2.0.6 değişiklikleri
 
-- İki döküm düğmesi aynı SVG tasarımını Android WebView yazdırma adaptörüyle doğrudan PDF'ye dönüştürür; görsel ara dosya oluşturmaz.
+- İki döküm düğmesi aynı SVG tasarımını Android tarafında SVG raporunu doğrudan PDF sayfalarına çizer; görsel ara dosya oluşturmaz.
 - SAF izin akışı yalnızca mevcut APPartman klasörünü kullanır; seçilen APPartman içine ikinci klasör oluşturmaz.
 - Gider kartları belge yüklenmesi ve makbuz üretilmesini ayrı rozetlerle gösterir; detay eylemleri her işlemden sonra bağımsız yenilenir.
 

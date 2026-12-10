@@ -8,7 +8,7 @@
 
 ## Düzeltmeler
 - İzin akışında mevcut `Telefon/APPartman` klasörü doğrudan kullanılır. Seçili klasör veya onun altında mevcut APPartman klasörü bulunmazsa uygulama artık ikinci klasör oluşturmak yerine açıklayıcı hata verir.
-- Bağımsız Bölümler ve Hesap Hareketleri aynı SVG rapor yapısını Android WebView yazdırma adaptörüyle doğrudan PDF olarak üretir; ara PNG/canvas dönüşümü kaldırıldı. PDF seçili APPartman klasörüne (klasör yoksa İndirilenler/APPartman) kaydedilir ve Android yerel PDF açıcıya verilir.
+- Bağımsız Bölümler ve Hesap Hareketleri aynı SVG rapor yapısını Android PdfDocument sayfalarına doğrudan çizerek PDF üretir; ara PNG/canvas dönüşümü kaldırıldı. PDF seçili APPartman klasörüne (klasör yoksa İndirilenler/APPartman) kaydedilir ve Android yerel PDF açıcıya verilir.
 - Dosyalar ekranında makbuz üretimi `Makbuz hazır`, yüklenmiş gider eki `Belge yüklendi` rozetini ayrı gösterir. İkisi birlikteyse iki rozet de görünür.
 - Gider detayında belge eylemi ve makbuz eylemi ayrı durumdan türetilir. Her işlemden sonra detay yeniden çizilir; belge/makbuz butonları diğer eylemden bağımsız kalır.
 

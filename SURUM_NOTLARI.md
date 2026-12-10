@@ -1,6 +1,6 @@
 # APPartman 2.0.6 — Yerel PDF ve gider eylemleri
 
-- Hesap Hareketleri PDF'si artık rapor SVG'sini görsele çevirmeden Android PDF yazdırma adaptörüyle üretir.
+- Hesap Hareketleri PDF'si artık rapor SVG'sini görsele çevirmeden Android PdfDocument sayfalarına doğrudan çizerek üretir.
 - Dosya izninde hedef APPartman seçilir; uygulama seçilen klasörün içine otomatik bir alt klasör oluşturmaz.
 - Gider dosya kartlarında belge ve makbuz rozetleri ayrı, detay düğmeleri bağımsız durumla yenilenir.
 - Android sürümü 2.0.6 / versionCode 20600 olarak güncellendi.

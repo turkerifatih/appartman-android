@@ -9,13 +9,7 @@ import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
-import android.os.CancellationSignal
 import android.os.Environment
-import android.os.ParcelFileDescriptor
-import android.print.PrintAttributes
-import android.print.PrintDocumentAdapter
-import android.print.PrintDocumentInfo
 import android.provider.MediaStore
 import android.provider.DocumentsContract
 import android.webkit.WebView
@@ -173,7 +167,7 @@ class AppartmanNativePlugin : Plugin() {
         }
     }
 
-    /** Render the report SVG directly to a vector PDF through Android WebView's print adapter. */
+    /** Draw the report SVG into native PDF pages without creating an intermediate image file. */
     @PluginMethod
     fun saveSvgPdfAndOpen(call: PluginCall) {
         val name = try {
@@ -206,6 +200,7 @@ class AppartmanNativePlugin : Plugin() {
             ))
             val temp = File(context.cacheDir, "${System.currentTimeMillis()}-$name")
             var finished = false
+            var renderingStarted = false
             fun cleanup() {
                 (printHost.parent as? android.view.ViewGroup)?.removeView(printHost)
                 webView.stopLoading()
@@ -221,44 +216,48 @@ class AppartmanNativePlugin : Plugin() {
             webView.settings.javaScriptEnabled = false
             webView.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String?) {
-                    if (finished) return
+                    if (finished || renderingStarted) return
+                    renderingStarted = true
                     view.postDelayed({
                         try {
-                            val adapter = view.createPrintDocumentAdapter(name.removeSuffix(".pdf"))
-                            val attributes = PrintAttributes.Builder()
-                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                                .setResolution(PrintAttributes.Resolution("appartman_pdf", "APPartman PDF", 300, 300))
-                                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                                .build()
-                            val descriptor = ParcelFileDescriptor.open(temp,
-                                ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE or ParcelFileDescriptor.MODE_READ_WRITE)
-                            adapter.onLayout(null, attributes, CancellationSignal(), object : PrintDocumentAdapter.LayoutResultCallback() {
-                                override fun onLayoutFinished(info: PrintDocumentInfo, changed: Boolean) {
-                                    adapter.onWrite(arrayOf(android.print.PageRange.ALL_PAGES), descriptor, CancellationSignal(), object : PrintDocumentAdapter.WriteResultCallback() {
-                                        override fun onWriteFinished(pages: Array<out android.print.PageRange>) {
-                                            try {
-                                                descriptor.close()
-                                                val bytes = temp.readBytes()
-                                                require(bytes.isNotEmpty()) { "Android PDF yazdırma çıktısı boş." }
-                                                val savedUri = persistPdf(name, bytes, call)
-                                                val opened = openPdfBytes(name, bytes)
-                                                finished = true
-                                                cleanup()
-                                                call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name)
-                                                    .put("opened", opened).put("pages", pages.size))
-                                            } catch (e: Exception) { try { descriptor.close() } catch (_: Exception) {}; fail("PDF kaydedilemedi veya açılamadı: ${e.message}", e) }
-                                        }
-                                        override fun onWriteFailed(error: CharSequence?) {
-                                            try { descriptor.close() } catch (_: Exception) {}
-                                            fail("Android PDF yazdırması başarısız oldu: ${error ?: "bilinmeyen hata"}")
-                                        }
-                                    })
-                                }
-                                override fun onLayoutFailed(error: CharSequence?) {
-                                    try { descriptor.close() } catch (_: Exception) {}
-                                    fail("PDF sayfa düzeni hazırlanamadı: ${error ?: "bilinmeyen hata"}")
-                                }
-                            }, Bundle())
+                            val pageWidth = 595
+                            val pageHeight = 842
+                            val margin = 20f
+                            val viewWidth = host.resources.displayMetrics.widthPixels.coerceAtLeast(1)
+                            val documentHeight = (view.contentHeight * view.scale).toInt().coerceAtLeast(1)
+                            val drawScale = (pageWidth - margin * 2) / viewWidth.toFloat()
+                            val sourcePageHeight = ((pageHeight - margin * 2) / drawScale).toInt().coerceAtLeast(1)
+                            val pageCount = kotlin.math.ceil(documentHeight.toDouble() / sourcePageHeight).toInt().coerceAtLeast(1)
+                            view.measure(
+                                android.view.View.MeasureSpec.makeMeasureSpec(viewWidth, android.view.View.MeasureSpec.EXACTLY),
+                                android.view.View.MeasureSpec.makeMeasureSpec(sourcePageHeight, android.view.View.MeasureSpec.EXACTLY)
+                            )
+                            view.layout(0, 0, viewWidth, sourcePageHeight)
+                            val pdf = PdfDocument()
+                            for (index in 0 until pageCount) {
+                                val page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, index + 1).create())
+                                page.canvas.drawColor(android.graphics.Color.WHITE)
+                                page.canvas.save()
+                                page.canvas.clipRect(margin, margin, pageWidth - margin, pageHeight - margin)
+                                page.canvas.translate(margin, margin)
+                                page.canvas.scale(drawScale, drawScale)
+                                view.scrollTo(0, index * sourcePageHeight)
+                                view.draw(page.canvas)
+                                page.canvas.restore()
+                                pdf.finishPage(page)
+                            }
+                            val output = java.io.ByteArrayOutputStream()
+                            pdf.writeTo(output)
+                            pdf.close()
+                            val bytes = output.toByteArray()
+                            require(bytes.isNotEmpty()) { "Android PDF çıktısı boş." }
+                            temp.writeBytes(bytes)
+                            val savedUri = persistPdf(name, bytes, call)
+                            val opened = openPdfBytes(name, bytes)
+                            finished = true
+                            cleanup()
+                            call.resolve(JSObject().put("uri", savedUri.toString()).put("name", name)
+                                .put("opened", opened).put("pages", pageCount))
                         } catch (e: Exception) { fail("PDF oluşturulamadı: ${e.message}", e) }
                     }, 250)
                 }
