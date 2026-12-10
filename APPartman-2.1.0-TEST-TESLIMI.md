@@ -4,11 +4,11 @@
 - Android `versionName`: `2.1.0`
 - Android `versionCode`: `21000`
 - Test uygulama kimliği: `com.appartman.mobile.test`
-- GitHub Actions run #105: **başarılı** — test APK derlendi ve artifact yüklendi.
-- Derlenen kaynak commit: `7c6c644a36b23130df27134d99b477ba74adfee9`
+- GitHub Actions run #107 (son kaynak kodu): **başarılı** — test APK derlendi ve artifact yüklendi.
+- Derlenen kaynak commit: `4a4d1a46c9d0245ab7ab2febfc0de88011d64be3`
 
 ## Düzeltmeler
-- Hesap Hareketleri PDF’sindeki tekrarlanan bina/dönem satırı kaldırıldı. Tarih, işlem, açıklama ve tutar sütunları Bağımsız Bölümler dökümündeki hizaya göre yeniden düzenlendi.
+- Hesap Hareketleri PDF’sindeki tekrarlanan bina/dönem satırı kaldırıldı. Tarih, işlem, açıklama ve tutar sütunları Bağımsız Bölümler dökümündeki hizaya göre yeniden düzenlendi; toplamlar ile alt bilgi arasındaki boşluk artırıldı.
 - Gider dosyası seçimi öncesinde Android klasör izni kontrol edilir. Seçilen belge uygulama arşivine ve APPartman klasörüne yazıldıktan sonra numara ve buton durumu güncellenir; yükleme/kayıt hatasında kayıt alanları ve sayaç geri alınır.
 - Gider belge ve makbuz eylemleri dört durumda da birbirinden bağımsız kalır. Belge yükleme başarısızsa `Belge yüklendi` durumu ve yeni belge numarası oluşmaz.
 - Kaynak HTML, `source-original/APPartman_TEST_16_2_6.html` yolundan `source-original/APPartman-2.1.0.html` yoluna **içerik değişmeden** yeniden adlandırıldı.
@@ -30,5 +30,6 @@
 - Gider butonlarının dört durumu ve PDF başlık/sütun kontrolleri: 4/4 durum ve rapor düzeni kontrolü başarılı.
 - `git diff --check`: başarılı.
 - GitHub Actions Android test APK derlemesi (run #105): başarılı.
-- İndirilen artifact SHA-256: `06095e771521c74a4fea8f9029bf023216e9ec11e4e81d5d05fed2655053969e`.
+- İndirilen artifact SHA-256: `2102973d9495109ff10f5775a2bbeebd7fc31a3469b58960044e1a0aa7bc73e`.
 - APK arşivinde Android manifesti ve DEX dosyaları bulundu. Cihaz üzerinde SAF ile gerçek dosya seçimi/PDF görünümü testi yapılmadı.
+- Run #107 APK SHA-256: 4e81acb5c85ff4219a5ab2769b868dc4116937ae030f4ca678e36fe32241276b.
