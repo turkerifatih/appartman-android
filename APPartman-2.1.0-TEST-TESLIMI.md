@@ -44,4 +44,8 @@
 - Gider detayı belge/dosya eylemleri iki eşit sütunda hizalanır: belge yükleme/görüntüleme solda, makbuz oluşturma/görüntüleme sağda.
 - source-original/APPartman-2.1.0.html kararlı kaynak kopyası korunmuş, yalnızca Android derlemesinde kullanılan www/index.html güncellenmiştir.
 - Finansal kayıtların veri yapısı, tahsilat/gider kaydetme ve makbuz numaralandırma akışları değiştirilmemiştir.
-- Otomatik Android derleme ve statik doğrulama sonucu, GitHub Actions çalışması tamamlandığında aşağıya eklenecektir.
+- GitHub Actions run #110: **başarılı** (web build, Capacitor Android hazırlığı, Internal Debug APK derlemesi ve artifact yüklemesi).
+- Derleme commit'i: `a9768c25590201fe8ecefe33bdd35f4d016d9e43`.
+- Test APK: `APPartman.apk` · applicationId `com.appartman.mobile.test` · versionName `2.1.0-test` · versionCode `21000`.
+- Test APK SHA-256: `ea93734ffe56ab7774095b10bfa3ae04f4f1b51a40553c32a3985f09ab43bd46`.
+- Gerçek cihazda paylaşım iptali, eski makbuzların yenilenmesi ve dosya butonlarının görsel hizası kullanıcı tarafından son kez doğrulanmalıdır.
