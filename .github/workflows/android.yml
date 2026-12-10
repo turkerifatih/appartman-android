@@ -123,7 +123,7 @@ jobs:
           cp "$apk" android/app/build/outputs/apk/APPartman.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: APPartman-2.1.0-${{ env.BUILD_VARIANT }}-APK
+          name: APPartman-2.1.1-${{ env.BUILD_VARIANT }}-APK
           path: android/app/build/outputs/apk/APPartman.apk
           if-no-files-found: error
           retention-days: 30
