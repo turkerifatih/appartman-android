@@ -3874,7 +3874,7 @@ else installActionButtonOrder();
 
 function showShareError(error,fallback='Paylaşım başlatılamadı:'){
  const message=String(error?.message||error||'');
- if(error?.name==='AbortError'||/share\s+cancel(?:ed|led)/i.test(message))appAlert('Paylaşım iptal edilmiştir.');
+ if(error?.name==='AbortError'||/share\s+cancel(?:ed|led)/i.test(message))appToast('Paylaşım iptal edilmiştir.');
  else appAlert(`${fallback} ${message||'Lütfen tekrar deneyin.'}`);
 }
 function appAlert(message,title='Bilgilendirme'){const host=alertHost();host.innerHTML=`<div class="app-alert-backdrop" role="presentation"><div class="app-alert-card" role="alertdialog" aria-modal="true"><h3 class="app-alert-title">${esc(title)}</h3><div class="app-alert-message">${esc(String(message??''))}</div><div class="app-alert-actions"><button type="button" id="appAlertOk">Tamam</button></div></div></div>`;const close=()=>{host.innerHTML=''};host.querySelector('#appAlertOk').onclick=close;host.querySelector('.app-alert-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)close()})}
