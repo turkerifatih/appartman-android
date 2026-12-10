@@ -5613,7 +5613,7 @@ function expenseDetailActions(id,real){
  const receiptAction=hasReceipt
   ? `<button class="b" type="button" onclick="generateFileDocument('${id}',false,true)">Makbuzu görüntüle</button>`
   : `<button class="b" type="button" onclick="confirmExpenseReceipt('${id}')">Makbuz oluştur</button>`;
- return documentAction+receiptAction;
+ return `<div class="expense-actions-top">${documentAction}${receiptAction}</div>`;
 }
 function bindExpenseFilePicker(real){
  if(real?.docData)return;
@@ -7012,5 +7012,39 @@ runAutomaticDuesAtBoundary();window.addEventListener('focus',runAutomaticDuesAtB
 @media(max-width:380px){
  .backup-intro p{font-size:10.5px!important}
  .backup-card p,.backup-reset-head p{font-size:10.5px!important}
+}
+
+/* APPartman 2.1.1 — Gider detayında belge ve makbuz eylemlerinin sabit yerleşimi */
+#sh .file-detail-sheet .expense-detail-actions{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;
+}
+#sh .file-detail-sheet .expense-actions-top{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:stretch!important;gap:9px!important;width:100%!important;
+}
+#sh .file-detail-sheet .expense-actions-top>*{
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;
+ height:104px!important;min-height:104px!important;margin:0!important;
+ align-self:stretch!important;justify-self:stretch!important;
+}
+#sh .file-detail-sheet .expense-actions-top>.expense-doc-upload{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ align-items:stretch!important;gap:5px!important;padding:8px!important;
+}
+#sh .file-detail-sheet .expense-actions-top .expense-doc-upload .file-pick{
+ box-sizing:border-box!important;width:100%!important;height:52px!important;
+ min-height:52px!important;flex:0 0 52px!important;
+}
+#sh .file-detail-sheet .expense-actions-top .expense-doc-upload .file-picked-note{
+ min-height:14px!important;margin:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ white-space:nowrap!important;text-align:center!important;font-size:10px!important;line-height:1.2!important;
+}
+#sh .file-detail-sheet .expense-actions-top>button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:10px 8px!important;white-space:normal!important;line-height:1.25!important;
+}
+#sh .file-detail-sheet .expense-detail-actions>.expense-close{
+ box-sizing:border-box!important;width:100%!important;height:50px!important;min-height:50px!important;
+ margin:0!important;flex:0 0 50px!important;
 }
 </style>
