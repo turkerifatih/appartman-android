@@ -1,27 +1,34 @@
 # APPartman 2.1.0 — Test Teslimi
 
-## Sürüm
+## Sürüm ve derleme
 - Android `versionName`: `2.1.0`
 - Android `versionCode`: `21000`
 - Test uygulama kimliği: `com.appartman.mobile.test`
-- Kaynak HTML adı: `source-original/APPartman-2.1.0.html` (dosya yeniden adlandırıldı; içeriği değişmedi)
+- GitHub Actions run #105: **başarılı** — test APK derlendi ve artifact yüklendi.
+- Derlenen kaynak commit: `7c6c644a36b23130df27134d99b477ba74adfee9`
 
-## Bu paketteki düzeltmeler
-- Hesap Hareketleri PDF’sinden yinelenen bina/hesap dönemi alt başlığı kaldırıldı. Tarih, işlem, açıklama ve tutar sütunları Bağımsız Bölümler PDF’sindeki satır/başlık hizasını izler.
-- Gider belgesi dosya seçimi ortak Android dosya arşivleme hattına bağlandı. Belge uygulama dosya alanına ve seçilen APPartman klasörüne yazılıp kayıt tamamlandıktan sonra numara ve buton durumu güncellenir. Okuma/yazma hatasında kayıt alanları ve belge sayacı geri alınır.
-- Dosya seçme izni dosya seçiciden önce denetlenir; belge yükleme başarılı olmadıkça “Dosya seç” ve makbuz eylemi arayüzde kalır.
-- Var olan iki bağımsız PDF dışa aktarma ve yerel Android görüntüleyici davranışı korundu.
+## Düzeltmeler
+- Hesap Hareketleri PDF’sindeki tekrarlanan bina/dönem satırı kaldırıldı. Tarih, işlem, açıklama ve tutar sütunları Bağımsız Bölümler dökümündeki hizaya göre yeniden düzenlendi.
+- Gider dosyası seçimi öncesinde Android klasör izni kontrol edilir. Seçilen belge uygulama arşivine ve APPartman klasörüne yazıldıktan sonra numara ve buton durumu güncellenir; yükleme/kayıt hatasında kayıt alanları ve sayaç geri alınır.
+- Gider belge ve makbuz eylemleri dört durumda da birbirinden bağımsız kalır. Belge yükleme başarısızsa `Belge yüklendi` durumu ve yeni belge numarası oluşmaz.
+- Kaynak HTML, `source-original/APPartman_TEST_16_2_6.html` yolundan `source-original/APPartman-2.1.0.html` yoluna **içerik değişmeden** yeniden adlandırıldı.
+- Hoş geldiniz ve dosya izni pencerelerinin onaylanmış tasarımları korunmuştur.
 
-## Doğrulama
-- Sürüm numarası Android, iOS hazırlama betiği, Vite yapılandırması ve CI artifact adında `2.1.0` olarak ayarlandı.
-- Kaynak kod kontrolleri ve Android Actions sonucu bu teslim notu tamamlanırken yürütülüyor; sonuçlar tamamlandığında buraya eklenecek.
-- Fiziksel Android cihaz testi yapılmadıkça SAF dosya seçimi ve PDF’nin gerçek cihazdaki görünümü doğrulanmış sayılmayacaktır.
-
-## Bu sürümde değişen dosyalar
+## Değişen dosyalar
 - `.github/workflows/android.yml`
-- `APPartman-2.1.0-TEST-TESLIMI.md` ve sürüm/kurulum belgeleri
-- `source-original/APPartman_TEST_16_2_6.html` → `source-original/APPartman-2.1.0.html` (yalnızca yeniden adlandırma)
+- `APPartman-2.0.1-TEST-TESLIMI.md`, `APPartman-2.0.2-TEST-TESLIMI.md`, `APPartman-2.0.3-TEST-TESLIMI.md`, `APPartman-2.0.5-TEST-TESLIMI.md` (kaynak adı referansları)
+- `APPartman-2.0.6-TEST-TESLIMI.md` → `APPartman-2.1.0-TEST-TESLIMI.md`
+- `DUZELTME_ANALIZI.md`, `KURULUM_VE_IMZALAMA.md`, `PAKET5_DEGISIKLIK_OZETI.md`, `README.md`, `SECOND_TEST_FIXES.txt`, `SURUM_NOTLARI.md`, `THIRD_TEST_FIXES.txt`
+- `source-original/APPartman_TEST_16_2_6.html` → `source-original/APPartman-2.1.0.html` (yalnızca ad değişikliği)
 - `native-templates/android/app/build.gradle`, `package.json`, `scripts/prepare-native.mjs`, `vite.config.js`
 - `www/index.html`, `www/native-bridge.js`
 
-Hoş geldiniz ve dosya erişim izni pencerelerinin onaylanmış tasarımı korunmuştur.
+## Test ve doğrulama
+- `node --check www/native-bridge.js`: başarılı.
+- `node --check scripts/prepare-native.mjs`: başarılı.
+- `package.json` JSON ayrıştırması: başarılı.
+- Gider butonlarının dört durumu ve PDF başlık/sütun kontrolleri: 4/4 durum ve rapor düzeni kontrolü başarılı.
+- `git diff --check`: başarılı.
+- GitHub Actions Android test APK derlemesi (run #105): başarılı.
+- İndirilen artifact SHA-256: `06095e771521c74a4fea8f9029bf023216e9ec11e4e81d5d05fed2655053969e`.
+- APK arşivinde Android manifesti ve DEX dosyaları bulundu. Cihaz üzerinde SAF ile gerçek dosya seçimi/PDF görünümü testi yapılmadı.
