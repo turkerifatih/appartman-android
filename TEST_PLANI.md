@@ -287,3 +287,11 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] GitHub Actions çalıştırılmadı (kullanıcı talebi).
 - [ ] Yeni APK üretilmedi.
 - [ ] Gerçek Android cihaz testleri bekliyor.
+
+
+## APPartman 2.2.1 — O1 / O2 / E1 doğrulaması
+
+- [ ] O1: Ana sayfa Toplam Alacak ile Raporlar Alacaklar Bakiyesi aynı ortak hesap fonksiyonundan gelir; gecikme tazminatı dâhildir ve iki tutar eşittir.
+- [ ] O2: Üst sıra Tahsil Edilen Gelir / Kaydedilen Gider; alt sıra sol Dönem Gelir-Gider Farkı / sağ Alacaklar Bakiyesi. Önceki kart tasarımı ve dönem gelir-gider hesaplaması korunur.
+- [ ] E1: Başarılı yedeklemeden sonra son yedek tarihi, JSON + ayrı belgelerin toplam boyutu ve belge sayısı güncellenir; uygulama kapatılıp açıldığında son başarılı yedek bilgisi korunur.
+- [ ] Android 2.2.1 test APK kurulur; O1/O2/E1 gerçek cihaz testleri tamamlanır.
