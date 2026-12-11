@@ -24,9 +24,11 @@ jobs:
 
       - name: Android araçlarını hazırla
         uses: android-actions/setup-android@v3
-
-      - name: Build tools kur
-        run: sdkmanager "build-tools;35.0.0"
+        with:
+          packages: |
+            platform-tools
+            build-tools;35.0.0
+          accept-android-sdk-licenses: true
 
       - name: Gerekli dosyaları doğrula
         run: |
