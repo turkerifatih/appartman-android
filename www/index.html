@@ -4226,8 +4226,12 @@ function txEdit(t){
 function backup(){sheet('Yedek / geri yükle',[{k:'j',l:'Verini kopyala; yeni cihazda buraya yapıştırıp Kaydet de',t:'textarea',v:JSON.stringify(S)}],
  v=>{try{const o=JSON.parse(v.j);if(!o.units||!o.pays||!o.tx)return false;S=o}catch(e){return false}})}
 
+// O1: Ana sayfa ve Raporlar aynı ortak alacak hesabını kullanır; gecikme tazminatı dâhildir.
+function totalReceivableBalance(){
+ return r2(sum(S.units.map(u=>{const balance=st(u);return balance.debt+lateFeeBreakdown(u).total;})));
+}
 function vOzet(){
- const t=allTx(),c=cm(),us=S.units.map(u=>({u,s:st(u)})),debt=sum(us.map(x=>x.s.debt+lateFeeBreakdown(x.u).total));
+ const t=allTx(),c=cm(),us=S.units.map(u=>({u,s:st(u)})),debt=totalReceivableBalance();
  const kasa=tot(t,'gelir','')-tot(t,'gider','');
  const bor=us.filter(x=>x.s.debt>0).sort((a,b)=>b.s.debt-a.s.debt);
  return `<h1>Anasayfa</h1><div class="qa"><button class="b bl" onclick="tahsilat()">Tahsilat</button><button class="b gr" onclick="txForm('gelir')">Gelir</button><button class="b r" onclick="txForm('gider')">Gider</button></div><div class="g"><div class="card"><div class="k">Kasa</div><div class="v ${kasa<0?'red':'grn'}">${TL(kasa)}</div></div>
@@ -4637,7 +4641,7 @@ function reportPeriodLabel(){
 }
 function vRapor(){
  const rows=reportRows(),gi=sum(rows.filter(x=>x.type==='gelir').map(x=>num(x.a))),ge=sum(rows.filter(x=>x.type==='gider').map(x=>num(x.a)));
- const kasa=cashBalance(),debt=sum(S.units.map(u=>st(u).debt+lateFeeBreakdown(u).total));
+ const kasa=cashBalance(),debt=totalReceivableBalance();
  const ratioFor=acc=>{const pre=reportPrefix();let due=0,paid=0;S.units.forEach(u=>{const rr=stA(u,acc).rows.filter(x=>!pre||x.m.startsWith(pre));due+=sum(rr.map(x=>x.due));paid+=sum(rr.map(x=>x.paid));});return {due:r2(due),paid:r2(paid),waiting:r2(Math.max(0,due-paid)),pct:due>0?Math.min(100,paid/due*100):0};};
  const ratios=ACC.map(acc=>({acc,...ratioFor(acc)}));
  const periodStart=reportPeriod==='month'?cm()+'-01':reportPeriod==='year'?String(new Date().getFullYear())+'-01-01':'';
@@ -6268,15 +6272,26 @@ function formatBackupSize(bytes){
 }
 function countBackupDocuments(state=S){
  const rows=[...(state?.tx||[]),...(state?.pays||[]),...((state?.decisions||[]).flatMap(d=>Array.isArray(d.docs)?d.docs:(d?.data||d?.dataRef?[d]:[])))];
- return rows.filter(row=>row&&(row.docData||row.docDataRef||row.receiptImageData||row.receiptImageRef||row.data||row.dataRef)).length;
+ const keys=new Set();
+ rows.forEach((row,index)=>{
+  if(!row)return;
+  const hasDocument=!!(row.docData||row.docDataRef||row.receiptImageData||row.receiptImageRef||row.data||row.dataRef);
+  if(!hasDocument)return;
+  keys.add(String(row.id||row.docNo||row.receiptDocNo||row.fileName||('document-'+index)));
+ });
+ return keys.size;
 }
 function rememberBackupInfo(json,payload){
- const documentBytes=(payload?.data?.documents||[]).reduce((total,item)=>total+(Number(item.sizeBytes)||0),0);
+ // Yalnızca yedek dosyası başarıyla oluşturulduktan sonra çağrılır.
+ const documents=Array.isArray(payload?.data?.documents)?payload.data.documents:[];
+ const documentBytes=documents.reduce((total,item)=>total+Math.max(0,Number(item.sizeBytes)||0),0);
  const sizeBytes=new Blob([json]).size+documentBytes;
- const documentCount=(payload?.data?.documents||[]).length||countBackupDocuments(payload?.data?.apt||S);
+ const documentCount=documents.length>0?documents.length:countBackupDocuments(payload?.data?.apt||S);
  const createdAt=new Date().toISOString();
- try{localStorage.setItem('appartman_last_backup_info_v1',JSON.stringify({sizeBytes,createdAt,documentCount}));}catch(e){}
- const node=document.getElementById('backupSizeInfo');if(node)node.textContent='Son yedek tarihi: '+new Date(createdAt).toLocaleString('tr-TR')+' · Boyut: '+formatBackupSize(sizeBytes)+' · Belge sayısı: '+documentCount;
+ const info={sizeBytes,createdAt,documentCount};
+ try{localStorage.setItem('appartman_last_backup_info_v1',JSON.stringify(info));}catch(e){}
+ const node=document.getElementById('backupSizeInfo');
+ if(node)node.textContent='Son yedek tarihi: '+new Date(createdAt).toLocaleString('tr-TR')+' · Boyut: '+formatBackupSize(sizeBytes)+' · Belge sayısı: '+documentCount;
 }
 function makeAppBackupFileName(){
  const d=new Date(),pad=n=>String(n).padStart(2,'0');
