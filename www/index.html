@@ -3618,7 +3618,11 @@ const num=v=>{if(typeof v==='number')return Number.isFinite(v)?v:0;let t=String(
 const GIDER=['Elektrik','Su','Asansör','Temizlik','Bakım-Onarım','Personel','Sigorta','Doğalgaz','Yakıt','Diğer'], GELIR=['Aidat','Kira','Diğer'];
 let S,tab='ozet',sel=null,ry=new Date().getFullYear();
 let ggYear=String(new Date().getFullYear()),ggMonth='all',ggType='all';
-try{S=JSON.parse(localStorage.getItem('apt'))}catch(e){}
+let rawAptValue=null,bootDataRecoveryError=null;
+ const CORRUPT_APT_RECOVERY_KEY='appartman_corrupt_apt_recovery_v1';
+ try{rawAptValue=localStorage.getItem('apt');if(rawAptValue!==null)S=JSON.parse(rawAptValue);}
+ catch(e){bootDataRecoveryError=e;try{if(rawAptValue!==null)localStorage.setItem(CORRUPT_APT_RECOVERY_KEY,rawAptValue);}catch(storageError){window.__APPartmanRecoveryRaw=rawAptValue;}}
+ window.__APPartmanRecoveryPending=!!bootDataRecoveryError;
 S=S||{units:[],pays:[],tx:[]};S=migrateState(S);S.debts=S.debts||[];S.debtEdits=S.debtEdits||[];S.debtPlans=S.debtPlans||[];S.debtArchive=S.debtArchive||[];S.cfg=S.cfg||{theme:'Koyu',ac:'Mavi'};if(S.cfg.autoDebtEnabled===undefined)S.cfg.autoDebtEnabled=false;
 // TEST 10.5.1 – Kalıcı belge sıra sayacı; mevcut eski numaralardan başlangıç değeri çıkarılır.
 S.docSeq=S.docSeq||{};
@@ -3642,9 +3646,10 @@ const buildingAddress=()=>S.cfg.buildingAddress||'';
 function refreshBuildingIdentity(){const n=document.getElementById('buildingNameDisplay'),a=document.getElementById('buildingAddressDisplay');if(n)n.textContent=buildingName();if(a)a.textContent=buildingAddress();}
 if(!S.plans){S.plans=[];if(S.units.length)S.plans.push({id:'p0',acc:'Genel Gider',from:S.units.map(u=>u.since).sort()[0],to:'',amt:S.units[0].dues})}
 // İlk açılışta bağımsız bölüm eklenmez; kullanıcı daireleri kendisi tanımlar.
-const save=()=>{try{localStorage.setItem('apt',window.__APPartmanSerializeState?window.__APPartmanSerializeState(S):JSON.stringify(S));if(window.__APPartmanExternalizeDocuments)window.__APPartmanExternalizeDocuments(S).catch(()=>{});return true}catch(e){try{appAlert('Kayıt yapılamadı. Cihaz depolama alanı dolu olabilir. Önce yedek alıp kullanılmayan belgeleri temizleyin.','Depolama hatası')}catch(_){}return false}};
+const save=()=>{if(window.__APPartmanRecoveryPending){showBackupMessage('Veri kurtarma tamamlanmadan kayıt yapılamaz. Önce yedekten geri dönün.','error');return false;}try{localStorage.setItem('apt',window.__APPartmanSerializeState?window.__APPartmanSerializeState(S):JSON.stringify(S));if(window.__APPartmanExternalizeDocuments)window.__APPartmanExternalizeDocuments(S).catch(()=>{});return true}catch(e){try{appAlert('Kayıt yapılamadı. Cihaz depolama alanı dolu olabilir. Önce yedek alıp kullanılmayan belgeleri temizleyin.','Depolama hatası')}catch(_){}return false}};
 // TEST 16.0.1: Kayıt fonksiyonu sistem tanılaması tarafından da erişilebilir.
 window.save=save;window.__APPartmanGetState=()=>S;window.__APPartmanRender=()=>R();
+ if(window.__APPartmanRecoveryPending)setTimeout(showDataRecoveryPrompt,0);
 // Android bildirim/zamanlama entegrasyonu kapsam dışıdır; tüm otomatik işlemler uygulama açıkken yürütülür.
 // 13.9.8: Muafiyet daire ve borç türü bazlıdır; malik/kiracıdan bağımsız uygulanır.
 (S.units||[]).forEach(migrateUnitExempt);
@@ -4113,9 +4118,10 @@ function txForm(t0){
    }else commit();
  };
 }
-function txOpenDoc(t){
- if(!t||!t.docData)return;
- openInAppDocument(t.docData,t.docNo||t.docName||'Gider belgesi');
+async function txOpenDoc(t){
+ if(!t||(!t.docData&&!t.docDataRef))return;
+ try{const data=t.docData||await window.__APPartmanReadDocument(t,'docData');openInAppDocument(data,t.docNo||t.docName||'Gider belgesi');}
+ catch(e){appAlert('Belge açılamadı: '+(e.message||'Dosya okunamadı.'));}
 }
 function openInAppDocument(data,title){
  const mime=String(data).match(/^data:([^;,]+)/)?.[1]||'application/pdf';
@@ -5412,7 +5418,7 @@ function fileTxRows(){
 function fileDocStatusBadges(real){
  let badges='';
  if(real?.docGenerated)badges+='<span class="file-doc-status">✓ Makbuz hazır</span>';
- if(real?.docData)badges+='<span class="file-doc-status">✓ Belge yüklendi</span>';
+ if(real?.docData||real?.docDataRef)badges+='<span class="file-doc-status">✓ Belge yüklendi</span>';
  return badges;
 }
 function fileRecordCard(x){
@@ -5590,23 +5596,24 @@ function viewDecisionDocs(id){
   ${docs.map((f,i)=>`<div class="file-doc-row"><span>${i+1}. ${esc(f.docNo||f.name||'Belge')}<small style="display:block;color:var(--muted)">${esc(f.docNo||'Numara yok')}</small></span><button class="b o" onclick="openDataDoc('${id}',${i})">Görüntüle</button></div>`).join('')}
   <button class="b o" onclick="decisionDetail('${id}')">Geri</button></div>`;
 }
-function openDataDoc(id,index){
- const d=(S.decisions||[]).find(x=>x.id===id),f=d&&decisionDocs(d)[index];if(!f||!f.data)return;
- const mime=String(f.data).match(/^data:([^;,]+)/)?.[1]||f.mime||'application/pdf';
- const extension=mime==='application/pdf'?'pdf':({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/bmp':'bmp','image/heic':'heic','image/heif':'heif','image/avif':'avif'}[mime]||'img');
- const fileName=`${String(f.docNo||f.name||'karar-belgesi').replace(/\.(pdf|png|jpe?g|webp)$/i,'')}.${extension}`;
- if(window.AppartmanBackup?.isAndroid&&window.AppartmanBackup?.openDocumentAndView){
-  window.AppartmanBackup.openDocumentAndView(String(f.data),fileName,String(f.docNo||f.originalName||f.name||'Karar belgesi'),mime)
-   .catch(e=>appAlert('Karar belgesi yerel görüntüleyicide açılamadı: '+(e.message||'Cihazda uygun bir görüntüleyici bulunamadı.')));
-  return;
- }
- const old=document.getElementById('decisionDocPreview');old?.remove();
- const ov=document.createElement('div');ov.id='decisionDocPreview';ov.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(3,9,22,.96);display:flex;flex-direction:column;padding:12px;box-sizing:border-box';
- ov.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:white;padding:6px 2px 12px"><b>${esc(f.docNo||f.name||'Karar belgesi')}</b><div style="display:flex;gap:7px"><button id="decisionDocShare" style="padding:9px 12px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Paylaş</button><button id="decisionDocClose" style="padding:9px 15px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Kapat</button></div></div><iframe title="Karar belgesi" src="${f.data}" style="flex:1;width:100%;border:0;border-radius:10px;background:white"></iframe>`;
- document.body.appendChild(ov);ov.querySelector('#decisionDocClose').onclick=()=>ov.remove();ov.querySelector('#decisionDocShare').onclick=()=>{const name=f.name||f.fileName||'karar-belgesi.pdf';window.AppartmanBackup?.shareDataUrl?window.AppartmanBackup.shareDataUrl(f.data,name,name).catch(e=>appAlert('Belge paylaşılamadı: '+(e.message||'Tekrar deneyin.'))):openInAppDocument(f.data,name);};
+async function openDataDoc(id,index){
+ const d=(S.decisions||[]).find(x=>x.id===id),f=d&&decisionDocs(d)[index];if(!f)return;
+ const name=f.name||f.fileName||'karar-belgesi.pdf';
+ try{
+  const data=f.data||await window.__APPartmanReadDocument(f,'data');
+  const mime=String(data).match(/^data:([^;,]+)/)?.[1]||f.mime||'application/pdf';
+  const extension=mime==='application/pdf'?'pdf':({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/bmp':'bmp','image/heic':'heic','image/heif':'heif','image/avif':'avif'}[mime]||'img');
+  const fileName=`${String(f.docNo||f.name||'karar-belgesi').replace(/\\.(pdf|png|jpe?g|webp)$/i,'')}.${extension}`;
+  if(window.AppartmanBackup?.isAndroid&&window.AppartmanBackup?.openDocumentAndView){await window.AppartmanBackup.openDocumentAndView(String(data),fileName,String(f.docNo||f.originalName||f.name||'Karar belgesi'),mime);return;}
+  const old=document.getElementById('decisionDocPreview');old?.remove();
+  const ov=document.createElement('div');ov.id='decisionDocPreview';ov.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(3,9,22,.96);display:flex;flex-direction:column;padding:12px;box-sizing:border-box';
+  ov.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:white;padding:6px 2px 12px"><b>${esc(f.docNo||f.name||'Karar belgesi')}</b><div style="display:flex;gap:7px"><button id="decisionDocShare" style="padding:9px 12px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Paylaş</button><button id="decisionDocClose" style="padding:9px 15px;border:1px solid #73809a;border-radius:10px;background:#24334b;color:#fff">Kapat</button></div></div><iframe title="Karar belgesi" src="${data}" style="flex:1;width:100%;border:0;border-radius:10px;background:white"></iframe>`;
+  document.body.appendChild(ov);ov.querySelector('#decisionDocClose').onclick=()=>ov.remove();
+  ov.querySelector('#decisionDocShare').onclick=async()=>{try{if(window.AppartmanBackup?.shareDataUrl)await window.AppartmanBackup.shareDataUrl(data,name,name);else openInAppDocument(data,name);}catch(e){appAlert('Belge paylaşılamadı: '+(e.message||'Tekrar deneyin.'));}};
+ }catch(e){appAlert('Karar belgesi açılamadı: '+(e.message||'Dosya okunamadı.'));}
 }
 function expenseDetailActions(id,real){
- const hasUploaded=!!real?.docData,hasReceipt=!!real?.docGenerated;
+ const hasUploaded=!!(real?.docData||real?.docDataRef),hasReceipt=!!real?.docGenerated;
  const documentAction=hasUploaded
   ? `<button class="b" type="button" onclick="txOpenDoc(S.tx.find(y=>y.id==='${id}'))">Belge görüntüle</button>`
   : `<div class="expense-doc-upload"><button class="file-pick" type="button" id="fileExpensePick">＋ Dosya seç</button><input id="fileExpenseInput" type="file" accept="application/pdf,image/*" hidden><div class="file-picked-note" id="expenseFileName">Henüz dosya seçilmedi</div></div>`;
@@ -5616,7 +5623,7 @@ function expenseDetailActions(id,real){
  return `<div class="expense-actions-top">${documentAction}${receiptAction}</div>`;
 }
 function bindExpenseFilePicker(real){
- if(real?.docData)return;
+ if(real?.docData||real?.docDataRef)return;
  const input=document.getElementById('fileExpenseInput');
  const button=document.getElementById('fileExpensePick');
  if(button&&input)button.onclick=async()=>{
@@ -5635,7 +5642,7 @@ function fileRecordDetail(id,type){
   return;
  }
  const isExpense=x.type==='gider';
-  const hasUploaded=!!(real&&real.docData),hasReceipt=!!(real&&real.docGenerated);
+  const hasUploaded=!!(real&&(real.docData||real.docDataRef)),hasReceipt=!!(real&&real.docGenerated);
  const title=type==='gelir'?(x.auto?'Tahsilat':'Gelir'):'Gider';
  let actions='';
  if(isExpense){
@@ -5771,7 +5778,7 @@ async function generateFileDocument(id,isAuto,previewOnly){
  const real=S.tx.find(y=>y.id===id)||S.pays.find(y=>y.id===id);if(!real){appAlert('İşlem kaydı bulunamadı.');return;}
  if(window.__receiptBusy)return;
  const addressTemplate=isAuto||x.type!=='gider';
- const alreadyCreated=!!(real.docGenerated&&real.receiptImageData&&(!addressTemplate||real.receiptTemplateVersion===2));
+ const alreadyCreated=!!(real.docGenerated&&(real.receiptImageData||real.receiptImageRef)&&(!addressTemplate||real.receiptTemplateVersion===2));
  if(!alreadyCreated&&!real.docGenerated){openAppConfirm('Makbuz oluşturulacak','Makbuz oluşturulacak. Devam edilsin mi?',()=>generateFileDocumentConfirmed(id,isAuto,previewOnly));return;}
  return generateFileDocumentConfirmed(id,isAuto,previewOnly);
 }
@@ -5793,7 +5800,7 @@ async function generateFileDocumentConfirmed(id,isAuto,previewOnly){
  const kind=isAuto?'THS':x.type==='gider'?'GDR':'GLR';
  const label=kind==='THS'?'Tahsilat':kind==='gider'?'Gider':'Gelir';
  const addressTemplate=kind==='THS'||kind==='GLR';
- const existing=!!(real.docGenerated&&real.receiptImageData&&(!addressTemplate||real.receiptTemplateVersion===2));
+ const existing=!!(real.docGenerated&&(real.receiptImageData||real.receiptImageRef)&&(!addressTemplate||real.receiptTemplateVersion===2));
  window.__receiptBusy=true;
  const loader=document.createElement('div');loader.id='receiptBuildLoader';
  loader.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(3,9,22,.82);display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center';
@@ -5805,7 +5812,7 @@ async function generateFileDocumentConfirmed(id,isAuto,previewOnly){
   let receiptNo=real.receiptDocNo||(real.docGenerated?real.docNo:null);
   if(!receiptNo){receiptNo=nextPermanentDocNo(kind,year,rows);real.receiptDocNo=receiptNo;}
   let png,dataUrl;
-  if(existing){dataUrl=real.receiptImageData;png=await (await fetch(dataUrl)).blob();}
+  if(existing){dataUrl=real.receiptImageData||await window.__APPartmanReadDocument(real,'receiptImageData');png=await (await fetch(dataUrl)).blob();}
   else{png=await receiptImageData(x,kind,receiptNo);if(!png)throw new Error('Makbuz görseli oluşturulamadı.');dataUrl=await receiptBlobToDataUrl(png);real.docGenerated=true;real.receiptImageData=dataUrl;real.receiptImageName=receiptNo+'.png';if(addressTemplate)real.receiptTemplateVersion=2;if(window.__APPartmanExternalizeDocuments)await window.__APPartmanExternalizeDocuments(S);if(save()===false)throw new Error('Makbuz uygulama içi arşive kaydedilemedi.');try{await saveReceiptToDownloads(dataUrl,receiptNo+'.png');appToast(appSavedPath(receiptNo+'.png'));}catch(saveErr){appAlert(saveErr.message||'Makbuz dosyaya kaydedilemedi.');}refreshGeneratedDocumentUI(id,isAuto);}
   loader.remove();
   const previewUrl=URL.createObjectURL(png),file=new File([png],receiptNo+'.png',{type:'image/png'});
@@ -6310,6 +6317,19 @@ function openBackupRestoreConfirm(payload){
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
  document.body.appendChild(overlay);
 }
+function showDataRecoveryPrompt(){
+ if(!window.__APPartmanRecoveryPending||document.getElementById('appDataRecoveryModal'))return;
+ const overlay=document.createElement('div');overlay.id='appDataRecoveryModal';overlay.className='backup-modal-backdrop';
+ overlay.innerHTML=`<div class="backup-modal" role="dialog" aria-modal="true" aria-labelledby="appDataRecoveryTitle">
+ <div class="backup-modal-icon">!</div><h2 id="appDataRecoveryTitle">Uygulama verisi okunamadı</h2>
+ <p>Mevcut kayıt dosyası bozuk veya okunamıyor. Ham veri ayrı bir kurtarma anahtarına kopyalandı; mevcut kayıtların üzerine yazılmadı.</p>
+ <p><strong>Son yedekten dönmek ister misiniz?</strong></p>
+ <div class="backup-modal-actions"><button type="button" onclick="dismissDataRecoveryPrompt()">Şimdilik bekle</button><button class="danger" type="button" onclick="selectRecoveryBackup()">Yedekten Dön</button></div>
+ </div>`;
+ document.body.appendChild(overlay);
+}
+function dismissDataRecoveryPrompt(){document.getElementById('appDataRecoveryModal')?.remove();showBackupMessage('Kurtarma tamamlanana kadar kayıt işlemleri kilitlidir. Yedekleme menüsünden daha sonra geri yükleyebilirsiniz.','error');}
+function selectRecoveryBackup(){document.getElementById('appDataRecoveryModal')?.remove();selectAppBackup();}
 function restoreStorageSnapshot(storage,snapshot){
  const keys=['apt',PROJECTS_KEY,DOC_SEQ_STORAGE_KEY];
  keys.forEach(k=>storage.removeItem(k));
