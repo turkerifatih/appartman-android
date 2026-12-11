@@ -165,3 +165,23 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] PNG/JPG/PDF gider belgeleri ve makbuzlar aynı APT-GDR sırasını kullanıyor; eski belge numaraları değişmiyor.
 - [ ] Yeni açılış bakiyesi yalnızca bir APT-GLR makbuzu üretiyor; yeniden giriş veya görüntüleme yeni makbuz üretmiyor.
 - [ ] Karşılama, dosya izni pencereleri ve QR görünümü önceki onaylı tasarımlarında kalıyor.
+
+
+## 11 Aralık 2026 — Y1 / Y2 / Y3 geliştirme kapsamı
+
+Teknik uygulama şartnamesi: [APPartman 2.1.2 — Y1/Y2/Y3 teknik uygulama paketi](Y1_Y2_Y3_TEKNIK_UYGULAMA_PAKETI.md).
+
+- [ ] Y1: Base64 belge içeriklerini doğrulamalı migration ile dosya deposuna taşı; state içinde yalnızca dosya referansı ve metadata tut.
+- [ ] Y1: Belge içeriğini talep üzerine oku; açılışta tüm belge arşivini belleğe yükleme.
+- [ ] Y1: Migration kesintisi, depolama hatası, yinelenen çalışma ve eski yedekten belge geri yükleme senaryolarını test et.
+- [ ] Y2: Sürümlü manifest, SHA-256 bütünlük kontrolü ve büyük yedekler için akışlı okuma/yazma uygula.
+- [ ] Y2: Ana veri, projeler, belgeler, makbuzlar ve kalıcı sayaçları yedeğe dahil et.
+- [ ] Y2: Geri yükleme öncesi doğrulanmış güvenlik kopyası al; geçici alanda doğrulama bitmeden canlı veriyi değiştirme.
+- [ ] Y2: Eski yedek biçimlerini adapter ile destekle; bozuk/bilinmeyen sürümü mevcut veriye dokunmadan reddet.
+- [ ] Y3: Bozuk JSON/şema durumunda ham veriyi koru; boş state'i sessizce kalıcılaştırma.
+- [ ] Y3: Karantina, teknik log, kullanıcı onaylı kurtarma ve son sağlam yedekten dönüş akışını uygula.
+- [ ] Y3: Hatalı tek belge kaydının tüm uygulama verisini sıfırlamadığını doğrula.
+- [ ] Entegrasyon: Y1 dosya deposu ile Y2 yedek/geri yükleme akışını uçtan uca test et.
+- [ ] Android cihaz: büyük arşiv, depolama doluluğu, SAF izin iptali, bozuk yedek, bozuk ana kayıt ve uygulamanın işlem ortasında kapanması senaryolarını doğrula.
+
+**Kapsam dışı:** test/üretim yapılandırmalarının değiştirilmesi. Bu maddeler plan ve test kapsamıdır; kod ve APK doğrulaması tamamlanmadan tamamlandı sayılmaz.
