@@ -250,7 +250,7 @@ window.__APPartmanCreateBackupDocuments = async (state, backupName) => {
     if (!encoded) throw new Error(`Yedek belgesi okunamadı: ${item.name}`);
     const fileName = `${String(index + 1).padStart(5, '0')}-${item.name}`;
     await window.AppartmanBackup.saveBackupDocument(backupName, fileName, encoded, item.mimeType);
-    manifest.push({ path: item.path, fileName, mimeType: item.mimeType, originalName: item.name });
+    manifest.push({ path: item.path, fileName, mimeType: item.mimeType, originalName: item.name, sizeBytes: Math.floor(encoded.length * 3 / 4) });
   }
   return manifest;
 };
