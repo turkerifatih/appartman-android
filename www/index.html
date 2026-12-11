@@ -6364,12 +6364,15 @@ function showDataRecoveryPrompt(){
  <div class="backup-modal-icon">!</div><h2 id="appDataRecoveryTitle">Uygulama verisi okunamadı</h2>
  <p>Mevcut kayıt dosyası bozuk veya okunamıyor. ${window.__APPartmanRecoveryRawSaved?'Ham veri ayrı kurtarma anahtarına kopyalandı.':'Ham verinin ayrı kopyası oluşturulamadı; mevcut apt anahtarı korunuyor.'} Mevcut kayıtların üzerine yazılmayacak.</p>
  <p><strong>Son yedekten dönmek ister misiniz?</strong></p>
- <div class="backup-modal-actions"><button type="button" onclick="dismissDataRecoveryPrompt()">Şimdilik bekle</button><button class="danger" type="button" onclick="selectRecoveryBackup()">Yedekten Dön</button></div>
+ <div class="backup-modal-actions"><button type="button" onclick="dismissDataRecoveryPrompt()">Şimdilik bekle</button><button class="danger" type="button" ${window.__APPartmanRecoveryRawSaved?'':'disabled'} onclick="selectRecoveryBackup()">Yedekten Dön</button></div>
  </div>`;
  document.body.appendChild(overlay);
 }
 function dismissDataRecoveryPrompt(){document.getElementById('appDataRecoveryModal')?.remove();showBackupMessage('Kurtarma tamamlanana kadar kayıt işlemleri kilitlidir. Yedekleme menüsünden daha sonra geri yükleyebilirsiniz.','error');}
-function selectRecoveryBackup(){document.getElementById('appDataRecoveryModal')?.remove();selectAppBackup();}
+function selectRecoveryBackup(){
+ if(!window.__APPartmanRecoveryRawSaved){showBackupMessage('Ham veri için kalıcı kurtarma kopyası oluşturulamadı. Depolama alanı açıp uygulamayı yeniden başlatın; güvenli geri yükleme şu an engellendi.','error');return;}
+ document.getElementById('appDataRecoveryModal')?.remove();selectAppBackup();
+}
 function restoreStorageSnapshot(storage,snapshot){
  const keys=['apt',PROJECTS_KEY,DOC_SEQ_STORAGE_KEY];
  keys.forEach(k=>storage.removeItem(k));
@@ -6394,6 +6397,7 @@ async function performBackupRestore(){
  if(!overlay||!btn||btn.disabled||!overlay._payload)return;
  const payload=overlay._payload;
  try{
+  if(window.__APPartmanRecoveryPending&&!window.__APPartmanRecoveryRawSaved)throw new Error('Ham veri için kalıcı kurtarma kopyası oluşturulamadı; güvenli geri yükleme engellendi.');
   const safetyLocation=window.__APPartmanRecoveryPending?'ayrı anahtarda korunan ham veri kopyası':await createPreRestoreSafetyCopy();const nextState=JSON.stringify(migrateState(payload.data.apt));
   const nextProjects=JSON.stringify(payload.data.projects);
   // Önce yeni durumun tüm parçalarını bellekte hazırla; kalıcı yazım tek işlem gibi yürütülür.
