@@ -53,7 +53,7 @@ Ayrıntılı manuel kontrol listesi TEST_PLANI.md içinde O1–O4 ve E1–E3 ba�
 
 ## Teslim durumu
 - Kaynak dosya güncellendi.
-- JavaScript sözdizimi kontrolü ve gerçek işlev testleri bu commit için ayrıca doğrulanmalıdır.
+- Inline JavaScript sözdizimi kontrolü başarılıdır (3 inline script bloğu parse edildi); gerçek işlev testleri ayrıca doğrulanmalıdır.
 - GitHub Actions çalıştırılmadı.
 - Yeni APK üretilmedi.
 - Android cihaz testleri bekliyor.
