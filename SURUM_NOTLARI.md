@@ -1,3 +1,18 @@
+# APPartman 2.2.2 — #123 tabanlı düzeltmeler
+
+- Başlangıç commit'i: GitHub Actions #123 (`3385e4a59c9b46c8355971e63b159d6b05ea6f31`). TEST 16.2.6 kararlı kaynak dalı temel alınmamıştır.
+- Ana sayfa alacak tutarı, her daire için anapara borcu + gecikme tazminatı toplamı üzerinden hesaplanır; Raporlar ile aynı tutarı göstermelidir.
+- Hesap Hareketleri yıl filtresi varsayılanı Tüm yıllar olarak ayarlanmıştır.
+- Gelir/gider silme ve tahsilat geri alma onayları, onay kutulu ortak onay penceresini kullanır. Onaydan sonra mevcut Geri Al bildirimiyle işlem geri yüklenebilir.
+
+## Test
+- [ ] Ana sayfa Alacak ve Raporlar Alacaklar Bakiyesi aynı olmalı; gecikme tazminatı dâhil olmalı.
+- [ ] Hesap Hareketleri ilk açılışında Yıl = Tüm yıllar olmalı.
+- [ ] Gelir silme, gider silme, tahsilat geri alma: onay kutusu işaretlenmeden işlem gerçekleşmemeli.
+- [ ] Onay sonrası Geri Al bildirimi ilgili kayıtları ve bakiyeleri geri yüklemeli.
+
+---
+
 # APPartman 2.2.1 — O1 / O2 / E1 düzeltmeleri
 
 - O1: Ana sayfa Toplam Alacak ve Raporlar Alacaklar Bakiyesi tek bir ortak hesap fonksiyonuna bağlandı. Gecikme tazminatı toplamın içindedir; iki ekranın farklı hesaplama yolu kullanması engellendi.
