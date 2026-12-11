@@ -6,22 +6,29 @@
 - Test applicationId: `com.appartman.mobile.test`
 - APK adı: `APPartman.apk`
 
-## Kullanıcı talebi
+## Önceden onaylanan düzenleme
 Gider Detayı penceresinde:
 - İlk satırın solunda Dosya seç / Belge görüntüle,
 - İlk satırın sağında Makbuz oluştur / Makbuzu görüntüle,
 - İkinci satırda tam genişlikte Kapat düğmesi.
+- Üstteki iki eylem eşit genişlik ve yüksekliktedir; dosya seçilmeden ve seçildikten sonra aynı yerleşim korunur.
 
-Her iki üst eylem aynı genişlikte ve aynı yükseklikte olacak. Dosya yüklenmeden ve yüklendikten sonraki görünüm aynı yerleşimi koruyacak.
+## 2.1.1 geliştirme paketi — Y1 / Y2 / Y3
+- **Y1:** Base64 belge içerikleri dosya alanına taşınır; açılışta bütün belgeler belleğe yüklenmez. Gider eki, karar eki ve makbuz içeriği yalnızca ihtiyaç anında okunur.
+- **Y2:** Yedek sınırı 250 MB'a çıkarılır. Belge dosyaları her yedeğe ait ayrı `<yedek-adı>_Belgeler` klasöründe saklanır; JSON dosyası manifest ve referansları tutar. Yedek ekranında toplam boyut gösterilir. Eski v4 yedek uyumluluğu korunur.
+- **Y3:** Bozuk `apt` verisi ayrı kurtarma anahtarına kopyalanır; “Son yedekten dönmek ister misiniz?” ekranı açılır. Kurtarma tamamlanana kadar normal kayıt işlemleri engellenir.
 
 ## Kapsam ve koruma
-- Yalnızca gider detayındaki eylem HTML yerleşim sarmalayıcısı ve CSS güncellendi.
-- Dosya seçme, belge görüntüleme, makbuz oluşturma/görüntüleme, veri kayıtları ve numaralandırma işlevleri değiştirilmedi.
-- Gelir/tahsilat makbuzları, gider makbuzu içeriği, raporlar ve diğer ekranlara dokunulmadı.
-- `source-original/APPartman-2.1.0.html` kararlı kaynak kopyası değiştirilmedi.
+- Önceden yapılmış Gider Detayı buton yerleşimi korunmuştur.
+- `source-original/APPartman-2.1.0.html` kararlı kaynak kopyasına dokunulmamıştır.
+- Uygulama sürüm adı ve versionCode değiştirilmemiştir.
+- Geliştirmeler `development/2.1.1` dalında tutulur.
 
-## Doğrulama
-GitHub Actions Android test APK derlemesi tamamlandığında run ve artifact bilgileri eklenecek. Gerçek cihazda üç gider detayı durumu ayrıca kontrol edilmelidir:
-1. Henüz dosya seçilmemiş ve makbuz oluşturulmamış.
-2. Belge yüklenmiş, makbuz oluşturulmamış.
-3. Belge ve makbuz oluşturulmuş.
+## Doğrulama durumu
+- Kaynak JavaScript sözdizimi kontrolü: başarılı.
+- Android/Kotlin derlemesi: yapılmadı.
+- GitHub Actions: kullanıcı talebi doğrultusunda çalıştırılmadı.
+- Yeni APK: üretilmedi.
+- Gerçek cihaz testleri: bekliyor.
+
+**APK tabanıyla ilgili not:** Yüklenen `APPartman-2.1.1-test.apk` içindeki Android paketi 2.1.1 teslimi olarak etiketlenmiş olsa da gömülü web uygulaması HTML başlıklarında 2.1.0 yazmaktadır. Bu nedenle bu commit henüz APK içine paketlenmiş değildir; yeni APK ancak kullanıcı onayıyla sonraki aşamada üretilecektir.
