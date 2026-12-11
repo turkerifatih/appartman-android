@@ -1,3 +1,25 @@
+# APPartman 2.2.0 — Test planı
+
+**Sürüm:** `2.2.0` · **Android versionCode:** `22000` · **Test paketi:** `com.appartman.mobile.test` · **Artefakt:** `APPartman-2.2.0-test-APK`
+
+## 2.2.0 doğrulama sırası
+
+1. Kurulum ve açılış: uygulama açılıyor mu; daireler ve mevcut veriler doğru mu?
+2. O1: Ana sayfa Toplam Alacak ile rapor Alacaklar Bakiyesi, gecikme tazminatı dâhil eşit mi?
+3. O2: Rapor kartlarının üst/alt sıra düzeni ve dönem gelir-gider farkı doğru mu?
+4. O3: Paylaşım iptalinde modal yerine Toast gösteriliyor mu?
+5. O4: Gelir, gider, tahsilat ve borçlandırmada boş, sıfır, negatif ve geçersiz tutarlar reddediliyor mu?
+6. E1: Son yedek tarihi, toplam boyut ve belge sayısı doğru mu?
+7. E2: Aynı daire/tutar/tarihte ikinci tahsilatta onay soruluyor mu?
+8. E3: Gelir/gider, tahsilat ve borç kartı silme işlemleri geri alınabiliyor mu?
+9. Y1: Belgeler/makbuzlar ekleniyor, açılıyor ve paylaşılıyor mu; çok belgede performans nasıl?
+10. Y2: Normal yedekleme/geri yükleme, 25 MB üzeri yedek ve ek belgeler doğru çalışıyor mu?
+11. Y3: Yalnızca izole test verisinde bozuk veri kurtarma ekranı geliyor mu; veri sessizce sıfırlanmıyor mu?
+
+**Güvenlik:** Y3 senaryosunu gerçek kullanıcı verisiyle denemeyin. Önce uygulama içinden yedek alın ve yedeğin uygulama dışındaki konumda açılabildiğini doğrulayın.
+
+---
+
 ## 9 Aralık 2026 — yeni kaynak düzeltme paketi
 
 Aşağıdaki otomatik kaynak kontrolleri bu teslimde yapıldı:
