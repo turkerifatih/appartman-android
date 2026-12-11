@@ -6175,7 +6175,7 @@ function backupIntegrityValue(value){
 }
 function sealAppBackup(payload){payload.integrity={algorithm:'fnv2-integrity',value:backupIntegrityValue({format:payload.format,version:payload.version,createdAt:payload.createdAt,appName:payload.appName,data:payload.data})};return payload;}
 function downloadBackupSnapshot(payload,fileName,message){
- const json=JSON.stringify(payload);if(json.length>BACKUP_MAX_BYTES)throw new Error('Yedek dosyası 250 MB sınırını aşıyor.');
+ const json=JSON.stringify(payload);if(new Blob([json]).size>BACKUP_MAX_BYTES)throw new Error('Yedek dosyası 250 MB sınırını aşıyor.');
  const blob=new Blob([json],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  if(message)showBackupMessage(message,'success');return true;
@@ -6329,6 +6329,7 @@ async function loadNativeAppBackup(index){
  try{
   const raw=await window.AppartmanBackup.readBackup(String(item.name));
   if(!raw)throw new Error('Yedek dosyası okunamadı.');
+  if(new Blob([raw]).size>BACKUP_MAX_BYTES)throw new Error('Yedek dosyası 250 MB sınırını aşıyor.');
   const payload=validateAppBackupPayload(JSON.parse(raw));
   overlay.remove();openBackupRestoreConfirm(payload,String(item.name));
  }catch(e){showBackupMessage(e.message||'Yedek dosyası açılamadı.','error');}
