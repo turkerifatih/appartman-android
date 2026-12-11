@@ -307,3 +307,10 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] E1: Borç kartı silindiğinde Geri Al ile kart/plan dönemi geri gelir.
 - [ ] E1: Geri alma kaydedilemezse kullanıcıya hata gösterilir ve veri tutarsız bırakılmaz.
 - [ ] Not: Eski yedekten gelen tahsilat kaydına özgü Dosyalar/makbuz kalıntısı vakası bu sürüm kapsamı dışındadır; sonraki sürümde yeniden test edilecektir.
+
+
+## APPartman 2.2.2 — GitHub Actions #123 tabanlı doğrulama
+- [ ] Ana sayfa Alacak, Raporlar Alacaklar Bakiyesiyle eşit; gecikme tazminatı dâhil.
+- [ ] Hesap Hareketleri yıl filtresi varsayılan Tüm yıllar.
+- [ ] Gelir/gider silme ve tahsilat geri alma işlemlerinde onay kutulu ortak onay penceresi.
+- [ ] Onay sonrası Geri Al bildirimiyle işlem ve ilgili bakiyeler geri yükleniyor.
