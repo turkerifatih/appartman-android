@@ -31,4 +31,4 @@ Gider Detayı penceresinde:
 - Yeni APK: üretilmedi.
 - Gerçek cihaz testleri: bekliyor.
 
-**APK tabanıyla ilgili not:** Yüklenen `APPartman-2.1.1-test.apk` içindeki Android paketi 2.1.1 teslimi olarak etiketlenmiş olsa da gömülü web uygulaması HTML başlıklarında 2.1.0 yazmaktadır. Bu nedenle bu commit henüz APK içine paketlenmiş değildir; yeni APK ancak kullanıcı onayıyla sonraki aşamada üretilecektir.
+**APK tabanıyla ilgili not:** Yüklenen `APPartman-2.1.1-test.apk` içindeki Android paketi 2.1.1 teslimi olarak etiketlenmiş olsa da gömülü web uygulamasının başlığı 2.1.0 yazmaktadır. GitHub geliştirme ağacında HTML başlığı ve paket açıklaması 2.1.1 olarak hizalandı. Bu kaynak değişiklikleri henüz APK içine paketlenmemiştir; yeni APK ancak kullanıcı onayıyla sonraki aşamada üretilecektir.
