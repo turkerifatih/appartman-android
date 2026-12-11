@@ -209,3 +209,59 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] GitHub Actions çalıştırılmadı (kullanıcı talebi).
 - [ ] Yeni APK üretilmedi.
 - [ ] Gerçek Android cihazda Y1/Y2/Y3 işlev testleri yapılmadı.
+
+
+## APPartman 2.1.1 — O1 / O2 / O3 / O4 / E1 / E2 / E3 geliştirmeleri
+
+### O1 — Alacak bakiyesi tutarlılığı
+- [ ] Gecikme tazminatı kapalıyken ana sayfa Toplam Alacak ve rapor Alacaklar Bakiyesi eşit.
+- [ ] Gecikme tazminatı açıkken tahakkuk etmiş tutarlar iki ekrana da aynı şekilde dâhil edilir.
+- [ ] Önceden yansıtılmış ve tahsil edilmiş gecikme tazminatı iki ekranda da mükerrer sayılmaz.
+- [ ] Birden fazla daire ve borç türü bulunan örnek veriyle karşılaştırma yapılır.
+
+### O2 — Rapor kartları
+- [ ] Üst sıra Tahsil Edilen Gelir ve Kaydedilen Gider olarak görünür.
+- [ ] Alt sıra sol Dönem Gelir-Gider Farkı, sağ Alacaklar Bakiyesi olarak görünür.
+- [ ] Aylık, yıllık ve tüm zamanlar filtrelerinde gelir-gider farkı seçili rapor döneminden hesaplanır.
+- [ ] Kasa bakiyesi dönemsel fark yerine kullanılmaz; kasa ve dönem farkı birbirine karışmaz.
+- [ ] Mevcut rapor kartı tasarımı ve mobil yerleşim korunur.
+
+### O3 — Paylaşım iptali
+- [ ] Android paylaşım penceresi kullanıcı tarafından kapatıldığında modal uyarı açılmaz.
+- [ ] “Paylaşım iptal edilmiştir” mesajı ortak Toast bildirimi olarak görünür.
+- [ ] Gerçek paylaşım hataları hata mesajı olarak gösterilmeye devam eder.
+
+### O4 — Tutar doğrulama
+- [ ] Gelir ve gider kaydında boş, sıfır, negatif ve çözümlenemeyen tutarlar reddedilir.
+- [ ] Tahsilat ve borçlandırma tutarlarında aynı doğrulama uygulanır.
+- [ ] Türkçe sayı biçimleri (ör. 1.250,50) ve noktalı ondalık girişler doğru çözülür.
+- [ ] Kuruş hassasiyeti iki basamakla korunur; geçersiz değer 0'a dönüşmez.
+- [ ] Mevcut kayıtların ve raporların hesaplama sonuçları değişmez.
+
+### E1 — Yedek bilgi satırı
+- [ ] Yedek ekranında son başarılı yedek tarihi, toplam boyutu ve belge sayısı gösterilir.
+- [ ] JSON ve ayrı belge dosyalarının toplam boyutu hesaplamaya dâhildir.
+- [ ] Eski yedek bilgisinde belge sayısı alanı yoksa ekran hata vermeden mevcut kayıt sayısını kullanır.
+- [ ] Yeni yedek alındığında tarih, boyut ve belge sayısı güncellenir.
+
+### E2 — Çift tahsilat uyarısı
+- [ ] Aynı daire, aynı tutar ve aynı tarihte daha önce tahsilat varsa “Yine de kaydetmek istiyor musunuz?” sorusu gösterilir.
+- [ ] Kullanıcı vazgeçerse yeni tahsilat oluşmaz.
+- [ ] Kullanıcı onaylarsa ikinci kayıt bilinçli olarak oluşturulur.
+- [ ] Farklı daire, tutar veya tarihteki kayıtlar gereksiz uyarı üretmez.
+- [ ] İptal edilmiş tahsilatlar aktif mükerrer kontrolünü tetiklemez.
+
+### E3 — Silme sonrası geri alma
+- [ ] Gelir/gider kaydı silindikten sonra “Geri al” bildirimi gösterilir.
+- [ ] Bildirim süresi içinde geri alındığında kayıt ve ilişkili iade kaydı geri gelir.
+- [ ] Borç kartı silme işleminde geri al seçeneği silinen dönem kartı değişikliklerini geri yükler.
+- [ ] Tahsilat kaydı silme akışında geri al seçeneği kaydı eski sırasına ekler.
+- [ ] Geri alma başarısız olursa kullanıcıya açık hata bildirimi verilir.
+- [ ] Bildirim süresi dolduğunda kayıt silinmiş olarak kalır.
+
+### Paket doğrulama durumu
+- [ ] Kaynak değişiklikleri sonrası inline JavaScript sözdizimi kontrolü.
+- [ ] Android/Kotlin derlemesi yapılmadı.
+- [ ] GitHub Actions çalıştırılmadı (kullanıcı talebi).
+- [ ] Yeni APK üretilmedi.
+- [ ] Gerçek Android cihaz testleri bekliyor.
