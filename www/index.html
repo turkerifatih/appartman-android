@@ -6178,8 +6178,8 @@ function downloadBackupSnapshot(payload,fileName,message){
 async function createPreRestoreSafetyCopy(){
  const name='appartman-geri-yukleme-oncesi-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
  const snapshot=await prepareBackupPayload(name),json=JSON.stringify(snapshot);
- if(window.AppartmanBackup&&typeof window.AppartmanBackup.saveBackup==='function'){await window.AppartmanBackup.saveBackup(json,name);if(window.AppartmanBackup.publishBackup)await window.AppartmanBackup.publishBackup(json,name);rememberBackupInfo(json);return 'Telefon/APPartman klasörüne';}
- downloadBackupSnapshot(snapshot,name);rememberBackupInfo(json);return 'İndirilenler klasörüne';
+ if(window.AppartmanBackup&&typeof window.AppartmanBackup.saveBackup==='function'){await window.AppartmanBackup.saveBackup(json,name);if(window.AppartmanBackup.publishBackup)await window.AppartmanBackup.publishBackup(json,name);rememberBackupInfo(json,payload);return 'Telefon/APPartman klasörüne';}
+ downloadBackupSnapshot(snapshot,name);rememberBackupInfo(json,payload);return 'İndirilenler klasörüne';
 }
 const DOC_SEQ_STORAGE_KEY='appartman_permanent_doc_seq_v1';
 function readPermanentDocSequences(){
@@ -6237,8 +6237,9 @@ function formatBackupSize(bytes){
  if(n<1024*1024)return (n/1024).toFixed(1)+' KB';
  return (n/(1024*1024)).toFixed(2)+' MB';
 }
-function rememberBackupInfo(json){
- const sizeBytes=new Blob([json]).size;
+function rememberBackupInfo(json,payload){
+ const documentBytes=(payload?.data?.documents||[]).reduce((total,item)=>total+(Number(item.sizeBytes)||0),0);
+ const sizeBytes=new Blob([json]).size+documentBytes;
  try{localStorage.setItem('appartman_last_backup_info_v1',JSON.stringify({sizeBytes,createdAt:new Date().toISOString()}));}catch(e){}
  const node=document.getElementById('backupSizeInfo');if(node)node.textContent='Son yedek boyutu: '+formatBackupSize(sizeBytes);
 }
@@ -6255,13 +6256,13 @@ async function createAppBackup(){
   // Android: keep a private recovery copy and publish the user-visible copy into Telefon/APPartman.
   if(window.AppartmanBackup&&typeof window.AppartmanBackup.saveBackup==='function'){
    await window.AppartmanBackup.saveBackup(json,fileName);
-   rememberBackupInfo(json);
+   rememberBackupInfo(json,payload);
    if(window.AppartmanBackup.publishBackup){try{const result=await window.AppartmanBackup.publishBackup(json,fileName);showBackupMessage((result?.displayPath||'Telefon/APPartman')+' klasörüne kaydedildi: '+fileName,'success')}catch(exportError){showBackupMessage('Güvenli kopya uygulama alanında saklandı; Telefon/APPartman dışa aktarımı tamamlanamadı: '+(exportError.message||'Depolama hatası'),'error');return}}else showBackupMessage('Yedek uygulama alanına kaydedildi: '+fileName,'success');
     return;
   }
   // Tarayıcı fallback: Android'in Appartman klasörüne yazıldığı varsayılmaz.
   downloadBackupSnapshot(payload,fileName,'Yedek indirme işlemi başlatıldı. Dosyanın kaydedildiği konumu İndirilenler bölümünden kontrol edin.');
-  rememberBackupInfo(json);
+  rememberBackupInfo(json,payload);
  }catch(e){showBackupMessage(e.message||'Yedek oluşturulamadı.','error');}
 }
 function appSavedPath(fileName){return 'APPartman dosyası kaydedildi: '+String(fileName||'dosya');}
@@ -6288,7 +6289,7 @@ function validateAppBackupPayload(payload){
  if(payload.data.documents!==undefined){
   if(!Array.isArray(payload.data.documents)||payload.data.documents.length>100000)throw new Error('Yedek belge listesi geçersiz.');
   for(const item of payload.data.documents){
-   if(!item||typeof item!=='object'||typeof item.path!=='string'||!/^appartman\\/documents\\/[A-Za-z0-9._/-]+$/.test(item.path)||typeof item.fileName!=='string'||!/^[A-Za-z0-9._-]{1,160}$/.test(item.fileName))throw new Error('Yedek belge referansı geçersiz.');
+   if(!item||typeof item!=='object'||typeof item.path!=='string'||!item.path.startsWith('appartman/documents/')||!item.path.split('/').every(part=>part&&part!=='.'&&part!=='..')||typeof item.fileName!=='string'||!/^[A-Za-z0-9._-]{1,160}$/.test(item.fileName))throw new Error('Yedek belge referansı geçersiz.');
   }
  }
  if(payload.integrity){if(payload.integrity.algorithm!=='fnv2-integrity'||typeof payload.integrity.value!=='string')throw new Error('Yedek bütünlük bilgisi tanınmıyor.');const expected=backupIntegrityValue({format:payload.format,version:payload.version,createdAt:payload.createdAt,appName:payload.appName,data:payload.data});if(expected!==payload.integrity.value)throw new Error('Yedek dosyasının bütünlük kontrolü başarısız. Dosya bozulmuş veya değiştirilmiş olabilir.');}
@@ -6792,8 +6793,8 @@ function renderSettingsPage(){
 }
 /* güvenlik ve otomatik yedek (yalnızca APK içinde) */
 function _bkName(tag){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'appartman-'+tag+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json'}
-async function safetyBackup(tag){try{await window.__APPartmanReady;if(window.__APPartmanRecoveryPending)return false;const b=window.AppartmanBackup;if(!b||typeof b.saveBackup!=='function')throw new Error('Backup service is unavailable.');const name=_bkName('guvenlik-'+tag),payload=await prepareBackupPayload(name),json=JSON.stringify(payload),saved=await b.saveBackup(json,name);rememberBackupInfo(json);if(window.AppartmanNative&&saved?.publicSaved===false&&b.publishBackup)await b.publishBackup(json,name);showBackupMessage('Güvenlik yedeği Telefon/APPartman klasörüne kaydedildi.','success');return true}catch(e){showBackupMessage('Güvenlik yedeği oluşturulamadı: '+(e.message||'Depolama hatası'),'error');return false}}
-async function autoBackupIfDue(){try{await window.__APPartmanReady;if(window.__APPartmanRecoveryPending)return;const b=window.AppartmanBackup;if(S.cfg.autoBackup===false||!S.units.length)return;if(!b||typeof b.saveBackup!=='function')throw new Error('Backup service is unavailable.');const last=S.cfg.lastAutoBackup||'';if(last&&lateFeeDateDays(last,td())<1)return;const name=_bkName('otomatik'),payload=await prepareBackupPayload(name),json=JSON.stringify(payload),saved=await b.saveBackup(json,name);rememberBackupInfo(json);if(window.AppartmanNative&&saved?.publicSaved===false)throw new Error('Yedek yalnızca uygulama alanında kaldı. Önce Yedekle / Yedekten Al bölümünden Telefon/APPartman klasörünü seçin.');S.cfg.lastAutoBackup=td();save()}catch(e){showBackupMessage('Otomatik yedek oluşturulamadı: '+(e.message||'Depolama hatası'),'error')}}
+async function safetyBackup(tag){try{await window.__APPartmanReady;if(window.__APPartmanRecoveryPending)return false;const b=window.AppartmanBackup;if(!b||typeof b.saveBackup!=='function')throw new Error('Backup service is unavailable.');const name=_bkName('guvenlik-'+tag),payload=await prepareBackupPayload(name),json=JSON.stringify(payload),saved=await b.saveBackup(json,name);rememberBackupInfo(json,payload);if(window.AppartmanNative&&saved?.publicSaved===false&&b.publishBackup)await b.publishBackup(json,name);showBackupMessage('Güvenlik yedeği Telefon/APPartman klasörüne kaydedildi.','success');return true}catch(e){showBackupMessage('Güvenlik yedeği oluşturulamadı: '+(e.message||'Depolama hatası'),'error');return false}}
+async function autoBackupIfDue(){try{await window.__APPartmanReady;if(window.__APPartmanRecoveryPending)return;const b=window.AppartmanBackup;if(S.cfg.autoBackup===false||!S.units.length)return;if(!b||typeof b.saveBackup!=='function')throw new Error('Backup service is unavailable.');const last=S.cfg.lastAutoBackup||'';if(last&&lateFeeDateDays(last,td())<1)return;const name=_bkName('otomatik'),payload=await prepareBackupPayload(name),json=JSON.stringify(payload),saved=await b.saveBackup(json,name);rememberBackupInfo(json,payload);if(window.AppartmanNative&&saved?.publicSaved===false)throw new Error('Yedek yalnızca uygulama alanında kaldı. Önce Yedekle / Yedekten Al bölümünden Telefon/APPartman klasörünü seçin.');S.cfg.lastAutoBackup=td();save()}catch(e){showBackupMessage('Otomatik yedek oluşturulamadı: '+(e.message||'Depolama hatası'),'error')}}
 /* Android geri tuşu (MainActivity çağırır; '1' = işlendi) */
 window.__appBack=()=>window.AppartmanHandleBack?.()?'1':'0';
 setTimeout(()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}autoBackupIfDue();},2500);
