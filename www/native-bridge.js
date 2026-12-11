@@ -138,7 +138,11 @@ const AppartmanBackup = {
       const read = await Native.readBackup({ ...folder, fileName: item.name });
       await Native.exportBackupToChosenFolder({ ...folder, json: read.json, fileName: item.name });
       const folderName = `${safeFileName(item.name).replace(/\\.json$/i, '')}_Belgeler`;
-      await Native.mirrorBackupDocuments({ ...folder, folderName });
+      const mirrored = await Native.mirrorBackupDocuments({ ...folder, folderName });
+      const expectedDocuments = JSON.parse(read.json)?.data?.documents?.length || 0;
+      if (expectedDocuments && Number(mirrored?.copied || 0) < expectedDocuments) {
+        throw new Error(`Yedek eki eksik: ${item.name}. Beklenen ${expectedDocuments}, aktarılan ${mirrored?.copied || 0}.`);
+      }
     }
   },
   async exportBackupToChosenFolder(json, fileName) {
@@ -294,15 +298,28 @@ window.__APPartmanPublishDocuments = async (state) => {
   if (!isAndroid || !state) return;
   const folder = getBackupFolder();
   if (!folder?.treeUri) return;
-  const tasks = [];
+  const items = [], seen = new Set();
   walkRecords(state, (row) => {
-    const data = row.receiptImageData || row.data;
-    if (typeof data !== 'string' || !data.startsWith('data:')) return;
-    const name = row.receiptImageName || attachmentFileNameFor(row);
-    const mimeType = String(data).match(/^data:([^;,]+)/)?.[1] || row.mime || 'application/octet-stream';
-    tasks.push(Native.publishFileToChosenFolder({ ...folder, data, fileName: safeFileName(name), mimeType }));
+    const candidates = [
+      { path: row.receiptImageRef, name: row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png`, mime: 'image/png' },
+      { path: row.ref, name: attachmentFileNameFor(row), mime: row.mime || row.docMime || 'application/octet-stream' },
+      { path: row.docDataRef, name: attachmentFileNameFor({ ...row, name: row.docName || row.docNo }), mime: row.docMime || 'application/octet-stream' }
+    ];
+    for (const item of candidates) {
+      if (isValidReceiptPath(item.path) && !seen.has(item.path)) { seen.add(item.path); items.push(item); }
+    }
+    for (const [data, name, mime] of [
+      [row.receiptImageData, row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png`, 'image/png'],
+      [row.data, attachmentFileNameFor(row), row.mime || row.docMime || 'application/octet-stream'],
+      [row.docData, attachmentFileNameFor({ ...row, name: row.docName || row.docNo }), row.docMime || 'application/octet-stream']
+    ]) {
+      if (typeof data === 'string' && data.startsWith('data:')) items.push({ data, name, mime });
+    }
   });
-  await Promise.all(tasks);
+  for (const item of items) {
+    const data = item.data || await readDataUrl(item.path, item.mime);
+    await Native.publishFileToChosenFolder({ ...folder, data, fileName: safeFileName(item.name), mimeType: item.mime });
+  }
 };
 
 if (!isAndroid) {
