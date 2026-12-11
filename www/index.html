@@ -4663,7 +4663,6 @@ function vRapor(){
    <div class="report-card"><div class="report-label">Kaydedilen gider</div><div class="report-value expense">${TL(ge)}</div></div>
    <div class="report-card"><div class="report-label">Dönem gelir-gider farkı</div><div class="report-value ${diff>=0?'income':'expense'}">${diff<0?'−':diff>0?'+':''}${TL(Math.abs(diff))}</div></div>
    <div class="report-card"><div class="report-label">Alacaklar bakiyesi</div><div class="report-value expense">${TL(debt)}</div></div>
-  </div><div class="report-value expense">${TL(ge)}</div></div>
   </div>
   <h3 class="report-section-title">Ödeme oranları</h3>
   <div class="ratio-carousel" aria-label="Borç kalemlerine göre ödeme oranları" onscroll="ratioDots(this)">
