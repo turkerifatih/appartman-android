@@ -1,7 +1,7 @@
 # APPartman 2.1.1 — Y1 / Y2 / Y3 teknik uygulama paketi
 
 ## Kapsam
-Bu paket yalnızca yüksek öncelikli Y1, Y2 ve Y3 maddelerini içerir. Önceden onaylanan Gider Detayı buton yerleşimi korunur. O1–O4 ve E1–E3 bu aşamada uygulanmaz.
+Bu belge Y1/Y2/Y3 yüksek öncelikli teknik kapsamını açıklar. O1/O2/O3/O4 ve E1/E2/E3 için ek teknik kapsam O1_O2_O3_O4_E1_E2_E3_TEKNIK_UYGULAMA_PAKETI.md dosyasındadır. Önceden onaylanan Gider Detayı buton yerleşimi korunur.
 
 ## Y1 — Belge yönetiminde bellek kullanımı
 - Native bridge, uygulama açılışında belge referanslarını Base64 içerikle hydrate etmez.
