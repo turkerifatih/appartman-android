@@ -1,0 +1,78 @@
+name: APPartman 2.3.3 APK derle
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - development/2.2.3
+    paths:
+      - "base/**"
+      - "web/**"
+      - "scripts/**"
+      - "version.json"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Android araçlarını hazırla
+        uses: android-actions/setup-android@v3
+
+      - name: Build tools kur
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Gerekli dosyaları doğrula
+        run: |
+          test -f base/APPartman-base.apk
+          test -f web/index.html
+          test -f scripts/repack.py
+          test -f version.json
+          python3 -m json.tool version.json >/dev/null
+
+      - name: Web katmanını taban APK'ya işle
+        run: |
+          mkdir -p build
+          python3 scripts/repack.py \
+            --base base/APPartman-base.apk \
+            --web web/index.html \
+            --version version.json \
+            --out build/APPartman-unsigned.apk
+
+      - name: Hizala ve geçici test anahtarıyla imzala
+        shell: bash
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          VER="$(python3 -c "import json; print(json.load(open('version.json'))['versionName'])")"
+          keytool -genkeypair -v \
+            -keystore build/temporary-test-signing.jks \
+            -storepass temporary123 \
+            -keypass temporary123 \
+            -alias appartman-test \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=APPartman Temporary Test, O=APPartman, C=TR"
+          "$BT/zipalign" -f -p 4 build/APPartman-unsigned.apk build/APPartman-aligned.apk
+          "$BT/apksigner" sign \
+            --ks build/temporary-test-signing.jks \
+            --ks-key-alias appartman-test \
+            --ks-pass pass:temporary123 \
+            --key-pass pass:temporary123 \
+            --out "build/APPartman-${VER}.apk" \
+            build/APPartman-aligned.apk
+          "$BT/apksigner" verify --verbose "build/APPartman-${VER}.apk"
+          echo "APK_NAME=APPartman-${VER}.apk" >> "$GITHUB_ENV"
+
+      - name: APK dosyasını artifact olarak yayımla
+        uses: actions/upload-artifact@v4
+        with:
+          name: APPartman-2.3.3-test-APK
+          path: build/${{ env.APK_NAME }}
+          if-no-files-found: error
+          retention-days: 14
