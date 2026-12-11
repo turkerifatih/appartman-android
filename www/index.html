@@ -6178,8 +6178,8 @@ function downloadBackupSnapshot(payload,fileName,message){
 async function createPreRestoreSafetyCopy(){
  const name='appartman-geri-yukleme-oncesi-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
  const snapshot=await prepareBackupPayload(name),json=JSON.stringify(snapshot);
- if(window.AppartmanBackup&&typeof window.AppartmanBackup.saveBackup==='function'){await window.AppartmanBackup.saveBackup(json,name);if(window.AppartmanBackup.publishBackup)await window.AppartmanBackup.publishBackup(json,name);rememberBackupInfo(json,payload);return 'Telefon/APPartman klasörüne';}
- downloadBackupSnapshot(snapshot,name);rememberBackupInfo(json,payload);return 'İndirilenler klasörüne';
+ if(window.AppartmanBackup&&typeof window.AppartmanBackup.saveBackup==='function'){await window.AppartmanBackup.saveBackup(json,name);if(window.AppartmanBackup.publishBackup)await window.AppartmanBackup.publishBackup(json,name);rememberBackupInfo(json,snapshot);return 'Telefon/APPartman klasörüne';}
+ downloadBackupSnapshot(snapshot,name);rememberBackupInfo(json,snapshot);return 'İndirilenler klasörüne';
 }
 const DOC_SEQ_STORAGE_KEY='appartman_permanent_doc_seq_v1';
 function readPermanentDocSequences(){
