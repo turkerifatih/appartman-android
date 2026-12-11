@@ -16,7 +16,7 @@ Gider Detayı penceresinde:
 ## 2.1.1 geliştirme paketi — Y1 / Y2 / Y3
 - **Y1:** Base64 belge içerikleri dosya alanına taşınır; açılışta bütün belgeler belleğe yüklenmez. Gider eki, karar eki ve makbuz içeriği yalnızca ihtiyaç anında okunur.
 - **Y2:** Yedek sınırı 250 MB'a çıkarılır. Belge dosyaları her yedeğe ait ayrı `<yedek-adı>_Belgeler` klasöründe saklanır; JSON dosyası manifest ve referansları tutar. Yedek ekranında toplam boyut gösterilir. Eski v4 yedek uyumluluğu korunur.
-- **Y3:** Bozuk `apt` verisi ayrı kurtarma anahtarına kopyalanır; “Son yedekten dönmek ister misiniz?” ekranı açılır. Kurtarma tamamlanana kadar normal kayıt işlemleri engellenir.
+- **Y3:** Bozuk `apt` verisi ayrı kurtarma anahtarına kopyalanır; “Son yedekten dönmek ister misiniz?” ekranı açılır. Kurtarma tamamlanana kadar normal kayıt işlemleri engellenir. Kalıcı ham kopya oluşturulamazsa geri yükleme butonu devre dışı kalır.
 
 ## Kapsam ve koruma
 - Önceden yapılmış Gider Detayı buton yerleşimi korunmuştur.
