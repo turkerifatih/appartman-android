@@ -9,9 +9,9 @@
 3. O2: Rapor kartlarının üst/alt sıra düzeni ve dönem gelir-gider farkı doğru mu?
 4. O3: Paylaşım iptalinde modal yerine Toast gösteriliyor mu?
 5. O4: Gelir, gider, tahsilat ve borçlandırmada boş, sıfır, negatif ve geçersiz tutarlar reddediliyor mu?
-6. E1: Son yedek tarihi, toplam boyut ve belge sayısı doğru mu?
+6. E1: Silme işlemlerinden sonra Geri Al seçeneği gelir mi; gelir, gider, tahsilat ve borç kartı doğru şekilde geri yüklenir mi?
 7. E2: Aynı daire/tutar/tarihte ikinci tahsilatta onay soruluyor mu?
-8. E3: Gelir/gider, tahsilat ve borç kartı silme işlemleri geri alınabiliyor mu?
+8. E3: (Bu sürüm kapsamındaki ayrı bir test değildir; silme/geri alma kontrolleri E1 altında yürütülür.)
 9. Y1: Belgeler/makbuzlar ekleniyor, açılıyor ve paylaşılıyor mu; çok belgede performans nasıl?
 10. Y2: Normal yedekleme/geri yükleme, 25 MB üzeri yedek ve ek belgeler doğru çalışıyor mu?
 11. Y3: Yalnızca izole test verisinde bozuk veri kurtarma ekranı geliyor mu; veri sessizce sıfırlanmıyor mu?
@@ -295,3 +295,15 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] O2: Üst sıra Tahsil Edilen Gelir / Kaydedilen Gider; alt sıra sol Dönem Gelir-Gider Farkı / sağ Alacaklar Bakiyesi. Önceki kart tasarımı ve dönem gelir-gider hesaplaması korunur.
 - [ ] E1: Başarılı yedeklemeden sonra son yedek tarihi, JSON + ayrı belgelerin toplam boyutu ve belge sayısı güncellenir; uygulama kapatılıp açıldığında son başarılı yedek bilgisi korunur.
 - [ ] Android 2.2.1 test APK kurulur; O1/O2/E1 gerçek cihaz testleri tamamlanır.
+
+
+## APPartman 2.2.1 — O1 / O2 / E1 doğrulaması
+
+- [ ] O1: Ana sayfa Toplam Alacak ile Raporlar Alacaklar Bakiyesi aynı ortak hesap fonksiyonundan gelir; gecikme tazminatı dâhildir ve iki tutar eşittir.
+- [ ] O2: Üst sıra Tahsil Edilen Gelir / Kaydedilen Gider; alt sıra sol Dönem Gelir-Gider Farkı / sağ Alacaklar Bakiyesi. Önceki dönem gelir-gider hesabı ve kart tasarımı korunur.
+- [ ] E1: Gelir silindiğinde Geri Al ile kayıt geri gelir.
+- [ ] E1: Gider silindiğinde Geri Al ile kayıt geri gelir.
+- [ ] E1: Yeni oluşturulmuş tahsilat silindiğinde Geri Al ile tahsilat ve hesap hareketi tutarlı biçimde geri gelir.
+- [ ] E1: Borç kartı silindiğinde Geri Al ile kart/plan dönemi geri gelir.
+- [ ] E1: Geri alma kaydedilemezse kullanıcıya hata gösterilir ve veri tutarsız bırakılmaz.
+- [ ] Not: Eski yedekten gelen tahsilat kaydına özgü Dosyalar/makbuz kalıntısı vakası bu sürüm kapsamı dışındadır; sonraki sürümde yeniden test edilecektir.
