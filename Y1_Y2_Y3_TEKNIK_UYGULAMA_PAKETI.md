@@ -9,6 +9,7 @@ Bu paket yalnızca yüksek öncelikli Y1, Y2 ve Y3 maddelerini içerir. Önceden
 - Tekil belge okuma yordamı, gider eki (`docDataRef`), karar eki (`ref`) ve makbuz (`receiptImageRef`) için kullanılır.
 - Gider eki, karar eki ve makbuz yalnızca görüntüleme/paylaşma/önizleme gerektiğinde okunur.
 - Bir kayıtta birden fazla belge alanı bulunması hâlinde her alan ayrı taşınır.
+- APPartman klasörü sonradan seçildiğinde mevcut belge referansları sırayla dışa aktarılır; bütün belgeler eşzamanlı belleğe yüklenmez.
 - Ekran tasarımları değiştirilmez; mevcut buton ve durum etiketleri referans alanlarını da dikkate alır.
 
 ## Y2 — Yedekleme ve geri yükleme
@@ -16,6 +17,7 @@ Bu paket yalnızca yüksek öncelikli Y1, Y2 ve Y3 maddelerini içerir. Önceden
 - JSON geri yükleme sınırı 250 MB'tır.
 - Her yedek için `<yedek-adı>_Belgeler` adında ayrı bir ek klasörü oluşturulur.
 - Android'de ekler uygulama özel yedek alanına ve seçili Telefon/APPartman SAF klasörüne yazılır.
+- Yedek klasörü sonradan seçilirse özel alandaki yedek JSON dosyalarıyla eşleşen belge klasörleri de SAF alanına kopyalanır; manifestteki ek sayısı kopyalanan dosya sayısıyla doğrulanır.
 - JSON içindeki `data.documents` manifesti, her ekin uygulama içi hedef yolunu, yedek klasöründeki dosya adını, MIME türünü ve yaklaşık bayt boyutunu içerir. Belge Base64 içerikleri JSON'a gömülmez.
 - Geri yüklemede manifestteki ekler önce uygulama dosya alanına kopyalanır; sonra uygulama verisi atomik olarak yazılır.
 - Eski v4 yedekler manifest içermiyorsa mevcut Base64 taşıma yolu üzerinden uyumlu biçimde işlenir.
@@ -26,6 +28,7 @@ Bu paket yalnızca yüksek öncelikli Y1, Y2 ve Y3 maddelerini içerir. Önceden
 - Açılışta “Son yedekten dönmek ister misiniz?” kurtarma penceresi gösterilir.
 - Kurtarma tamamlanana kadar normal kayıt, otomatik yedek ve güvenlik yedeği işlemleri engellenir.
 - Kurtarma sırasında geçersiz/boş varsayılan veri eski içeriğin üzerine yazılmaz.
+- Eski v4 yedekten belge taşıması, geçersiz mevcut `apt` anahtarını okumadan ayrık geri yükleme adayı üzerinde çalışır.
 - Geri yükleme başarısız olursa mevcut depolama anahtarları atomik geri alma ile korunur; ham kurtarma kopyası silinmez.
 - Ham verinin ayrı anahtara kalıcı kopyalanamadığı durumda geri yükleme engellenir; orijinal bozuk kayıt yanlışlıkla üzerine yazılmaz.
 
