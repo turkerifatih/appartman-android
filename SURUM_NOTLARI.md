@@ -14,7 +14,7 @@
 
 ## Kontrol ve bekleyen işler
 - Kaynak kodu güncellendi; bu dosya uygulanan kapsamı ve test beklentilerini kaydeder.
-- JavaScript sözdizimi kontrolü ve uygulama işlev testleri bu eklemeden sonra ayrıca doğrulanmalıdır.
+- Inline JavaScript sözdizimi kontrolü başarılıdır (3 inline script bloğu parse edildi); uygulama işlev testleri ayrıca yapılmalıdır.
 - GitHub Actions çalıştırılmadı; yeni APK üretilmedi.
 - Gerçek Android cihaz testleri bekliyor.
 
