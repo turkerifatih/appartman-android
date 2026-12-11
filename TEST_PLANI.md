@@ -176,6 +176,8 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] Gider belgesi, karar eki ve makbuz yalnızca görüntüleme/paylaşma anında tekil olarak okunur.
 - [ ] Aynı kayıtta hem gider eki hem makbuz varsa ikisi de ayrı ayrı taşınır.
 - [ ] Dosya yazma hatasında eski Base64 kayıt korunur; uygulama belgeyi kaybolmuş gibi göstermemelidir.
+- [ ] Kayıtta hem geçerli dosya referansı hem Base64 varsa Base64 bellekte bırakılmaz; referans yolu kullanılarak dosya tekrar güvenli yazılır.
+- [ ] APPartman klasörü sonradan seçildiğinde eski belge referansları tek tek yayımlanır; topluca belleğe alınmaz.
 - [ ] Yeniden başlatma sonrası belge ve makbuzların açıldığı doğrulanır.
 
 ### Y2 — Büyük yedek ve ayrı belge klasörü
@@ -187,6 +189,8 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] Belgeli yedek geri yükleme başarısız olursa mevcut uygulama verisi değiştirilmez.
 - [ ] Eski sürüm 4 JSON yedekleri geri yüklenebilir; eski Base64 belgeler kontrollü biçimde dosya alanına taşınır.
 - [ ] 25 MB üzerindeki, çok belgeli yedek oluşturma ve geri yükleme gerçek Android cihazda denenir.
+- [ ] Android yerel yedek listesinden okunan dosyalarda da 250 MB sınırı uygulanır.
+- [ ] Yedek klasörü sonradan seçildiğinde özel alandaki JSON ve belge klasörleri birlikte kopyalanır; manifestteki ek sayısı ile aktarılan dosya sayısı karşılaştırılır.
 
 ### Y3 — Bozuk veriyi koruma ve kurtarma
 - [ ] `apt` anahtarı geçersiz JSON içerdiğinde ham içerik `appartman_corrupt_apt_recovery_v1` anahtarına kopyalanır.
@@ -195,6 +199,7 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] Kullanıcı yedek seçmeden bozuk anahtarın üzerine boş veri yazılmaz.
 - [ ] Geri yükleme başarısız olursa atomik geri alma bozuk önceki içeriği korur.
 - [ ] Ham veri ayrı anahtara kalıcı kopyalanamazsa “Yedekten Dön” devre dışı kalır; kullanıcıya depolama alanı açıp yeniden başlatması bildirilir.
+- [ ] Bozuk mevcut `apt` verisi varken eski v4 yedek geri yüklenirken belge taşıma yordamı bozuk mevcut anahtarı okumaya çalışmaz.
 - [ ] Kurtarma tamamlandığında uygulama yeniden açılır; daire, tahsilat, borç, belge ve makbuzlar doğrulanır.
 - [ ] Ham kurtarma anahtarı başarılı geri yükleme sonrasında da ayrı kopya olarak korunur.
 
