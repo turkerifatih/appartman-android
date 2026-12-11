@@ -3625,7 +3625,7 @@ function parseStrictAmount(value){
 }
 const GIDER=['Elektrik','Su','Asansör','Temizlik','Bakım-Onarım','Personel','Sigorta','Doğalgaz','Yakıt','Diğer'], GELIR=['Aidat','Kira','Diğer'];
 let S,tab='ozet',sel=null,ry=new Date().getFullYear();
-let ggYear=String(new Date().getFullYear()),ggMonth='all',ggType='all';
+let ggYear='all',ggMonth='all',ggType='all';
 let rawAptValue=null,bootDataRecoveryError=null;
  const CORRUPT_APT_RECOVERY_KEY='appartman_corrupt_apt_recovery_v1';
  window.__APPartmanRecoveryRawSaved=false;
@@ -4231,7 +4231,7 @@ function totalReceivableBalance(){
  return r2(sum(S.units.map(u=>{const balance=st(u);return balance.debt+lateFeeBreakdown(u).total;})));
 }
 function vOzet(){
- const t=allTx(),c=cm(),us=S.units.map(u=>({u,s:st(u)})),debt=totalReceivableBalance();
+ const t=allTx(),c=cm(),us=S.units.map(u=>({u,s:st(u)})),debt=r2(sum(S.units.map(u=>r2(st(u).debt+lateFeeBreakdown(u).total))));
  const kasa=tot(t,'gelir','')-tot(t,'gider','');
  const bor=us.filter(x=>x.s.debt>0).sort((a,b)=>b.s.debt-a.s.debt);
  return `<h1>Anasayfa</h1><div class="qa"><button class="b bl" onclick="tahsilat()">Tahsilat</button><button class="b gr" onclick="txForm('gelir')">Gelir</button><button class="b r" onclick="txForm('gider')">Gider</button></div><div class="g"><div class="card"><div class="k">Kasa</div><div class="v ${kasa<0?'red':'grn'}">${TL(kasa)}</div></div>
@@ -4523,8 +4523,8 @@ function vDaire(){
 
 function ggFiltered(){
  const minY=allTx().reduce((m,x)=>Math.min(m,+(x.d||'').slice(0,4)||new Date().getFullYear()),new Date().getFullYear());
- const years=[];for(let y=new Date().getFullYear()+1;y>=minY;y--)years.push(String(y));
- const rows=allTx().filter(x=>(x.d||'').slice(0,4)===ggYear)
+ const years=['all',...Array.from({length:new Date().getFullYear()+1-minY+1},(_,i)=>String(new Date().getFullYear()+1-i))];
+ const rows=allTx().filter(x=>ggYear==='all'||(x.d||'').slice(0,4)===ggYear)
    .filter(x=>ggMonth==='all'||(x.d||'').slice(5,7)===ggMonth)
    .filter(x=>ggType==='all'||(ggType==='opening'?!!x.openingBalance:(!x.openingBalance&&x.type===ggType)));
  return {years,rows};
@@ -6716,7 +6716,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='decFiles'){co
   // Zaten kendi kapsam seçimi/onay ekranını açan özel borç silme akışı.
   if(btn.id==='deleteDebtButton'||btn.id==='confirmDebtDelete')return null;
   if(label==='sil'||label.endsWith(' sil'))return {kind:'delete',title:'Silme işlemini onaylayın',message:'Bu kaydı silmek istediğinizden emin misiniz? İşlem mevcut kayıt üzerinde değişiklik yapacaktır.',yes:'Evet, sil',danger:true};
-  if(label.includes('işlemi geri al')||label==='geri al'||label==='tahsilatı geri al')return {kind:'undo',title:'İşlemi geri almayı onaylayın',message:'Bu işlem hesap hareketlerini ve ilgili bakiyeleri değiştirebilir. Devam etmek istiyor musunuz?',yes:'Evet, geri al',danger:true};
+  if(label.includes('işlemi geri al')||label==='geri al'||label==='tahsilatı geri al')return {kind:'undo',title:'Geri alma işlemini onaylayın',message:'Hesap hareketlerinde ve ilgili bakiyelerde yapılacak geri alma işlemini onaylıyor musunuz?',yes:'Evet, geri al',danger:true,requireCheckbox:true};
   if(label==='kaydet'||label.endsWith(' kaydet')||label==='ödemeyi kaydet'||label==='tahsil et')return {kind:'save',title:'Kaydetme işlemini onaylayın',message:'Girdiğiniz bilgilerin kaydedilmesini onaylıyor musunuz?',yes:'Evet, kaydet',danger:false};
   return null;
  }
