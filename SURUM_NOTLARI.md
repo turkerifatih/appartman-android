@@ -1,4 +1,4 @@
-# APPartman 2.1.1 — O1 / O2 / O3 / O4 / E1 / E2 / E3
+# APPartman 2.2.0 — O1 / O2 / O3 / O4 / E1 / E2 / E3
 
 - O1: Rapor Alacaklar Bakiyesi, ana sayfadaki Toplam Alacak ile aynı gecikme tazminatı toplamını kullanır.
 - O2: Rapor kartları üst sırada Tahsil Edilen Gelir / Kaydedilen Gider; alt sırada Dönem Gelir-Gider Farkı / Alacaklar Bakiyesi düzenine alınır. Fark seçili rapor dönemindeki gelir eksi giderdir.
@@ -18,22 +18,22 @@
 - GitHub Actions çalıştırılmadı; yeni APK üretilmedi.
 - Gerçek Android cihaz testleri bekliyor.
 
-# APPartman 2.1.1 — Y1 / Y2 / Y3 yüksek öncelikli geliştirmeler
+# APPartman 2.2.0 — Y1 / Y2 / Y3 yüksek öncelikli geliştirmeler
 
 - Y1: Belge ve makbuz Base64 içerikleri uygulama dosya alanına taşınır. Uygulama açılışında tüm belgeler hydrate edilmez; belge/gider eki/karar eki/makbuz içeriği yalnızca görüntüleme veya paylaşma sırasında tekil okunur. Kalıcı kayıtta dosya referansları tutulur.
 - Y2: Yedek formatı v5'e çıkarılır; eski v4 yedekler kabul edilir. 25 MB sınırı 250 MB olur. Her yedeğin ekleri `<yedek-adı>_Belgeler` klasöründe ayrı dosyalar olarak saklanır; JSON manifesti orijinal uygulama dosya referanslarını ve ek dosya adlarını tutar. Yedek ekranında JSON ve ayrı eklerin toplam boyutu gösterilir.
 - Y3: Okunamayan `apt` verisinin ham içeriği `appartman_corrupt_apt_recovery_v1` anahtarında korunur. Açılışta kurtarma ekranı gösterilir; kurtarma tamamlanmadan kayıt ve otomatik yedekleme engellenir.
-- Önceki 2.1.1 Gider Detayı eylem yerleşimi korunmuştur.
+- Önceki Gider Detayı eylem yerleşimi korunmuştur.
 - Bu dalda Actions çalıştırılmamış, Android derlemesi ve gerçek cihaz testleri yapılmamıştır.
 
-# APPartman 2.1.1 — Gider detayı buton yerleşimi
+# APPartman 2.2.0 — Gider detayı buton yerleşimi
 
 - Gider detayı penceresinde dosya/belge eylemi sol üstte, makbuz oluşturma/görüntüleme eylemi sağ üstte aynı satırda ve eşit yükseklikte gösterilir.
 - Kapat düğmesi bu iki eylemin altında, tam genişlikte tek satırda gösterilir.
 - Dosya seçilmemiş, dosya seçilmiş ve makbuz oluşturulmuş durumlarda aynı yerleşim korunur.
 - Yalnızca görünüm yerleşimi değiştirildi. Dosya seçme, belge açma, makbuz üretme, kayıt, belge/makbuz numaralandırma ve veri işleme fonksiyonları değiştirilmedi.
 - Kararlı kaynak HTML `source-original/APPartman-2.1.0.html` değiştirilmedi; Android uygulama kopyasında yalnızca gider detay eylem yerleşimi güncellendi.
-- Android versionName `2.1.1`, versionCode `21100`.
+- Android versionName `2.2.0`, versionCode `22000`.
 
 ---
 
