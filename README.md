@@ -1,13 +1,13 @@
-# APPartman 2.1.1
+# APPartman 2.2.0
 
 Android ve iOS için Capacitor tabanlı yeni proje kopyasıdır. Kaynak HTML, `source-original/APPartman-2.1.0.html` altında aynen saklanır; uygulama kopyası `www/index.html` dosyasındadır.
 
 ## Sürüm
 
-- Uygulama sürümü: `2.1.1`
-- Android `versionCode`: `21100`
+- Uygulama sürümü: `2.2.0`
+- Android `versionCode`: `22000`
 - Android uygulama kimliği: `com.appartman.mobile`
-- Test APK kimliği: `com.appartman.mobile.test` (`2.1.1-test`)
+- Test APK kimliği: `com.appartman.mobile.test` (`2.2.0-test`)
 - Telefonda görünen uygulama adı: `APPartman`
 - APK dosya adı: `APPartman.apk`
 - Android simgesi `assets/appartman-icon.png` kaynağına doğrudan bağlı özel drawable'dır; siyah köşe alanları transparandır.
@@ -82,7 +82,7 @@ npm run prepare:ios
 - [Kullanıcı testleri düzeltme analizi](DUZELTME_ANALIZI.md)
 - [GitHub Actions iş akışları](.github/workflows)
 
-2.1.0 kaynak değişiklikleri ve doğrulama sonuçları [2.1.0 test teslimi](APPartman-2.1.0-TEST-TESLIMI.md) içinde tutulur. Gerçek cihaz testleri ayrıca yapılmalıdır.
+2.2.0 kaynak değişiklikleri ve doğrulama sonuçları [2.1.0 test teslimi](APPartman-2.1.0-TEST-TESLIMI.md) içinde tutulur. Gerçek cihaz testleri ayrıca yapılmalıdır.
 
 
 ## 2.0.1 – Dördüncü düzeltme paketi
