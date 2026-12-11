@@ -4604,7 +4604,7 @@ function reportPeriodLabel(){
 }
 function vRapor(){
  const rows=reportRows(),gi=sum(rows.filter(x=>x.type==='gelir').map(x=>num(x.a))),ge=sum(rows.filter(x=>x.type==='gider').map(x=>num(x.a))),diff=r2(gi-ge);
- const kasa=cashBalance(),debt=sum(S.units.map(u=>st(u).debt));
+ const kasa=cashBalance(),debt=sum(S.units.map(u=>st(u).debt+lateFeeBreakdown(u).total));
  const ratioFor=acc=>{const pre=reportPrefix();let due=0,paid=0;S.units.forEach(u=>{const rr=stA(u,acc).rows.filter(x=>!pre||x.m.startsWith(pre));due+=sum(rr.map(x=>x.due));paid+=sum(rr.map(x=>x.paid));});return {due:r2(due),paid:r2(paid),waiting:r2(Math.max(0,due-paid)),pct:due>0?Math.min(100,paid/due*100):0};};
  const ratios=ACC.map(acc=>({acc,...ratioFor(acc)}));
  const periodStart=reportPeriod==='month'?cm()+'-01':reportPeriod==='year'?String(new Date().getFullYear())+'-01-01':'';
@@ -4753,7 +4753,7 @@ function paylas(){const L=sortU().map(u=>[u,st(u),lateFeeBreakdown(u).total]).fi
  const t=['Borç listesi · '+td().split('-').reverse().join('.')].concat(L,['Toplam: '+TL(sum(S.units.map(u=>st(u).debt+lateFeeBreakdown(u).total))) ]).join('\n');
  const show=()=>sheet('Borç listesi',[{k:'x',l:'Kopyalayıp WhatsApp a yapıştırabilirsin',t:'textarea',v:L.length?t:'Borcu olan daire yok.'}]);
  if(!L.length||!navigator.share)return show();
- navigator.share({text:t}).catch(e=>{if(!e||e.name!=='AbortError')show()})}
+ navigator.share({text:t}).catch(e=>{if(e?.name==='AbortError'||/share\\s+cancel(?:ed|led)/i.test(String(e?.message||e||'')))appToast('Paylaşım iptal edilmiştir.');else show()})}
 let ca='Genel Gider',da='Genel Gider';
 let cy=new Date().getFullYear();
 function payerFor(acc,month){
