@@ -191,6 +191,8 @@ window.__APPartmanExternalizeDocuments = (state) => {
       }
     }
     if (!rows.length) return;
+    // A detached restore candidate is written to files only; the caller commits its state atomically.
+    if (state !== window.__APPartmanGetState?.()) return;
     const durable = JSON.parse(localStorage.getItem('apt') || 'null');
     if (!durable) throw new Error('Kayıtlar belge taşıması sırasında okunamadı.');
     walkRecords(durable, (row) => {
