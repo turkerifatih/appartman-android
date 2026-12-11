@@ -137,6 +137,8 @@ const AppartmanBackup = {
     for (const item of listed.files || []) {
       const read = await Native.readBackup({ ...folder, fileName: item.name });
       await Native.exportBackupToChosenFolder({ ...folder, json: read.json, fileName: item.name });
+      const folderName = `${safeFileName(item.name).replace(/\\.json$/i, '')}_Belgeler`;
+      await Native.mirrorBackupDocuments({ ...folder, folderName });
     }
   },
   async exportBackupToChosenFolder(json, fileName) {
