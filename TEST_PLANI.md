@@ -260,7 +260,7 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] Bildirim süresi dolduğunda kayıt silinmiş olarak kalır.
 
 ### Paket doğrulama durumu
-- [ ] Kaynak değişiklikleri sonrası inline JavaScript sözdizimi kontrolü.
+- [x] Kaynak değişiklikleri sonrası inline JavaScript sözdizimi kontrolü (3 inline script bloğu başarıyla parse edildi).
 - [ ] Android/Kotlin derlemesi yapılmadı.
 - [ ] GitHub Actions çalıştırılmadı (kullanıcı talebi).
 - [ ] Yeni APK üretilmedi.
