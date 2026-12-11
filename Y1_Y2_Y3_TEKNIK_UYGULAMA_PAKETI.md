@@ -27,6 +27,7 @@ Bu paket yalnızca yüksek öncelikli Y1, Y2 ve Y3 maddelerini içerir. Önceden
 - Kurtarma tamamlanana kadar normal kayıt, otomatik yedek ve güvenlik yedeği işlemleri engellenir.
 - Kurtarma sırasında geçersiz/boş varsayılan veri eski içeriğin üzerine yazılmaz.
 - Geri yükleme başarısız olursa mevcut depolama anahtarları atomik geri alma ile korunur; ham kurtarma kopyası silinmez.
+- Ham verinin ayrı anahtara kalıcı kopyalanamadığı durumda geri yükleme engellenir; orijinal bozuk kayıt yanlışlıkla üzerine yazılmaz.
 
 ## Değiştirilen kaynak dosyaları
 - `www/index.html`
