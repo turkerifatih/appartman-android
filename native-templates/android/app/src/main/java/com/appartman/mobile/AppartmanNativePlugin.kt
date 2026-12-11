@@ -98,6 +98,50 @@ class AppartmanNativePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun saveBackupDocument(call: PluginCall) {
+        try {
+            val folderName = safeName(call.getString("folderName") ?: throw IllegalArgumentException("Yedek belge klasörü eksik."))
+            val fileName = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Belge adı eksik."))
+            val mime = call.getString("mimeType") ?: "application/octet-stream"
+            val encoded = call.getString("data") ?: throw IllegalArgumentException("Belge içeriği boş.")
+            val bytes = android.util.Base64.decode(encoded.substringAfter(",", encoded), android.util.Base64.DEFAULT)
+            val folder = File(backupDir, folderName)
+            if (!folder.exists() && !folder.mkdirs()) throw IllegalStateException("Yedek belge klasörü oluşturulamadı.")
+            val target = File(folder, fileName)
+            val temp = File(folder, "$fileName.tmp")
+            FileOutputStream(temp).use { it.write(bytes); it.fd.sync() }
+            if (target.exists() && !target.delete()) throw IllegalStateException("Eski yedek belgesi değiştirilemedi.")
+            if (!temp.renameTo(target)) throw IllegalStateException("Yedek belgesi tamamlanamadı.")
+            val location = selectedLocation(call)
+            if (location != null) {
+                val folderId = ensureSharedFolder(location.first, location.second, folderName)
+                writeShared(location.first, folderId, fileName, mime, bytes)
+            }
+            call.resolve(JSObject().put("name", fileName).put("size", bytes.size))
+        } catch (e: Exception) { call.reject("Yedek belgesi kaydedilemedi: ${e.message}", e) }
+    }
+
+    @PluginMethod
+    fun readBackupDocument(call: PluginCall) {
+        try {
+            val folderName = safeName(call.getString("folderName") ?: throw IllegalArgumentException("Yedek belge klasörü eksik."))
+            val fileName = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Belge adı eksik."))
+            val privateFile = File(File(backupDir, folderName), fileName)
+            val bytes = if (privateFile.isFile) privateFile.readBytes() else {
+                val location = selectedLocation(call) ?: throw IllegalArgumentException("Yedek belge bulunamadı.")
+                val folderId = findChild(location.first, location.second, folderName, DocumentsContract.Document.MIME_TYPE_DIR)
+                    ?: throw IllegalArgumentException("Yedek belge klasörü bulunamadı: $folderName")
+                val documentId = findChild(location.first, folderId, fileName)
+                    ?: throw IllegalArgumentException("Yedek belgesi bulunamadı: $fileName")
+                val uri = DocumentsContract.buildDocumentUriUsingTree(location.first, documentId)
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("Yedek belgesi okunamadı.")
+            }
+            call.resolve(JSObject().put("data", android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)))
+        } catch (e: Exception) { call.reject("Yedek belgesi geri okunamadı: ${e.message}", e) }
+    }
+
+    @PluginMethod
     fun publishToDownloads(call: PluginCall) {
         try {
             val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Dosya adı eksik."))
@@ -417,6 +461,14 @@ class AppartmanNativePlugin : Plugin() {
         val existing = findChild(tree, selectedId, "APPartman", DocumentsContract.Document.MIME_TYPE_DIR)
         if (existing != null) return existing
         throw IllegalArgumentException("İzin vermek için oluşturduğunuz APPartman klasörünü seçin. Seçilen klasörün içine yeni klasör oluşturulmadı.")
+    }
+
+    private fun ensureSharedFolder(tree: Uri, parentId: String, name: String): String {
+        findChild(tree, parentId, name, DocumentsContract.Document.MIME_TYPE_DIR)?.let { return it }
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, parentId)
+        val created = DocumentsContract.createDocument(context.contentResolver, parent, DocumentsContract.Document.MIME_TYPE_DIR, name)
+            ?: throw IllegalStateException("Yedek belge klasörü oluşturulamadı: $name")
+        return DocumentsContract.getDocumentId(created)
     }
 
     private fun displayName(uri: Uri): String = context.contentResolver.query(uri,
