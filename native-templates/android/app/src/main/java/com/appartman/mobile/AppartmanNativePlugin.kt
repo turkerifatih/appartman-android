@@ -126,9 +126,13 @@ class AppartmanNativePlugin : Plugin() {
         try {
             val folderName = safeName(call.getString("folderName") ?: throw IllegalArgumentException("Yedek belge klasörü eksik."))
             val privateFolder = File(backupDir, folderName)
-            if (!privateFolder.isDirectory) { call.resolve(JSObject().put("copied", 0)); return }
             val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/APPartman klasörünü seçin.")
-            val folderId = ensureSharedFolder(location.first, location.second, folderName)
+            val existingSharedFolder = findChild(location.first, location.second, folderName, DocumentsContract.Document.MIME_TYPE_DIR)
+            if (!privateFolder.isDirectory) {
+                val existingCount = existingSharedFolder?.let { countSharedFiles(location.first, it) } ?: 0
+                call.resolve(JSObject().put("copied", existingCount)); return
+            }
+            val folderId = existingSharedFolder ?: ensureSharedFolder(location.first, location.second, folderName)
             var copied = 0
             privateFolder.listFiles()?.filter { it.isFile }?.forEach { file ->
                 val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase(Locale.ROOT))
@@ -480,6 +484,16 @@ class AppartmanNativePlugin : Plugin() {
         val existing = findChild(tree, selectedId, "APPartman", DocumentsContract.Document.MIME_TYPE_DIR)
         if (existing != null) return existing
         throw IllegalArgumentException("İzin vermek için oluşturduğunuz APPartman klasörünü seçin. Seçilen klasörün içine yeni klasör oluşturulmadı.")
+    }
+
+    private fun countSharedFiles(tree: Uri, folderId: String): Int {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, folderId)
+        var count = 0
+        context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { cursor ->
+            val mimeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+            while (cursor.moveToNext()) if (cursor.getString(mimeCol) != DocumentsContract.Document.MIME_TYPE_DIR) count++
+        }
+        return count
     }
 
     private fun ensureSharedFolder(tree: Uri, parentId: String, name: String): String {
