@@ -82,7 +82,7 @@ npm run prepare:ios
 - [Kullanıcı testleri düzeltme analizi](DUZELTME_ANALIZI.md)
 - [GitHub Actions iş akışları](.github/workflows)
 
-2.2.0 kaynak değişiklikleri ve doğrulama sonuçları [2.1.0 test teslimi](APPartman-2.1.0-TEST-TESLIMI.md) içinde tutulur. Gerçek cihaz testleri ayrıca yapılmalıdır.
+2.2.0 kaynak değişiklikleri ve doğrulama sonuçları [2.2.0 test teslimi](APPartman-2.2.0-TEST-TESLIMI.md) içinde tutulur. Gerçek cihaz testleri ayrıca yapılmalıdır.
 
 
 ## 2.0.1 – Dördüncü düzeltme paketi
