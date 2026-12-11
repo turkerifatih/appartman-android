@@ -122,6 +122,25 @@ class AppartmanNativePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun mirrorBackupDocuments(call: PluginCall) {
+        try {
+            val folderName = safeName(call.getString("folderName") ?: throw IllegalArgumentException("Yedek belge klasörü eksik."))
+            val privateFolder = File(backupDir, folderName)
+            if (!privateFolder.isDirectory) { call.resolve(JSObject().put("copied", 0)); return }
+            val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/APPartman klasörünü seçin.")
+            val folderId = ensureSharedFolder(location.first, location.second, folderName)
+            var copied = 0
+            privateFolder.listFiles()?.filter { it.isFile }?.forEach { file ->
+                val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase(Locale.ROOT))
+                    ?: "application/octet-stream"
+                writeShared(location.first, folderId, file.name, mime, file.readBytes())
+                copied++
+            }
+            call.resolve(JSObject().put("copied", copied))
+        } catch (e: Exception) { call.reject("Yedek belgeleri APPartman klasörüne aktarılamadı: ${e.message}", e) }
+    }
+
+    @PluginMethod
     fun readBackupDocument(call: PluginCall) {
         try {
             val folderName = safeName(call.getString("folderName") ?: throw IllegalArgumentException("Yedek belge klasörü eksik."))
