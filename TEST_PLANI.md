@@ -165,3 +165,41 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] PNG/JPG/PDF gider belgeleri ve makbuzlar aynı APT-GDR sırasını kullanıyor; eski belge numaraları değişmiyor.
 - [ ] Yeni açılış bakiyesi yalnızca bir APT-GLR makbuzu üretiyor; yeniden giriş veya görüntüleme yeni makbuz üretmiyor.
 - [ ] Karşılama, dosya izni pencereleri ve QR görünümü önceki onaylı tasarımlarında kalıyor.
+
+ 
+## APPartman 2.1.1 — Y1 / Y2 / Y3 yüksek öncelikli geliştirmeler
+
+### Y1 — Belge belleği ve tembel yükleme
+- [ ] Eski Base64 belge/makbuz kayıtları ilk açılışta uygulama dosya alanına taşınır; işlem tamamlanmadan eski kayıt silinmez.
+- [ ] Taşıma sonrası localStorage ve uygulama belleğinde Base64 yerine dosya referansları kalır.
+- [ ] Uygulama açılışında tüm belge ve makbuzların içeriği okunmaz.
+- [ ] Gider belgesi, karar eki ve makbuz yalnızca görüntüleme/paylaşma anında tekil olarak okunur.
+- [ ] Aynı kayıtta hem gider eki hem makbuz varsa ikisi de ayrı ayrı taşınır.
+- [ ] Dosya yazma hatasında eski Base64 kayıt korunur; uygulama belgeyi kaybolmuş gibi göstermemelidir.
+- [ ] Yeniden başlatma sonrası belge ve makbuzların açıldığı doğrulanır.
+
+### Y2 — Büyük yedek ve ayrı belge klasörü
+- [ ] 25 MB geri yükleme sınırı 250 MB olarak uygulanır; sınır aşımı kullanıcıya açıkça bildirilir.
+- [ ] Yedek ekranında son başarılı yedeğin toplam boyutu gösterilir; belge dosyalarının boyutu da toplama dâhildir.
+- [ ] Her yedek için `<yedek-adı>_Belgeler` klasörü oluşturulur; JSON içinde Base64 yerine belge manifesti ve dosya referansları bulunur.
+- [ ] Android uygulama özel yedek alanında ve seçilmiş Telefon/APPartman klasöründe JSON ile belge klasörünün birlikte bulunduğu doğrulanır.
+- [ ] Uygulama içi yedek listesinden geri yüklemede belge dosyaları uygulama belge alanına geri kopyalanır.
+- [ ] Belgeli yedek geri yükleme başarısız olursa mevcut uygulama verisi değiştirilmez.
+- [ ] Eski sürüm 4 JSON yedekleri geri yüklenebilir; eski Base64 belgeler kontrollü biçimde dosya alanına taşınır.
+- [ ] 25 MB üzerindeki, çok belgeli yedek oluşturma ve geri yükleme gerçek Android cihazda denenir.
+
+### Y3 — Bozuk veriyi koruma ve kurtarma
+- [ ] `apt` anahtarı geçersiz JSON içerdiğinde ham içerik `appartman_corrupt_apt_recovery_v1` anahtarına kopyalanır.
+- [ ] Açılışta “Son yedekten dönmek ister misiniz?” kurtarma ekranı gösterilir.
+- [ ] Kurtarma tamamlanana kadar normal kayıt ve otomatik yedekleme işlemleri engellenir.
+- [ ] Kullanıcı yedek seçmeden bozuk anahtarın üzerine boş veri yazılmaz.
+- [ ] Geri yükleme başarısız olursa atomik geri alma bozuk önceki içeriği korur.
+- [ ] Kurtarma tamamlandığında uygulama yeniden açılır; daire, tahsilat, borç, belge ve makbuzlar doğrulanır.
+- [ ] Ham kurtarma anahtarı başarılı geri yükleme sonrasında da ayrı kopya olarak korunur.
+
+### Paket doğrulama durumu
+- [x] Kaynak kodunda JavaScript sözdizimi kontrolü yapıldı.
+- [ ] Android/Kotlin derlemesi yapılmadı.
+- [ ] GitHub Actions çalıştırılmadı (kullanıcı talebi).
+- [ ] Yeni APK üretilmedi.
+- [ ] Gerçek Android cihazda Y1/Y2/Y3 işlev testleri yapılmadı.
