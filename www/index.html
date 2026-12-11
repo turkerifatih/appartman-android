@@ -5604,7 +5604,7 @@ async function openDataDoc(id,index){
   const data=f.data||await window.__APPartmanReadDocument(f,'data');
   const mime=String(data).match(/^data:([^;,]+)/)?.[1]||f.mime||'application/pdf';
   const extension=mime==='application/pdf'?'pdf':({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/bmp':'bmp','image/heic':'heic','image/heif':'heif','image/avif':'avif'}[mime]||'img');
-  const fileName=`${String(f.docNo||f.name||'karar-belgesi').replace(/\\.(pdf|png|jpe?g|webp)$/i,'')}.${extension}`;
+  const fileName=`${String(f.docNo||f.name||'karar-belgesi').replace(/\.(pdf|png|jpe?g|webp)$/i,'')}.${extension}`;
   if(window.AppartmanBackup?.isAndroid&&window.AppartmanBackup?.openDocumentAndView){await window.AppartmanBackup.openDocumentAndView(String(data),fileName,String(f.docNo||f.originalName||f.name||'Karar belgesi'),mime);return;}
   const old=document.getElementById('decisionDocPreview');old?.remove();
   const ov=document.createElement('div');ov.id='decisionDocPreview';ov.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(3,9,22,.96);display:flex;flex-direction:column;padding:12px;box-sizing:border-box';
