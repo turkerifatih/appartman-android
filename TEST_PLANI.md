@@ -194,6 +194,7 @@ Not: Bu kontrollerin kaynak kod ve masaüstü statik testleri, gerçek Android c
 - [ ] Kurtarma tamamlanana kadar normal kayıt ve otomatik yedekleme işlemleri engellenir.
 - [ ] Kullanıcı yedek seçmeden bozuk anahtarın üzerine boş veri yazılmaz.
 - [ ] Geri yükleme başarısız olursa atomik geri alma bozuk önceki içeriği korur.
+- [ ] Ham veri ayrı anahtara kalıcı kopyalanamazsa “Yedekten Dön” devre dışı kalır; kullanıcıya depolama alanı açıp yeniden başlatması bildirilir.
 - [ ] Kurtarma tamamlandığında uygulama yeniden açılır; daire, tahsilat, borç, belge ve makbuzlar doğrulanır.
 - [ ] Ham kurtarma anahtarı başarılı geri yükleme sonrasında da ayrı kopya olarak korunur.
 
