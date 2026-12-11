@@ -2,7 +2,7 @@
 
 - O1: Ana sayfa Toplam Alacak ve Raporlar Alacaklar Bakiyesi tek bir ortak hesap fonksiyonuna bağlandı. Gecikme tazminatı toplamın içindedir; iki ekranın farklı hesaplama yolu kullanması engellendi.
 - O2: Rapor kartları istenen iki satırlı düzende korunur: üstte Tahsil Edilen Gelir / Kaydedilen Gider; altta solda Dönem Gelir-Gider Farkı / sağda Alacaklar Bakiyesi. Önceki dönem hesabı ve mevcut kart tasarımı değiştirilmedi.
-- E1: Son başarılı yedek bilgisinin kaydı; JSON ve ayrı belge dosyalarının toplam boyutu ile belge sayısının gösterimi sağlamlaştırıldı. Belge sayacı aynı belge kaydını tekrar saymaz.
+- E1: Silme işlemlerinde Geri Al akışı (gelir, gider, yeni tahsilat ve borç kartı) doğrulama kapsamına alındı. Eski yedekten gelen tahsilata özgü Dosyalar/makbuz kalıntısı vakası sonraki sürüme bırakıldı.
 - Android versionName: 2.2.1; versionCode: 22100. iOS sürüm alanları da 2.2.1 / 22100 olarak güncellendi.
 
 ## Doğrulama
