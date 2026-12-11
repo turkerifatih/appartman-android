@@ -139,7 +139,8 @@ const AppartmanBackup = {
       await Native.exportBackupToChosenFolder({ ...folder, json: read.json, fileName: item.name });
       const folderName = `${safeFileName(item.name).replace(/\\.json$/i, '')}_Belgeler`;
       const mirrored = await Native.mirrorBackupDocuments({ ...folder, folderName });
-      const expectedDocuments = JSON.parse(read.json)?.data?.documents?.length || 0;
+      let expectedDocuments = 0;
+      try { expectedDocuments = JSON.parse(read.json)?.data?.documents?.length || 0; } catch (_) {}
       if (expectedDocuments && Number(mirrored?.copied || 0) < expectedDocuments) {
         throw new Error(`Yedek eki eksik: ${item.name}. Beklenen ${expectedDocuments}, aktarılan ${mirrored?.copied || 0}.`);
       }
