@@ -167,14 +167,15 @@ window.__APPartmanExternalizeDocuments = (state) => {
   documentQueue = documentQueue.catch(() => {}).then(async () => {
     const rows = [];
     walkRecords(state, (row) => {
-      if (!row.receiptImageRef && typeof row.receiptImageData === 'string' && row.receiptImageData.startsWith('data:')) {
-        rows.push({ row, path: receiptPathFor(row), key: 'receiptImageData', refKey: 'receiptImageRef', name: row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png` });
+      if (typeof row.receiptImageData === 'string' && row.receiptImageData.startsWith('data:')) {
+        rows.push({ row, path: isValidReceiptPath(row.receiptImageRef) ? row.receiptImageRef : receiptPathFor(row), key: 'receiptImageData', refKey: 'receiptImageRef', name: row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png` });
       }
-      if (!row.ref && typeof row.data === 'string' && row.data.startsWith('data:') && (row.name || row.fileName)) {
-        rows.push({ row, path: attachmentPathFor(row), key: 'data', refKey: 'ref', name: attachmentFileNameFor(row) });
+      if (typeof row.data === 'string' && row.data.startsWith('data:') && (row.name || row.fileName)) {
+        rows.push({ row, path: isValidReceiptPath(row.ref) ? row.ref : attachmentPathFor(row), key: 'data', refKey: 'ref', name: attachmentFileNameFor(row) });
       }
-      if (!row.docDataRef && typeof row.docData === 'string' && row.docData.startsWith('data:') && row.docNo) {
-        rows.push({ row, path: `${ATTACHMENT_DIR}/${attachmentFileNameFor({ ...row, name: row.docName || row.docNo })}`, key: 'docData', refKey: 'docDataRef', name: attachmentFileNameFor({ ...row, name: row.docName || row.docNo }) });
+      if (typeof row.docData === 'string' && row.docData.startsWith('data:') && row.docNo) {
+        const fallbackPath = `${ATTACHMENT_DIR}/${attachmentFileNameFor({ ...row, name: row.docName || row.docNo })}`;
+        rows.push({ row, path: isValidReceiptPath(row.docDataRef) ? row.docDataRef : fallbackPath, key: 'docData', refKey: 'docDataRef', name: attachmentFileNameFor({ ...row, name: row.docName || row.docNo }) });
       }
     });
     for (const { row, path, key, refKey, name } of rows) {
@@ -194,15 +195,15 @@ window.__APPartmanExternalizeDocuments = (state) => {
     if (!durable) throw new Error('Kayıtlar belge taşıması sırasında okunamadı.');
     walkRecords(durable, (row) => {
       if (typeof row.receiptImageData === 'string' && row.receiptImageData.startsWith('data:')) {
-        row.receiptImageRef = receiptPathFor(row);
+        row.receiptImageRef = isValidReceiptPath(row.receiptImageRef) ? row.receiptImageRef : receiptPathFor(row);
         delete row.receiptImageData;
       }
       if (typeof row.data === 'string' && row.data.startsWith('data:')) {
-        row.ref = row.ref || attachmentPathFor(row);
+        row.ref = isValidReceiptPath(row.ref) ? row.ref : attachmentPathFor(row);
         delete row.data;
       }
       if (typeof row.docData === 'string' && row.docData.startsWith('data:')) {
-        row.docDataRef = row.docDataRef || `${ATTACHMENT_DIR}/${attachmentFileNameFor({ ...row, name: row.docName || row.docNo })}`;
+        row.docDataRef = isValidReceiptPath(row.docDataRef) ? row.docDataRef : `${ATTACHMENT_DIR}/${attachmentFileNameFor({ ...row, name: row.docName || row.docNo })}`;
         delete row.docData;
       }
     });
