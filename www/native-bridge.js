@@ -249,7 +249,7 @@ window.__APPartmanCreateBackupDocuments = async (state, backupName) => {
     const encoded = String(stored.data || '').replace(/^data:[^,]*,/, '');
     if (!encoded) throw new Error(`Yedek belgesi okunamadı: ${item.name}`);
     const fileName = `${String(index + 1).padStart(5, '0')}-${item.name}`;
-    await window.AppartmanBackup.saveBackupDocument(backupName, fileName, encoded, item.mimeType);
+    await AppartmanBackup.saveBackupDocument(backupName, fileName, encoded, item.mimeType);
     manifest.push({ path: item.path, fileName, mimeType: item.mimeType, originalName: item.name, sizeBytes: Math.floor(encoded.length * 3 / 4) });
   }
   return manifest;
@@ -259,7 +259,7 @@ window.__APPartmanRestoreBackupDocuments = async (manifest, backupName) => {
   if (!Array.isArray(manifest)) throw new Error('Yedek belge listesi geçersiz.');
   for (const item of manifest) {
     if (!item || !isValidReceiptPath(item.path) || !/^[A-Za-z0-9._-]{1,160}$/.test(String(item.fileName || ''))) throw new Error('Yedek içindeki belge referansı geçersiz.');
-    const encoded = await window.AppartmanBackup.readBackupDocument(backupName, item.fileName);
+    const encoded = await AppartmanBackup.readBackupDocument(backupName, item.fileName);
     if (!encoded) throw new Error(`Yedek belgesi bulunamadı: ${item.originalName || item.fileName}`);
     await Filesystem.writeFile({ path: item.path, data: String(encoded).replace(/^data:[^,]*,/, ''), directory: Directory.Data, recursive: true });
   }
