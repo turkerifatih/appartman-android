@@ -58,6 +58,19 @@ const AppartmanBackup = {
     const result = await Filesystem.readFile({ path: `APPartman/Yedekler/${safeFileName(fileName)}`, directory: Directory.Documents, encoding: Encoding.UTF8 });
     return result.data;
   },
+  async saveBackupDocument(backupName, fileName, data, mimeType = 'application/octet-stream') {
+    const folder = `${safeFileName(backupName).replace(/\\.json$/i, '')}_Belgeler`;
+    if (isAndroid) return Native.saveBackupDocument({ folderName: folder, fileName: safeFileName(fileName), data, mimeType, ...(getBackupFolder() || {}) });
+    const path = `APPartman/Yedekler/${folder}/${safeFileName(fileName)}`;
+    await Filesystem.writeFile({ path, data, directory: Directory.Documents, recursive: true });
+    return { name: fileName };
+  },
+  async readBackupDocument(backupName, fileName) {
+    const folder = `${safeFileName(backupName).replace(/\\.json$/i, '')}_Belgeler`;
+    if (isAndroid) return (await Native.readBackupDocument({ folderName: folder, fileName: safeFileName(fileName), ...(getBackupFolder() || {}) })).data;
+    const path = `APPartman/Yedekler/${folder}/${safeFileName(fileName)}`;
+    return (await Filesystem.readFile({ path, directory: Directory.Documents })).data;
+  },
   async saveReceipt(dataUrl, fileName) {
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
     await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Data, recursive: true });
@@ -150,9 +163,11 @@ window.__APPartmanExternalizeDocuments = (state) => {
     walkRecords(state, (row) => {
       if (!row.receiptImageRef && typeof row.receiptImageData === 'string' && row.receiptImageData.startsWith('data:')) {
         rows.push({ row, path: receiptPathFor(row), key: 'receiptImageData', refKey: 'receiptImageRef', name: row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png` });
-      } else if (!row.ref && typeof row.data === 'string' && row.data.startsWith('data:') && (row.name || row.fileName)) {
+      }
+      if (!row.ref && typeof row.data === 'string' && row.data.startsWith('data:') && (row.name || row.fileName)) {
         rows.push({ row, path: attachmentPathFor(row), key: 'data', refKey: 'ref', name: attachmentFileNameFor(row) });
-      } else if (!row.docDataRef && typeof row.docData === 'string' && row.docData.startsWith('data:') && row.docNo) {
+      }
+      if (!row.docDataRef && typeof row.docData === 'string' && row.docData.startsWith('data:') && row.docNo) {
         rows.push({ row, path: `${ATTACHMENT_DIR}/${attachmentFileNameFor({ ...row, name: row.docName || row.docNo })}`, key: 'docData', refKey: 'docDataRef', name: attachmentFileNameFor({ ...row, name: row.docName || row.docNo }) });
       }
     });
@@ -161,6 +176,7 @@ window.__APPartmanExternalizeDocuments = (state) => {
       const base64 = dataUrl.replace(/^data:[^,]*;base64,/, '');
       await Filesystem.writeFile({ path, data: base64, directory: Directory.Data, recursive: true });
       row[refKey] = path;
+      delete row[key];
       const folder = isAndroid ? getBackupFolder() : null;
       if (folder?.treeUri) {
         const mimeType = String(dataUrl).match(/^data:([^;,]+)/)?.[1] || row.mime || 'application/octet-stream';
@@ -200,39 +216,54 @@ window.__APPartmanSerializeState = (state) => {
   return JSON.stringify(durable);
 };
 
-async function hydrateDocuments() {
-  const state = window.__APPartmanGetState?.();
-  if (!state) return;
-  let changed = false;
-  const tasks = [];
+window.__APPartmanReadDocument = async (row, kind) => {
+  if (!row || typeof row !== 'object') throw new Error('Belge kaydı bulunamadı.');
+  const config = kind === 'receiptImageData'
+    ? { key: 'receiptImageData', ref: 'receiptImageRef', mime: 'image/png' }
+    : kind === 'docData'
+      ? { key: 'docData', ref: 'docDataRef', mime: row.docMime || 'application/pdf' }
+      : { key: 'data', ref: 'ref', mime: row.mime || row.docMime || 'application/octet-stream' };
+  if (typeof row[config.key] === 'string' && row[config.key].startsWith('data:')) return row[config.key];
+  const path = row[config.ref];
+  if (!isValidReceiptPath(path)) throw new Error('Belge dosya referansı geçersiz veya eksik.');
+  return readDataUrl(path, config.mime);
+};
+
+window.__APPartmanCreateBackupDocuments = async (state, backupName) => {
+  const manifest = [], seen = new Set(), documents = [];
   walkRecords(state, (row) => {
-    if (!row.receiptImageData && typeof row.receiptImageRef === 'string') {
-      tasks.push((async () => {
-        if (!isValidReceiptPath(row.receiptImageRef)) throw new Error('Belge dosya referansı geçersiz.');
-        row.receiptImageData = await readDataUrl(row.receiptImageRef);
-        changed = true;
-      })());
-    }
-    if (!row.data && typeof row.ref === 'string') {
-      tasks.push((async () => {
-        if (!isValidReceiptPath(row.ref)) throw new Error('Ek belge dosya referansı geçersiz.');
-        row.data = await readDataUrl(row.ref);
-        changed = true;
-      })());
-    }
-    if (!row.docData && typeof row.docDataRef === 'string') {
-      tasks.push((async () => {
-        if (!isValidReceiptPath(row.docDataRef)) throw new Error('Gider belge dosya referansı geçersiz.');
-        row.docData = await readDataUrl(row.docDataRef, row.docMime);
-        changed = true;
-      })());
+    for (const [refKey, name, mimeType] of [
+      ['receiptImageRef', row.receiptImageName || `${row.docNo || row.id || 'makbuz'}.png`, 'image/png'],
+      ['ref', attachmentFileNameFor(row), row.mime || row.docMime || 'application/octet-stream'],
+      ['docDataRef', attachmentFileNameFor({ ...row, name: row.docName || row.docNo }), row.docMime || 'application/octet-stream']
+    ]) {
+      const path = row[refKey];
+      if (isValidReceiptPath(path) && !seen.has(path)) {
+        seen.add(path); documents.push({ path, name: safeFileName(name || path.split('/').pop()), mimeType });
+      }
     }
   });
-  const settled = await Promise.allSettled(tasks);
-  const failure = settled.find((result) => result.status === 'rejected');
-  if (failure) window.showBackupMessage?.(`Bir veya daha fazla belge açılamadı: ${failure.reason?.message || 'Dosya bulunamadı.'}`, 'error');
-  if (changed) window.__APPartmanRender?.();
-}
+  for (let index = 0; index < documents.length; index++) {
+    const item = documents[index];
+    const stored = await Filesystem.readFile({ path: item.path, directory: Directory.Data });
+    const encoded = String(stored.data || '').replace(/^data:[^,]*,/, '');
+    if (!encoded) throw new Error(`Yedek belgesi okunamadı: ${item.name}`);
+    const fileName = `${String(index + 1).padStart(5, '0')}-${item.name}`;
+    await window.AppartmanBackup.saveBackupDocument(backupName, fileName, encoded, item.mimeType);
+    manifest.push({ path: item.path, fileName, mimeType: item.mimeType, originalName: item.name });
+  }
+  return manifest;
+};
+
+window.__APPartmanRestoreBackupDocuments = async (manifest, backupName) => {
+  if (!Array.isArray(manifest)) throw new Error('Yedek belge listesi geçersiz.');
+  for (const item of manifest) {
+    if (!item || !isValidReceiptPath(item.path) || !/^[A-Za-z0-9._-]{1,160}$/.test(String(item.fileName || ''))) throw new Error('Yedek içindeki belge referansı geçersiz.');
+    const encoded = await window.AppartmanBackup.readBackupDocument(backupName, item.fileName);
+    if (!encoded) throw new Error(`Yedek belgesi bulunamadı: ${item.originalName || item.fileName}`);
+    await Filesystem.writeFile({ path: item.path, data: String(encoded).replace(/^data:[^,]*,/, ''), directory: Directory.Data, recursive: true });
+  }
+};
 
 if (isAndroid) {
   Native.getBuildInfo().then((info) => {
@@ -287,8 +318,7 @@ if (Capacitor.isNativePlatform()) {
     }
   });
   window.__APPartmanReady = window.__APPartmanExternalizeDocuments?.(window.__APPartmanGetState?.())
-    .then(hydrateDocuments)
-    .catch((error) => window.showBackupMessage?.(`Belgeler yüklenemedi: ${error.message}`, 'error'));
+    .catch((error) => window.showBackupMessage?.(`Belgeler dosya alanına taşınamadı: ${error.message}`, 'error'));
 } else {
   window.__APPartmanReady = Promise.resolve();
 }
