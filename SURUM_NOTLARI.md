@@ -1,3 +1,16 @@
+# APPartman 2.2.1 — O1 / O2 / E1 düzeltmeleri
+
+- O1: Ana sayfa Toplam Alacak ve Raporlar Alacaklar Bakiyesi tek bir ortak hesap fonksiyonuna bağlandı. Gecikme tazminatı toplamın içindedir; iki ekranın farklı hesaplama yolu kullanması engellendi.
+- O2: Rapor kartları istenen iki satırlı düzende korunur: üstte Tahsil Edilen Gelir / Kaydedilen Gider; altta solda Dönem Gelir-Gider Farkı / sağda Alacaklar Bakiyesi. Önceki dönem hesabı ve mevcut kart tasarımı değiştirilmedi.
+- E1: Son başarılı yedek bilgisinin kaydı; JSON ve ayrı belge dosyalarının toplam boyutu ile belge sayısının gösterimi sağlamlaştırıldı. Belge sayacı aynı belge kaydını tekrar saymaz.
+- Android versionName: 2.2.1; versionCode: 22100. iOS sürüm alanları da 2.2.1 / 22100 olarak güncellendi.
+
+## Doğrulama
+
+Kaynak değişiklikleri 2.2.1 dalına uygulanmıştır. GitHub Actions derlemesi ve gerçek cihaz testleri ayrıca doğrulanmalıdır.
+
+---
+
 # APPartman 2.2.0 — O1 / O2 / O3 / O4 / E1 / E2 / E3
 
 - O1: Rapor Alacaklar Bakiyesi, ana sayfadaki Toplam Alacak ile aynı gecikme tazminatı toplamını kullanır.
