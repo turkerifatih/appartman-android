@@ -6272,26 +6272,15 @@ function formatBackupSize(bytes){
 }
 function countBackupDocuments(state=S){
  const rows=[...(state?.tx||[]),...(state?.pays||[]),...((state?.decisions||[]).flatMap(d=>Array.isArray(d.docs)?d.docs:(d?.data||d?.dataRef?[d]:[])))];
- const keys=new Set();
- rows.forEach((row,index)=>{
-  if(!row)return;
-  const hasDocument=!!(row.docData||row.docDataRef||row.receiptImageData||row.receiptImageRef||row.data||row.dataRef);
-  if(!hasDocument)return;
-  keys.add(String(row.id||row.docNo||row.receiptDocNo||row.fileName||('document-'+index)));
- });
- return keys.size;
+ return rows.filter(row=>row&&(row.docData||row.docDataRef||row.receiptImageData||row.receiptImageRef||row.data||row.dataRef)).length;
 }
 function rememberBackupInfo(json,payload){
- // Yalnızca yedek dosyası başarıyla oluşturulduktan sonra çağrılır.
- const documents=Array.isArray(payload?.data?.documents)?payload.data.documents:[];
- const documentBytes=documents.reduce((total,item)=>total+Math.max(0,Number(item.sizeBytes)||0),0);
+ const documentBytes=(payload?.data?.documents||[]).reduce((total,item)=>total+(Number(item.sizeBytes)||0),0);
  const sizeBytes=new Blob([json]).size+documentBytes;
- const documentCount=documents.length>0?documents.length:countBackupDocuments(payload?.data?.apt||S);
+ const documentCount=(payload?.data?.documents||[]).length||countBackupDocuments(payload?.data?.apt||S);
  const createdAt=new Date().toISOString();
- const info={sizeBytes,createdAt,documentCount};
- try{localStorage.setItem('appartman_last_backup_info_v1',JSON.stringify(info));}catch(e){}
- const node=document.getElementById('backupSizeInfo');
- if(node)node.textContent='Son yedek tarihi: '+new Date(createdAt).toLocaleString('tr-TR')+' · Boyut: '+formatBackupSize(sizeBytes)+' · Belge sayısı: '+documentCount;
+ try{localStorage.setItem('appartman_last_backup_info_v1',JSON.stringify({sizeBytes,createdAt,documentCount}));}catch(e){}
+ const node=document.getElementById('backupSizeInfo');if(node)node.textContent='Son yedek tarihi: '+new Date(createdAt).toLocaleString('tr-TR')+' · Boyut: '+formatBackupSize(sizeBytes)+' · Belge sayısı: '+documentCount;
 }
 function makeAppBackupFileName(){
  const d=new Date(),pad=n=>String(n).padStart(2,'0');
