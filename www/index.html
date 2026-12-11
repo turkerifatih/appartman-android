@@ -4753,7 +4753,7 @@ function paylas(){const L=sortU().map(u=>[u,st(u),lateFeeBreakdown(u).total]).fi
  const t=['Borç listesi · '+td().split('-').reverse().join('.')].concat(L,['Toplam: '+TL(sum(S.units.map(u=>st(u).debt+lateFeeBreakdown(u).total))) ]).join('\n');
  const show=()=>sheet('Borç listesi',[{k:'x',l:'Kopyalayıp WhatsApp a yapıştırabilirsin',t:'textarea',v:L.length?t:'Borcu olan daire yok.'}]);
  if(!L.length||!navigator.share)return show();
- navigator.share({text:t}).catch(e=>{if(e?.name==='AbortError'||/share\\s+cancel(?:ed|led)/i.test(String(e?.message||e||'')))appToast('Paylaşım iptal edilmiştir.');else show()})}
+ navigator.share({text:t}).catch(e=>{if(e?.name==='AbortError'||/share\s+cancel(?:ed|led)/i.test(String(e?.message||e||'')))appToast('Paylaşım iptal edilmiştir.');else show()})}
 let ca='Genel Gider',da='Genel Gider';
 let cy=new Date().getFullYear();
 function payerFor(acc,month){
