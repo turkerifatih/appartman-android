@@ -1,3 +1,23 @@
+# APPartman 2.1.1 — O1 / O2 / O3 / O4 / E1 / E2 / E3
+
+- O1: Rapor Alacaklar Bakiyesi, ana sayfadaki Toplam Alacak ile aynı gecikme tazminatı toplamını kullanır.
+- O2: Rapor kartları üst sırada Tahsil Edilen Gelir / Kaydedilen Gider; alt sırada Dönem Gelir-Gider Farkı / Alacaklar Bakiyesi düzenine alınır. Fark seçili rapor dönemindeki gelir eksi giderdir.
+- O3: Paylaşım penceresinin kullanıcı tarafından iptali modal yerine ortak Toast bildirimi gösterir; gerçek paylaşım hataları hata bildirimi olarak kalır.
+- O4: Gelir, gider, tahsilat ve borçlandırma tutarları katı biçimde doğrulanır; geçersiz veya sıfır tutar sessizce 0'a dönüşmez. İç veri hesaplamalarında kullanılan eski num() yordamı değiştirilmemiştir.
+- E1: Yedek ekranı son yedek tarihini, JSON ve ayrı belgeler dâhil toplam boyutu ve belge sayısını gösterir.
+- E2: Aynı daire/tutar/tarihte tahsilat varsa kullanıcıdan açık onay istenir. Onaylanan tekrar kayıt açıkça kaydedilir; iç kontrol işareti yedek verisine yazılmaz.
+- E3: Gelir/gider kaydı, tahsilat ve borç kartı silme akışlarında kısa süreli Geri Al bildirimi bulunur.
+
+## Korunan önceki düzenlemeler
+- Y1/Y2/Y3 kaynak geliştirmeleri ve Gider Detayı eylem yerleşimi korunmuştur.
+- source-original altındaki kararlı kaynak kopyasına dokunulmamıştır.
+
+## Kontrol ve bekleyen işler
+- Kaynak kodu güncellendi; bu dosya uygulanan kapsamı ve test beklentilerini kaydeder.
+- JavaScript sözdizimi kontrolü ve uygulama işlev testleri bu eklemeden sonra ayrıca doğrulanmalıdır.
+- GitHub Actions çalıştırılmadı; yeni APK üretilmedi.
+- Gerçek Android cihaz testleri bekliyor.
+
 # APPartman 2.1.1 — Y1 / Y2 / Y3 yüksek öncelikli geliştirmeler
 
 - Y1: Belge ve makbuz Base64 içerikleri uygulama dosya alanına taşınır. Uygulama açılışında tüm belgeler hydrate edilmez; belge/gider eki/karar eki/makbuz içeriği yalnızca görüntüleme veya paylaşma sırasında tekil okunur. Kalıcı kayıtta dosya referansları tutulur.
