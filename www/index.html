@@ -316,6 +316,38 @@ html body #app .debt-hub{gap:12px!important}
 #app .report-page .report-period,#app .report-page .report-label,#app .report-page .report-total,#app .report-page .aidat-foot span,#app .report-page .aidat-head b,#app .report-page .report-card h4,#app .report-page .report-section-title{text-transform:capitalize!important}
 #app .report-page .report-heading-row h2{display:none!important}
 </style>
+
+<style id="ap-232-device-layout-fix">
+/* Android ekran/klavye güvenli alanları ve okunabilir metinler */
+:root{--ap-visual-height:100dvh}
+#siteHeader{min-height:90px!important;padding-top:max(16px,env(safe-area-inset-top))!important;padding-bottom:12px!important;display:flex!important;align-items:center!important}
+#siteHeader .brand{padding-right:94px!important}
+.page-back{top:50%!important;right:clamp(14px,4vw,30px)!important;transform:translateY(-50%)!important;z-index:4!important}
+.unit-modal-backdrop{top:env(safe-area-inset-top)!important;bottom:env(safe-area-inset-bottom)!important;align-items:center!important;padding:10px 12px!important}
+.unit-modal{max-height:calc(var(--ap-visual-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;overscroll-behavior:contain!important;padding:14px!important}
+.unit-modal-top{align-items:center!important;min-height:48px!important}
+.unit-modal-top h2{font-size:clamp(18px,4.8vw,21px)!important;line-height:1.2!important}
+.unit-check{font-size:12px!important;line-height:1.25!important;padding:7px 9px!important;gap:7px!important}
+.unit-check input{width:17px!important;height:17px!important}
+.unit-person-box h3{font-size:13px!important}
+.unit-person-box input{font-size:14px!important;padding:10px 9px!important;min-height:42px!important}
+.unit-section-title{font-size:13px!important}
+.unit-account-head,.unit-account-row{font-size:12px!important}
+.unit-balances strong{font-size:13px!important}
+.unit-balances em{font-size:10px!important}
+.unit-summary-top b{font-size:17px!important}
+.unit-summary-top span{font-size:12px!important}
+@media(max-height:720px){
+ #siteHeader{min-height:82px!important;padding-top:max(12px,env(safe-area-inset-top))!important}
+ .unit-modal{padding:11px!important}
+ .unit-modal-backdrop{padding-top:6px!important;padding-bottom:6px!important}
+}
+@media(max-width:380px){
+ .unit-controls{gap:5px!important}
+ .unit-check{font-size:11px!important;padding:6px!important}
+ .unit-person-box{padding:7px!important}
+}
+</style>
 </head><body><script>
 function apLogError(where,e){try{(window.__apErrors=window.__apErrors||[]).push({t:Date.now(),w:String(where||''),m:String(e&&e.message||e)});if(window.__apErrors.length>30)window.__apErrors.shift();console.warn('[APPartman]',where,e);}catch(_){}}
 function apLocalStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
@@ -5112,7 +5144,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='decFiles'){co
  R=function(){const r=origR.apply(this,arguments);
   document.querySelectorAll('.page-back').forEach(e=>e.remove());
   const h=document.getElementById('siteHeader');
-  if(h&&subPages.has(tab)){const b=document.createElement('button');b.type='button';b.className='page-back';b.setAttribute('aria-label','Geri');b.innerHTML='<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span>Geri</span>';b.onclick=()=>{const prev={borcEntry:'borc',autoDebt:'borc',autoDebtEdit:'autoDebt',autoDebtArchive:'autoDebt',borcHistory:'borcEntry',borcEdit:'borcEntry',lateFeeHub:'borc',lateFeeActive:'lateFeeHub',lateFeeArchive:'lateFeeHub'};if(prev[tab]){tab=prev[tab];R();return}if(tab==='borc'){tab='ozet';R();return}if(tab==='ayar'){tab='ozet';R();openDrawer();return}tab='ozet';R()};h.appendChild(b)}
+  if(h&&subPages.has(tab)){const b=document.createElement('button');b.type='button';b.className='page-back';b.setAttribute('aria-label','Geri');b.innerHTML='<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span>Geri</span>';b.onclick=()=>window.AppartmanHandleBack?.();h.appendChild(b)}
   return r};
  R();
 })();
@@ -6095,5 +6127,24 @@ html body #app .debt-hub-card{display:grid!important;grid-template-columns:1fr a
 html body #app .debt-hub-card>b,html body #app .debt-hub-card>span{grid-column:1!important;text-align:left!important}
 html body #app .debt-hub-card>i{grid-column:2!important;grid-row:1/3!important}
 </style>
+
+<script id="ap-232-viewport-fix">
+(function(){
+ const update=()=>{
+  const vv=window.visualViewport;
+  const h=vv&&vv.height?vv.height:window.innerHeight;
+  document.documentElement.style.setProperty('--ap-visual-height',Math.max(240,h)+'px');
+ };
+ update();
+ window.addEventListener('resize',update,{passive:true});
+ window.visualViewport?.addEventListener('resize',update,{passive:true});
+ window.visualViewport?.addEventListener('scroll',update,{passive:true});
+ document.addEventListener('focusin',e=>{
+  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
+   setTimeout(()=>{update();const modal=e.target.closest('.unit-modal');if(modal)e.target.scrollIntoView({block:'nearest',behavior:'smooth'});},180);
+  }
+ });
+})();
+</script>
 </body>
 </html>
