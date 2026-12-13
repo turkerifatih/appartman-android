@@ -13,7 +13,6 @@ const getBackupFolder = () => {
   try {
     const value = JSON.parse(localStorage.getItem(BACKUP_FOLDER_KEY) || 'null');
     if (value && typeof value === 'object') return value;
-    // Earlier builds stored only the tree URI; native code can still resolve/create APPartman.
     const legacy = localStorage.getItem(BACKUP_FOLDER_KEY);
     return legacy ? { treeUri: legacy } : null;
   } catch (_) { const legacy = localStorage.getItem(BACKUP_FOLDER_KEY); return legacy ? { treeUri: legacy } : null; }
@@ -90,8 +89,6 @@ const AppartmanBackup = {
     const path = `${ATTACHMENT_DIR}/${safeFileName(fileName)}`;
     await Filesystem.writeFile({ path, data: String(dataUrl).split(',').pop(), directory: Directory.Cache, recursive: true });
     const { uri } = await Filesystem.getUri({ path, directory: Directory.Cache });
-    // Pass the cache URI through Capacitor Share; Android FileProvider is
-    // configured by prepare-native.mjs and verified after cap sync.
     await Share.share({ title, url: uri, dialogTitle: 'Paylaş' });
     return true;
   },
@@ -290,9 +287,21 @@ if (Capacitor.isNativePlatform()) {
       catch (_) { if (Native?.exitApp) await Native.exitApp(); }
     }
   });
-  window.__APPartmanReady = window.__APPartmanExternalizeDocuments?.(window.__APPartmanGetState?.())
+  window.__APPartmanReady = Promise.resolve(window.__APPartmanExternalizeDocuments?.(window.__APPartmanGetState?.()))
     .then(hydrateDocuments)
-    .catch((error) => window.showBackupMessage?.(`Belgeler yüklenemedi: ${error.message}`, 'error'));
+    .catch((error) => window.showBackupMessage?.(`Belgeler yüklenemedi: ${error.message}`, 'error'))
+    .then(async () => {
+      if (!getBackupFolder()?.treeUri) {
+        try {
+          const folder = await AppartmanBackup.chooseBackupFolder();
+          window.showBackupMessage?.(`${folder.displayPath || 'Telefon/Downloads/APPartman'} klasörü hazır.`, 'success');
+        } catch (error) {
+          if (!/iptal|cancel/i.test(String(error?.message || error))) {
+            window.showBackupMessage?.(`Dosya klasörü henüz seçilmedi: ${error?.message || 'İzin verilmedi.'}`, 'info');
+          }
+        }
+      }
+    });
 } else {
   window.__APPartmanReady = Promise.resolve();
 }
