@@ -1,20 +1,19 @@
-# APPartman 2.3.3
+# APPartman 2.3.4
 
-APPartman'ın kararlı tarayıcı testlerinden geçmiş 2.3.3 HTML kaynağını Android/iOS Capacitor projesiyle paketleyen sürümdür.
+APPartman 2.3.4 Android uygulama kaynak paketi. Uygulama arayüzü `www/index.html` dosyasındadır; Android yerel dosya işlemleri Capacitor köprüsü ve Kotlin eklentisi üzerinden yürütülür.
 
-## Sürüm
-- Uygulama sürümü: `2.3.3`
-- Android `versionName`: `2.3.3`
-- Android `versionCode`: `23003`
-- Paket kimliği: `com.appartman.mobile`
-- Test APK kimliği: `com.appartman.mobile.test`
-- Web uygulaması: `www/index.html`
-- Değiştirilmemiş teslim kaynağı: `source-original/Appartman-2.3.3.html`
+## Sürüm kimliği
+- Sürüm: `2.3.4`
+- Android versionName: `2.3.4`
+- Android versionCode: `23004`
+- Application ID: `com.appartman.mobile`
+- Web kaynak: `www/index.html`
+- Değiştirilmemiş sürüm kaynağı: `source-original/Appartman-2.3.4.html`
 
 ## Android derleme
-Gereksinimler: Node.js 22.12+, JDK 21, Android SDK ve Gradle 8.14.3.
+Gereksinimler: Node.js 22+, JDK 21, Android SDK ve Gradle 8.14.3.
 
-```sh
+```bash
 npm install
 npm run build:test
 npx cap add android
@@ -23,20 +22,10 @@ cd android
 gradle --no-daemon :app:assembleInternalDebug
 ```
 
-Test APK'sı GitHub Actions üzerinden `workflow_dispatch` ile `test` varyantı seçilerek de üretilebilir. Üretim APK'sı için GitHub Secrets içinde Android imzalama anahtarı bilgileri tanımlanmalıdır.
+Üretim APK'sı için `npm run build:production` ve `:app:assembleProductionRelease` kullanılır. İmzalama anahtarı dosyası ve parolaları Git deposuna konulmaz; GitHub Actions Secrets üzerinden sağlanır.
 
-## Önemli proje dosyaları
-- `capacitor.config.ts`: Capacitor uygulama kimliği ve web dizini.
-- `native-templates/android`: Kotlin yerel eklentisi, Activity, manifest, FileProvider ve Gradle ayarları.
-- `www/native-bridge.js`: Web/yerel köprü uygulaması.
-- `scripts/prepare-native.mjs`: Yerel Android/iOS şablonlarını Capacitor projesine uygular.
-- `.github/workflows/android.yml`: Android APK CI iş akışı.
+## Android dosya erişimi
+İlk dosya işleminde Android sistem klasör seçicisi açılır. Kullanıcı telefonun dahili depolama alanını seçip erişim izni verdiğinde uygulama kökünde `Appartman` klasörü ve `Makbuzlar`, `Yedekler`, `Belgeler` alt klasörleri oluşturulur. Uygulama bu izni kalıcı olarak saklar.
 
-## Test verileri ve belgeler
-- `TEST_PLANI.md`: Test planı.
-- `ORNEK-TEST-YEDEGI.json`: Sentetik test verisi.
-- `KURULUM_VE_IMZALAMA.md`: Kurulum ve imzalama yönergeleri.
-- `archive/releases/`: Önceki sürümlere ait teslim, analiz, düzeltme ve sürüm notları. Geçmiş kayıtları korunmuştur.
-
-## Sürüm güvenliği
-`main` dalı bu paket kapsamında değiştirilmez. Paket, mevcut `2.3.x` dalının Android/Capacitor altyapısı temel alınarak hazırlanmıştır.
+## GitHub Actions
+`.github/workflows/android.yml` dosyası `2.3.x` dalında APK üretimini destekler. `workflow_dispatch` ile `test` veya `production` varyantı seçilebilir.

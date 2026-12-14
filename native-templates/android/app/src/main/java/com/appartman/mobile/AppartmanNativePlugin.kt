@@ -81,7 +81,7 @@ class AppartmanNativePlugin : Plugin() {
             if (location != null) listShared(location.first, location.second).forEach { (name, modified) -> rows[name] = modified }
             rows.entries.sortedByDescending { it.value }.forEach { (name, modified) -> result.put(JSObject().put("name", name).put("modified", modified)) }
             call.resolve(JSObject().put("files", result))
-        } catch (e: Exception) { call.reject("Telefon/Appartman klasörü okunamadı: ${e.message}", e) }
+        } catch (e: Exception) { call.reject("Telefon/APPartman klasörü okunamadı: ${e.message}", e) }
     }
 
     @PluginMethod
@@ -90,7 +90,7 @@ class AppartmanNativePlugin : Plugin() {
             val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Dosya adı eksik."))
             val file = File(backupDir, name)
             val json = if (file.isFile) file.readText(Charsets.UTF_8) else {
-                val location = selectedLocation(call) ?: throw IllegalArgumentException("Yedek bulunamadı. Telefon/Appartman klasörünü seçin.")
+                val location = selectedLocation(call) ?: throw IllegalArgumentException("Yedek bulunamadı. Telefon/APPartman klasörünü seçin.")
                 readShared(location.first, location.second, name)
             }
             call.resolve(JSObject().put("json", json))
@@ -108,7 +108,7 @@ class AppartmanNativePlugin : Plugin() {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Appartman")
+                if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/APPartman")
             }
             val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI
                 else MediaStore.Files.getContentUri("external")
@@ -273,7 +273,7 @@ class AppartmanNativePlugin : Plugin() {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-            if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Appartman")
+            if (Build.VERSION.SDK_INT >= 29) put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/APPartman")
         }
         val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Downloads.EXTERNAL_CONTENT_URI else MediaStore.Files.getContentUri("external")
         val uri = context.contentResolver.insert(collection, values) ?: throw IllegalStateException("PDF depolama alanı oluşturulamadı.")
@@ -373,6 +373,7 @@ class AppartmanNativePlugin : Plugin() {
             val flags = result.data?.flags ?: 0
             context.contentResolver.takePersistableUriPermission(uri, flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             val folderId = resolveAppFolder(uri)
+            listOf("Makbuzlar", "Yedekler", "Belgeler").forEach { ensureChildFolder(uri, folderId, it) }
             call.resolve(JSObject().put("treeUri", uri.toString()).put("folderId", folderId)
                 .put("displayPath", if (DocumentsContract.getTreeDocumentId(uri).startsWith("primary:")) "Telefon/Appartman" else "Seçilen konum/Appartman"))
         } catch (e: Exception) { call.reject("Seçilen klasör izni saklanamadı: ${e.message}", e) }
@@ -383,7 +384,7 @@ class AppartmanNativePlugin : Plugin() {
         try {
             val name = safeName(call.getString("fileName") ?: throw IllegalArgumentException("Dosya adı eksik."))
             val json = call.getString("json") ?: throw IllegalArgumentException("Yedek içeriği boş.")
-            val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/Appartman hedef klasörünü seçin.")
+            val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/APPartman hedef klasörünü seçin.")
             val uri = writeShared(location.first, location.second, name, "application/json", json.toByteArray(Charsets.UTF_8))
             call.resolve(JSObject().put("uri", uri.toString()).put("name", name))
         } catch (e: Exception) { call.reject("Seçilen klasöre yedek yazılamadı: ${e.message}", e) }
@@ -396,8 +397,9 @@ class AppartmanNativePlugin : Plugin() {
             val mime = call.getString("mimeType") ?: "application/octet-stream"
             val encoded = call.getString("data") ?: throw IllegalArgumentException("Dosya içeriği boş.")
             val bytes = android.util.Base64.decode(encoded.substringAfter(",", encoded), android.util.Base64.DEFAULT)
-            val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/Appartman hedef klasörünü seçin.")
-            val uri = writeShared(location.first, location.second, name, mime, bytes)
+            val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/APPartman hedef klasörünü seçin.")
+            val folderName = call.getString("folderName")?.takeIf { it in setOf("Makbuzlar", "Yedekler", "Belgeler") }
+            val uri = writeShared(location.first, location.second, name, mime, bytes, folderName)
             call.resolve(JSObject().put("uri", uri.toString()).put("name", name))
         } catch (e: Exception) { call.reject("Dosya Telefon/Appartman klasörüne kaydedilemedi: ${e.message}", e) }
     }
@@ -413,27 +415,13 @@ class AppartmanNativePlugin : Plugin() {
         val selectedId = DocumentsContract.getTreeDocumentId(tree)
         val selectedName = displayName(DocumentsContract.buildDocumentUriUsingTree(tree, selectedId))
         val selectedPath = selectedId.substringAfter(':', selectedId).trimEnd('/')
-        val appFolder = if (selectedName.equals("Appartman", ignoreCase = true) ||
-            selectedPath.substringAfterLast('/').equals("Appartman", ignoreCase = true)) {
-            selectedId
-        } else {
-            findChild(tree, selectedId, "Appartman", DocumentsContract.Document.MIME_TYPE_DIR)
-                ?: createChildDirectory(tree, selectedId, "Appartman")
-        }
-        // Keep all user-visible files in a predictable folder tree.
-        listOf("Yedekler", "Makbuzlar", "Belgeler", "Ekler").forEach { name ->
-            if (findChild(tree, appFolder, name, DocumentsContract.Document.MIME_TYPE_DIR) == null) {
-                createChildDirectory(tree, appFolder, name)
-            }
-        }
-        return appFolder
-    }
-
-    private fun createChildDirectory(tree: Uri, parentId: String, name: String): String {
-        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, parentId)
+        if (selectedName.equals("Appartman", ignoreCase = true) || selectedPath.substringAfterLast('/').equals("Appartman", ignoreCase = true)) return selectedId
+        require(selectedId == "primary:") { "Telefonun dahili depolama ana dizinini seçin. Appartman klasörü bu dizinde oluşturulacak." }
+        findChild(tree, selectedId, "Appartman", DocumentsContract.Document.MIME_TYPE_DIR)?.let { return it }
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, selectedId)
         val created = DocumentsContract.createDocument(context.contentResolver, parent,
-            DocumentsContract.Document.MIME_TYPE_DIR, name)
-            ?: throw IllegalStateException("Appartman/$name klasörü oluşturulamadı.")
+            DocumentsContract.Document.MIME_TYPE_DIR, "Appartman")
+            ?: throw IllegalStateException("Telefon ana dizininde Appartman klasörü oluşturulamadı. Seçtiğiniz konum yazılabilir değil.")
         return DocumentsContract.getDocumentId(created)
     }
 
@@ -475,14 +463,14 @@ class AppartmanNativePlugin : Plugin() {
 
     private fun readShared(tree: Uri, folderId: String, name: String): String {
         val backupFolderId = ensureChildFolder(tree, folderId, "Yedekler")
-        val id = findChild(tree, backupFolderId, name) ?: throw IllegalArgumentException("Telefon/Appartman içinde bu yedek bulunamadı.")
+        val id = findChild(tree, backupFolderId, name) ?: throw IllegalArgumentException("Telefon/APPartman içinde bu yedek bulunamadı.")
         val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
         return context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
             ?: throw IllegalStateException("Yedek dosyası okunamadı.")
     }
 
-    private fun writeShared(tree: Uri, folderId: String, name: String, mime: String, bytes: ByteArray): Uri {
-        val destinationName = when {
+    private fun writeShared(tree: Uri, folderId: String, name: String, mime: String, bytes: ByteArray, folderOverride: String? = null): Uri {
+        val destinationName = folderOverride ?: when {
             mime == "application/json" || name.endsWith(".json", ignoreCase = true) -> "Yedekler"
             name.contains("makbuz", ignoreCase = true) || name.contains("receipt", ignoreCase = true) -> "Makbuzlar"
             else -> "Belgeler"
@@ -491,7 +479,7 @@ class AppartmanNativePlugin : Plugin() {
         findChild(tree, destinationId, name)?.let { existing -> DocumentsContract.deleteDocument(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, existing)) }
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, destinationId)
         val uri = DocumentsContract.createDocument(context.contentResolver, parent, mime, name)
-            ?: throw IllegalStateException("Telefon/Appartman içinde dosya oluşturulamadı.")
+            ?: throw IllegalStateException("Telefon/APPartman içinde dosya oluşturulamadı.")
         try { context.contentResolver.openOutputStream(uri, "w")?.use { it.write(bytes) }
             ?: throw IllegalStateException("Dosya akışı açılamadı.") }
         catch (e: Exception) { DocumentsContract.deleteDocument(context.contentResolver, uri); throw e }
@@ -504,7 +492,7 @@ class AppartmanNativePlugin : Plugin() {
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, parentId)
         val created = DocumentsContract.createDocument(context.contentResolver, parent,
             DocumentsContract.Document.MIME_TYPE_DIR, name)
-            ?: throw IllegalStateException("Appartman/$name klasörü oluşturulamadı.")
+            ?: throw IllegalStateException("APPartman/$name klasörü oluşturulamadı.")
         return DocumentsContract.getDocumentId(created)
     }
 

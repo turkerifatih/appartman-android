@@ -1,54 +1,54 @@
-# Kurulum ve imzalama
+# APPartman 2.3.4 – kurulum ve imzalama
 
-## Kimlik ve eski kurulum
+## Uygulama kimliği
+- Application ID: `com.appartman.mobile`
+- Android `versionName`: `2.3.4`
+- Android `versionCode`: `23004`
 
-Bu proje `com.appartman.mobile` uygulama kimliğiyle başlar. Eski APK'nın uygulama kimliği ve imza sertifikası bilinmiyor. Eski uygulamanın üzerine güncelleme yayımlamadan önce ikisini de karşılaştırın. Değerler farklıysa eski uygulamanın üzerine kurulum mümkün olmayabilir; eski uygulamadan JSON yedeği alıp yeni uygulamaya geri yükleyin. Yeni kimliği ilk dağıtımdan önce sabitleyin.
+Uygulama kimliği ve imza sertifikası, mevcut kurulu APPartman sürümüyle aynı kalmalıdır. Bu pakette yeni bir imza anahtarı üretilmez.
 
-## Release keystore
+## Mevcut GitHub imza anahtarını kullanma
 
-Bir Android release anahtarı güvenli bir yerde oluşturun ve çevrimdışı yedeğini alın. Alias `appartman` olacak şekilde önceki sürüm planındaki sabitleri kullanın. `.jks`/`.keystore` dosyasını Git'e eklemeyin; `.gitignore` bu tür dosyaları dışarıda bırakır.
+GitHub deposunda daha önce tanımladığınız Actions secrets değerlerini koruyun. Yeni anahtar oluşturmayın ve mevcut secret değerlerini değiştirmeyin:
 
-GitHub deposunda **Settings → Secrets and variables → Actions** altında şu Actions secrets değerlerini tanımlayın:
-
-- `ANDROID_KEYSTORE_BASE64`: JKS dosyasının Base64 metni
-- `ANDROID_KEYSTORE_PASSWORD`: Keystore parolası
-- `ANDROID_KEY_ALIAS`: `appartman`
-- `ANDROID_KEY_PASSWORD`: Anahtar parolası
-
-Üretim iş akışı JKS'yi çalışma alanında geçici olarak oluşturur, Gradle release imzalamasında kullanır ve GitHub'a yüklemez. Secrets eksikse release görevi hatalı sonuçlanmalıdır; debug imzalı APK'yı üretim APK'sı diye dağıtmayın. Sertifikanın SHA-256 parmak izini ayrıca güvenli kayda alın.
-
-## Yerel release derlemesi
-
-PowerShell örneği (değerleri terminal oturumunda verin; dosyaya veya depoya kaydetmeyin):
-
-```powershell
-$env:ANDROID_KEYSTORE_PATH = 'C:\secure\appartman-release.jks'
-$env:ANDROID_KEYSTORE_PASSWORD = '...'
-$env:ANDROID_KEY_ALIAS = 'appartman'
-$env:ANDROID_KEY_PASSWORD = '...'
-npm run build:production
-npm run prepare:android
-cd android
-gradle :app:assembleProductionRelease
-```
-
-Gerçek parolaları komut geçmişinde bırakmamak için güvenli bir secret manager/CI kullanın.
-
-## iOS
-
-iOS için macOS, Xcode, Apple Developer hesabı, Apple Distribution sertifikası ve provisioning profile gerekir. İmzalama materyali yalnızca Xcode/CI secret store içinde tutulmalı; depoya eklenmemelidir. `CFBundleShortVersionString` `2.1.0`, `CFBundleVersion` `21000` olmalıdır. Files uygulamasında görünür Documents içeriği için kurulum betiği `UIFileSharingEnabled` ve `LSSupportsOpeningDocumentsInPlace` anahtarlarını ekler.
-
-
-## APPartman 2.3.3 – sabit imza anahtarı
-
-Test ve üretim APK'ları aynı yeni imza anahtarıyla imzalanır. Böylece sonraki 2.3.x test paketleri mevcut 2.3.3 kurulumunun üzerine güncellenebilir.
-
-GitHub deposunda (Settings > Secrets and variables > Actions) şu repository secrets tanımlanmalıdır:
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-Anahtar dosyası ve parola bilgileri depoya yüklenmemelidir. Bunlar kullanıcı tarafından çevrimdışı ve güvenli iki ayrı yerde saklanmalıdır. Bu anahtar kaybedilirse aynı uygulama kimliğiyle imzalı güncelleme üretmek mümkün olmayabilir.
+Keystore dosyasını, parolaları veya alias bilgisini Git deposuna eklemeyin. İş akışı mevcut anahtarı geçici olarak derleme ortamına alır ve APK'yı aynı anahtarla imzalar. Böylece 2.3.4, aynı uygulama kimliği ve sertifika ile imzalanmış önceki sürümün üzerine kurulabilir.
 
-İlk kurulumda önceki sürüm farklı anahtarla imzalanmışsa Android üzerine kurulum yapmaz; eski uygulamayı kaldırıp 2.3.3'ü kurun. Sonraki paketler aynı anahtarla imzalanacaktır.
+## GitHub Actions ile APK üretme
+
+1. Depoda `2.3.x` dalını açın.
+2. **Actions → Android APK** iş akışını seçin.
+3. **Run workflow** düğmesine basın.
+4. Test için `test`, dağıtım için `production` varyantını seçin.
+5. `test` varyantı Android'in standart debug anahtarıyla imzalanır; özel release keystore gerekmez.
+6. `production` varyantı mevcut GitHub imza anahtarını kullanır.
+7. İş akışı tamamlandığında üretilen `APPartman-2.3.4-...-APK` artifact'ini indirin.
+
+`production` varyantı mevcut GitHub imza anahtarını kullanır. Secret değerlerinden biri eksikse derleme başarısız olmalıdır; imzasız veya farklı anahtarla imzalanmış APK'yı güncelleme olarak dağıtmayın.
+
+## Yerel derleme
+
+Gereksinimler: Node.js 22+, JDK 21, Android SDK ve Gradle 8.14.3.
+
+```bash
+npm install
+npm run build:test
+npx cap add android
+npm run prepare:android
+cd android
+gradle --no-daemon :app:assembleInternalDebug
+```
+
+Üretim derlemesi için `npm run build:production` ve `:app:assembleProductionRelease` kullanılır. Yerel release derlemesinde mevcut keystore bilgileri güvenli ortam değişkenleriyle sağlanmalıdır.
+
+## Android dosya erişimi
+
+Android'de ilk dosya işlemi sırasında sistem klasör seçicisi açılır. Telefonun **Dahili depolama** ana dizinini seçip erişim izni verin. Uygulama bu dizinde `Appartman` klasörünü; onun içinde `Makbuzlar`, `Yedekler` ve `Belgeler` klasörlerini otomatik oluşturur. Verilen erişim kalıcı olarak saklanır.
+
+## iOS
+
+iOS derlemesi için macOS ve Xcode gerekir. `CFBundleShortVersionString` `2.3.4`, `CFBundleVersion` `23004` olarak ayarlanır. İmzalama materyali yalnızca Xcode veya CI secret store içinde tutulmalıdır.
