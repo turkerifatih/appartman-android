@@ -12,15 +12,14 @@ android {
         applicationId 'com.appartman.mobile'
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 21100
-        versionName '2.1.1'
+        versionCode 23004
+        versionName '2.3.4'
     }
 
     flavorDimensions += 'edition'
     productFlavors {
         internal {
             dimension 'edition'
-            applicationIdSuffix '.test'
             versionNameSuffix '-test'
             buildConfigField 'boolean', 'INCLUDE_TEST_MENU', 'true'
         }
@@ -43,7 +42,7 @@ android {
     }
 
     buildTypes {
-        debug { }
+        debug { signingConfig signingConfigs.release }
         release {
             minifyEnabled false
             signingConfig signingConfigs.release

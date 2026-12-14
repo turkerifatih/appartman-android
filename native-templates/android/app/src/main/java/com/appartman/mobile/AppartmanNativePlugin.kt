@@ -373,8 +373,9 @@ class AppartmanNativePlugin : Plugin() {
             val flags = result.data?.flags ?: 0
             context.contentResolver.takePersistableUriPermission(uri, flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
             val folderId = resolveAppFolder(uri)
+            listOf("Makbuzlar", "Yedekler", "Belgeler").forEach { ensureChildFolder(uri, folderId, it) }
             call.resolve(JSObject().put("treeUri", uri.toString()).put("folderId", folderId)
-                .put("displayPath", if (DocumentsContract.getTreeDocumentId(uri).startsWith("primary:")) "Telefon/APPartman" else "Seçilen konum/APPartman"))
+                .put("displayPath", if (DocumentsContract.getTreeDocumentId(uri).startsWith("primary:")) "Telefon/Appartman" else "Seçilen konum/Appartman"))
         } catch (e: Exception) { call.reject("Seçilen klasör izni saklanamadı: ${e.message}", e) }
     }
 
@@ -397,9 +398,10 @@ class AppartmanNativePlugin : Plugin() {
             val encoded = call.getString("data") ?: throw IllegalArgumentException("Dosya içeriği boş.")
             val bytes = android.util.Base64.decode(encoded.substringAfter(",", encoded), android.util.Base64.DEFAULT)
             val location = selectedLocation(call) ?: throw IllegalArgumentException("Önce Telefon/APPartman hedef klasörünü seçin.")
-            val uri = writeShared(location.first, location.second, name, mime, bytes)
+            val folderName = call.getString("folderName")?.takeIf { it in setOf("Makbuzlar", "Yedekler", "Belgeler") }
+            val uri = writeShared(location.first, location.second, name, mime, bytes, folderName)
             call.resolve(JSObject().put("uri", uri.toString()).put("name", name))
-        } catch (e: Exception) { call.reject("Dosya Telefon/APPartman klasörüne kaydedilemedi: ${e.message}", e) }
+        } catch (e: Exception) { call.reject("Dosya Telefon/Appartman klasörüne kaydedilemedi: ${e.message}", e) }
     }
 
     private fun selectedLocation(call: PluginCall): Pair<Uri, String>? {
@@ -413,10 +415,14 @@ class AppartmanNativePlugin : Plugin() {
         val selectedId = DocumentsContract.getTreeDocumentId(tree)
         val selectedName = displayName(DocumentsContract.buildDocumentUriUsingTree(tree, selectedId))
         val selectedPath = selectedId.substringAfter(':', selectedId).trimEnd('/')
-        if (selectedName.equals("APPartman", ignoreCase = true) || selectedPath.substringAfterLast('/').equals("APPartman", ignoreCase = true)) return selectedId
-        val existing = findChild(tree, selectedId, "APPartman", DocumentsContract.Document.MIME_TYPE_DIR)
-        if (existing != null) return existing
-        throw IllegalArgumentException("İzin vermek için oluşturduğunuz APPartman klasörünü seçin. Seçilen klasörün içine yeni klasör oluşturulmadı.")
+        if (selectedName.equals("Appartman", ignoreCase = true) || selectedPath.substringAfterLast('/').equals("Appartman", ignoreCase = true)) return selectedId
+        require(selectedId == "primary:") { "Telefonun dahili depolama ana dizinini seçin. Appartman klasörü bu dizinde oluşturulacak." }
+        findChild(tree, selectedId, "Appartman", DocumentsContract.Document.MIME_TYPE_DIR)?.let { return it }
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, selectedId)
+        val created = DocumentsContract.createDocument(context.contentResolver, parent,
+            DocumentsContract.Document.MIME_TYPE_DIR, "Appartman")
+            ?: throw IllegalStateException("Telefon ana dizininde Appartman klasörü oluşturulamadı. Seçtiğiniz konum yazılabilir değil.")
+        return DocumentsContract.getDocumentId(created)
     }
 
     private fun displayName(uri: Uri): String = context.contentResolver.query(uri,
@@ -437,7 +443,8 @@ class AppartmanNativePlugin : Plugin() {
     }
 
     private fun listShared(tree: Uri, folderId: String): List<Pair<String, Long>> {
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, folderId)
+        val backupFolderId = ensureChildFolder(tree, folderId, "Yedekler")
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, backupFolderId)
         val rows = mutableListOf<Pair<String, Long>>()
         context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
             DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
@@ -455,21 +462,38 @@ class AppartmanNativePlugin : Plugin() {
     }
 
     private fun readShared(tree: Uri, folderId: String, name: String): String {
-        val id = findChild(tree, folderId, name) ?: throw IllegalArgumentException("Telefon/APPartman içinde bu yedek bulunamadı.")
+        val backupFolderId = ensureChildFolder(tree, folderId, "Yedekler")
+        val id = findChild(tree, backupFolderId, name) ?: throw IllegalArgumentException("Telefon/APPartman içinde bu yedek bulunamadı.")
         val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
         return context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
             ?: throw IllegalStateException("Yedek dosyası okunamadı.")
     }
 
-    private fun writeShared(tree: Uri, folderId: String, name: String, mime: String, bytes: ByteArray): Uri {
-        findChild(tree, folderId, name)?.let { existing -> DocumentsContract.deleteDocument(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, existing)) }
-        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, folderId)
+    private fun writeShared(tree: Uri, folderId: String, name: String, mime: String, bytes: ByteArray, folderOverride: String? = null): Uri {
+        val destinationName = folderOverride ?: when {
+            mime == "application/json" || name.endsWith(".json", ignoreCase = true) -> "Yedekler"
+            name.contains("makbuz", ignoreCase = true) || name.contains("receipt", ignoreCase = true) -> "Makbuzlar"
+            else -> "Belgeler"
+        }
+        val destinationId = ensureChildFolder(tree, folderId, destinationName)
+        findChild(tree, destinationId, name)?.let { existing -> DocumentsContract.deleteDocument(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, existing)) }
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, destinationId)
         val uri = DocumentsContract.createDocument(context.contentResolver, parent, mime, name)
             ?: throw IllegalStateException("Telefon/APPartman içinde dosya oluşturulamadı.")
         try { context.contentResolver.openOutputStream(uri, "w")?.use { it.write(bytes) }
             ?: throw IllegalStateException("Dosya akışı açılamadı.") }
         catch (e: Exception) { DocumentsContract.deleteDocument(context.contentResolver, uri); throw e }
         return uri
+    }
+
+
+    private fun ensureChildFolder(tree: Uri, parentId: String, name: String): String {
+        findChild(tree, parentId, name, DocumentsContract.Document.MIME_TYPE_DIR)?.let { return it }
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, parentId)
+        val created = DocumentsContract.createDocument(context.contentResolver, parent,
+            DocumentsContract.Document.MIME_TYPE_DIR, name)
+            ?: throw IllegalStateException("APPartman/$name klasörü oluşturulamadı.")
+        return DocumentsContract.getDocumentId(created)
     }
 
     private fun safeName(value: String): String {
